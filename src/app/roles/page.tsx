@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Button } from "@nextui-org/react";
+import AppButton from "@/components/ui/AppButton";
 import { FiUsers, FiBriefcase, FiArrowRight, FiShield, FiTrendingUp, FiGlobe } from "react-icons/fi";
 import { buildWebPageJsonLd } from "@/utils/seo";
 
@@ -118,13 +118,14 @@ export default function RolesPage() {
                   </div>
 
                   <div className="flex flex-col gap-3 mt-auto">
-                    <Button
+                    <AppButton
                       className="app-button app-button--primary h-12 w-full"
                       isLoading={isRegisterLoading}
+                      loadingText="Opening associate registration…"
                       onPress={handleRegister}
                     >
                       Register Associate
-                    </Button>
+                    </AppButton>
                     <Link
                       href="/roles/associate"
                       className="flex items-center justify-between w-full h-12 px-4 rounded-xl bg-slate-100 dark:bg-white/10 text-brand-abyssal dark:text-brand-palladian font-bold transition-all hover:bg-obaol-500 hover:text-brand-abyssal group/btn"
@@ -190,13 +191,14 @@ export default function RolesPage() {
 
 
                   <div className="flex flex-col gap-3 mt-auto">
-                    <Button
+                    <AppButton
                       className="app-button app-button--primary h-12 w-full"
                       isLoading={isJoinLoading}
+                      loadingText="Opening operator registration…"
                       onPress={handleJoin}
                     >
                       Join as Operator
-                    </Button>
+                    </AppButton>
                     <Link
                       href="/roles/operator"
                       className="flex items-center justify-between w-full h-12 px-4 rounded-xl bg-slate-100 dark:bg-white/10 text-brand-abyssal dark:text-brand-palladian font-bold transition-all hover:bg-obaol-500 hover:text-brand-abyssal group/btn"

@@ -10,6 +10,7 @@ import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { usePublicAuthStatus } from "@/hooks/usePublicAuthStatus";
 import { useSoundEffect } from "@/context/SoundContext";
 import { primaryPublicLinks, publicNavigation } from "@/data/publicNavigation";
+import NavigationActionLink from "@/components/ui/NavigationActionLink";
 
 const groupIcons = { platform: FiGrid, roles: FiUsers, trade: FiShoppingBag, resources: FiBookOpen, trust: FiShield };
 
@@ -147,9 +148,9 @@ export default function Header() {
                   Sign In
                 </Link>
               )}
-              <Link href={signedIn ? "/dashboard" : "/auth"} className="calm-interaction inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-obaol-500 to-amber-500 px-4 py-2.5 text-sm font-extrabold text-obaol-950 shadow-[0_4px_16px_rgba(207,152,60,0.35)] hover:shadow-[0_6px_22px_rgba(207,152,60,0.5)]">
+              <NavigationActionLink href={signedIn ? "/dashboard" : "/auth"} loadingText={signedIn ? "Opening workspace…" : "Opening registration…"} className="calm-interaction inline-flex min-w-[9.5rem] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-obaol-500 to-amber-500 px-4 py-2.5 text-sm font-extrabold text-obaol-950 shadow-[0_4px_16px_rgba(207,152,60,0.35)] hover:shadow-[0_6px_22px_rgba(207,152,60,0.5)]">
                 {signedIn ? "Open workspace" : "Join Platform"}
-              </Link>
+              </NavigationActionLink>
               <button ref={mobileTrigger} type="button" onClick={() => setOpen((value) => !value)}
                 className="xl:hidden touch-target inline-flex items-center justify-center rounded-lg border border-foreground/10 bg-foreground/[0.04]"
                 aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="public-page-directory">
@@ -187,7 +188,7 @@ export default function Header() {
               </nav>
               <div className="mt-2 flex flex-wrap items-center justify-center gap-3 border-t border-foreground/10 pt-4 xl:hidden">
                 {!signedIn && <Link href="/auth?view=signin" onClick={() => closeMenu(true)} className="min-h-11 rounded-xl border border-foreground/10 px-4 py-3 text-sm font-semibold">Sign In</Link>}
-                <Link href={signedIn ? "/dashboard" : "/auth"} onClick={() => closeMenu(true)} className="min-h-11 rounded-xl bg-obaol-500 px-4 py-3 text-sm font-bold text-obaol-950">{signedIn ? "Open workspace" : "Get Started"}</Link>
+                <NavigationActionLink href={signedIn ? "/dashboard" : "/auth"} loadingText={signedIn ? "Opening workspace…" : "Getting started…"} onClick={() => closeMenu(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-obaol-500 px-4 py-3 text-sm font-bold text-obaol-950">{signedIn ? "Open workspace" : "Get Started"}</NavigationActionLink>
                 {soundButton}
               </div>
               <div className="mt-4 flex justify-center border-t border-foreground/10 pt-4 xl:hidden"><ThemeSwitcher /></div>

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { FiArrowRight, FiShield, FiCheckCircle, FiGlobe } from "react-icons/fi";
 import { usePublicAuthStatus } from "@/hooks/usePublicAuthStatus";
+import NavigationActionLink from "@/components/ui/NavigationActionLink";
 
 export default function HeroCTA() {
   const { isAuthenticated, loading } = usePublicAuthStatus();
@@ -11,8 +11,9 @@ export default function HeroCTA() {
   return (
     <div className="flex w-full max-w-xl flex-col items-start gap-5 pt-5 lg:pt-6">
       {/* Primary Action Button */}
-      <Link
+      <NavigationActionLink
         href={href}
+        loadingText={!loading && isAuthenticated ? "Opening workspace…" : "Opening registration…"}
         className="group relative inline-flex min-h-14 items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-obaol-500 via-amber-500 to-obaol-600 px-6 py-3.5 text-base font-extrabold text-obaol-950 shadow-[0_10px_30px_-10px_rgba(207,152,60,0.6)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_16px_40px_-10px_rgba(207,152,60,0.8)] active:scale-[0.98] sm:px-7"
       >
         <span className="relative z-10">
@@ -22,7 +23,7 @@ export default function HeroCTA() {
           <FiArrowRight size={18} />
         </span>
         <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-white/0 via-white/25 to-white/0 transition-transform duration-1000 ease-in-out group-hover:translate-x-full" />
-      </Link>
+      </NavigationActionLink>
 
       {/* Trust Highlights Strip */}
       <div className="flex w-full flex-wrap gap-x-5 gap-y-2 text-[11px] font-semibold leading-tight text-foreground/60">

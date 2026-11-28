@@ -572,6 +572,7 @@ const Dashboard: NextPage = () => {
       isLoading={dashboardSummaryQuery.isLoading}
       perspective={associatePerspective}
       onPerspectiveChange={changeAssociatePerspective}
+      canManageMembers={Boolean(user?.companyPermissions?.includes("company:members"))}
     />
   );
 

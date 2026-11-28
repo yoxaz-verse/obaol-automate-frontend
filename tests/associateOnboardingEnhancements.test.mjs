@@ -16,6 +16,19 @@ test("associate onboarding keeps company search behind a three-character query",
   assert.equal(service.includes(".limit(20)"), true);
 });
 
+test("associate company onboarding guides independent users to the Operator role", () => {
+  const form = read("../src/components/onboarding/AssociateOnboardingForm.tsx");
+  for (const token of [
+    "Not representing a company?",
+    "joining an existing company or registering a business",
+    "the Operator role may be a better fit",
+    'href="/roles/operator"',
+    'target="_blank"',
+    'rel="noopener noreferrer"',
+    "Explore the Operator role",
+  ]) assert.equal(form.includes(token), true, `missing Operator guidance token: ${token}`);
+});
+
 test("associate onboarding scopes a single blue focus treatment to its fields", () => {
   const form = read("../src/components/onboarding/AssociateOnboardingForm.tsx");
   const styles = read("../src/app/globals.css");

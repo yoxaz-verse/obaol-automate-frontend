@@ -83,6 +83,9 @@ export default function LiveNotificationSubscriber({ userId }: { userId?: string
           enquiries: Number(current.enquiries || 0) + (String(notification.route || "").startsWith("/dashboard/enquiries") ? 1 : 0),
         }));
         queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        if (notification.type === "COMPANY_MEMBERSHIP_REQUESTED") {
+          queryClient.invalidateQueries({ queryKey: ["company-membership-requests"], refetchType: "active" });
+        }
       } catch {
         queryClient.invalidateQueries({ queryKey: ["notifications"] });
       }

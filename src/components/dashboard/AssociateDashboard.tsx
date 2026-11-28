@@ -2,8 +2,11 @@
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Card, CardBody, Skeleton } from "@nextui-org/react";
-import { LuArrowRight, LuCircleCheck, LuCompass, LuSparkles } from "react-icons/lu";
+import { Button, Card, CardBody, Chip, Skeleton } from "@nextui-org/react";
+import { LuArrowRight, LuCircleCheck, LuClock, LuCompass, LuSparkles, LuUsers } from "react-icons/lu";
+import { useQuery } from "@tanstack/react-query";
+import { apiRoutes } from "@/core/api/apiRoutes";
+import { getData } from "@/core/api/apiHandler";
 import { useCompanyFunctionDashboard } from "@/core/data/useCompanyFunctionDashboard";
 import CompanyFunctionComponent from "./CompanyFunctionComponent";
 import { normalizePreviewFunctionSlug } from "@/utils/companyFunctionPreview";
@@ -21,6 +24,7 @@ type AssociateDashboardProps = {
   isLoading: boolean;
   perspective: "provided" | "sought";
   onPerspectiveChange: (perspective: "provided" | "sought") => void;
+  canManageMembers: boolean;
 };
 
 export default function AssociateDashboard({
@@ -34,6 +38,7 @@ export default function AssociateDashboard({
   isLoading,
   perspective,
   onPerspectiveChange,
+  canManageMembers,
 }: AssociateDashboardProps) {
   const router = useRouter();
   const model = useMemo(() => buildAssociateDashboardModel({
@@ -51,6 +56,15 @@ export default function AssociateDashboard({
     perspective,
     enabled: Boolean(associateCompanyId),
   });
+  const membershipRequestsQuery = useQuery({
+    queryKey: ["company-membership-requests", associateCompanyId],
+    queryFn: async () => (await getData(apiRoutes.companyGovernance.membershipRequests, { status: "PENDING" }))?.data?.data || [],
+    enabled: Boolean(associateCompanyId) && canManageMembers,
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+  });
+  const pendingMembershipRequests = Array.isArray(membershipRequestsQuery.data) ? membershipRequestsQuery.data : [];
   const liveProvidedCapabilities = Array.isArray(companyFunctionDashboard.company?.providedCapabilities) ? companyFunctionDashboard.company.providedCapabilities : providedCapabilities;
   const liveSoughtCapabilities = Array.isArray(companyFunctionDashboard.company?.soughtCapabilities) ? companyFunctionDashboard.company.soughtCapabilities : soughtCapabilities;
   const hasProvided = liveProvidedCapabilities.length > 0;
@@ -140,6 +154,26 @@ export default function AssociateDashboard({
           </div>
         </div>
       </section>
+
+      {canManageMembers && (membershipRequestsQuery.isLoading || pendingMembershipRequests.length > 0) && (
+        <Card className="overflow-hidden border border-warning-500/35 bg-warning-500/[0.08] shadow-none">
+          <CardBody className="p-5 sm:p-6">
+            {membershipRequestsQuery.isLoading ? <Skeleton className="h-28 rounded-2xl" /> : <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-warning-500/20 text-warning-700 dark:text-warning-300"><LuUsers aria-hidden size={22} /></span>
+                  <div><p className="text-xs font-black uppercase tracking-[0.16em] text-warning-700 dark:text-warning-300">Action required</p><h2 className="text-xl font-black text-foreground">Company membership requests</h2></div>
+                  <Chip color="warning" variant="flat" className="font-black">{pendingMembershipRequests.length} pending</Chip>
+                </div>
+                <div className="mt-4 grid gap-2 md:grid-cols-3">
+                  {pendingMembershipRequests.slice(0, 3).map((request: any) => <div key={request._id} className="rounded-xl border border-warning-500/20 bg-content1/70 px-3 py-2.5"><p className="truncate text-sm font-bold text-foreground">{request.requesterId?.name || "Associate"}</p><p className="truncate text-xs text-default-500">{request.requesterId?.email || "Email unavailable"}</p><p className="mt-1 flex items-center gap-1 text-[10px] text-default-400"><LuClock aria-hidden />{new Date(request.createdAt).toLocaleString()}</p></div>)}
+                </div>
+              </div>
+              <Button color="warning" className="min-h-11 shrink-0 font-bold" endContent={<LuArrowRight aria-hidden />} onPress={() => router.push("/dashboard/company#membership-requests")}>Review requests</Button>
+            </div>}
+          </CardBody>
+        </Card>
+      )}
 
       <CompanyReferralShareCard />
 

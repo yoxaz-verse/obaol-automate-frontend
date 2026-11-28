@@ -6,13 +6,27 @@ const read = (path) => readFileSync(path, "utf8");
 
 test("shared async actions expose contextual and accessible states", () => {
   const button = read("src/components/ui/AsyncActionButton.tsx");
+  const baseButton = read("src/components/ui/AppButton.tsx");
   const feedback = read("src/components/ui/ActionFeedback.tsx");
   for (const state of ["idle", "validating", "processing", "success", "error"]) assert.match(button, new RegExp(`"${state}"`));
   assert.match(button, /aria-busy/);
-  assert.match(button, /aria-live="polite"/);
+  assert.match(baseButton, /aria-live="polite"/);
   assert.match(button, /min-w-\[12rem\]/);
+  assert.match(baseButton, /loadingText: ReactNode/);
+  assert.match(baseButton, /aria-live="polite"/);
   assert.match(feedback, /aria-live=\{isError \? "assertive" : "polite"\}/);
   assert.match(feedback, /role=\{isError \? "alert" : "status"\}/);
+});
+
+test("navigation actions show explicit contextual feedback without hijacking modified clicks", () => {
+  const link = read("src/components/ui/NavigationActionLink.tsx");
+  const header = read("src/components/home/header.tsx");
+  const hero = read("src/components/home/HeroCTA.tsx");
+  assert.match(link, /loadingText: ReactNode/);
+  assert.match(link, /event\.metaKey/);
+  assert.match(link, /aria-busy/);
+  assert.match(header, /Opening workspace…/);
+  assert.match(hero, /Opening workspace…/);
 });
 
 test("supplier acceptance uses one contextual idempotent request", () => {

@@ -32,13 +32,11 @@ export default function AsyncActionButton({ state, labels, isDisabled, className
       className={`min-w-[12rem] whitespace-normal text-center sm:min-w-[14rem] ${className}`.trim()}
       isDisabled={Boolean(isDisabled) || pending || state === "success"}
       isLoading={pending}
+      loadingText={label}
       aria-busy={pending}
       data-action-state={state}
     >
-      <span aria-hidden={pending ? true : undefined}>{label}</span>
-      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-        {typeof label === "string" ? label : "Action status updated"}
-      </span>
+      {label}
     </AppButton>
   );
 }

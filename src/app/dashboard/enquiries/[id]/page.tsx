@@ -5364,6 +5364,7 @@ export default function EnquiryDetailsPage() {
                                                 }
                                             }}
                                             isLoading={applyActionMutation.isPending || isConvertingOrder}
+                                            loadingText="Converting enquiry to order…"
                                             isDisabled={Boolean(conversionNoteViolation)}
                                             startContent={!applyActionMutation.isPending && !isConvertingOrder && <FiCheckCircle size={16} />}
                                         >

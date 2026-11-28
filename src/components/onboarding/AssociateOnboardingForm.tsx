@@ -31,7 +31,7 @@ import {
   LuWarehouse,
 } from "react-icons/lu";
 import { TbPackageExport, TbPackageImport, TbShieldDollar } from "react-icons/tb";
-import { FiCheck, FiChevronDown, FiChevronLeft, FiChevronRight, FiChevronUp } from "react-icons/fi";
+import { FiArrowRight, FiCheck, FiChevronDown, FiChevronLeft, FiChevronRight, FiChevronUp } from "react-icons/fi";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import axios from "axios";
@@ -1649,9 +1649,24 @@ export default function AssociateOnboardingForm({ mode = "auth" }: { mode?: "aut
                   <div className="p-5 rounded-[2rem] bg-content2/40 border border-default-200">
                     <p className="text-xs font-black uppercase tracking-widest text-default-400">Company required</p>
                     <p className="mt-2 text-sm leading-6 text-foreground/70">
-                      Associate accounts represent registered businesses. Select a company already on OBAOL or register a new company below. Individuals should register as Operators.
+                      Associate accounts represent registered businesses. Select a company already on OBAOL or register a new company below.
                     </p>
                   </div>
+
+                  <aside className="rounded-2xl border border-obaol-500/25 bg-obaol-500/[0.06] p-4" aria-labelledby="independent-operator-guidance">
+                    <p id="independent-operator-guidance" className="text-sm font-black text-foreground">Not representing a company?</p>
+                    <p className="mt-1.5 text-sm leading-6 text-foreground/70">
+                      Associate accounts are for people joining an existing company or registering a business. If you want to participate independently and coordinate trade execution, the Operator role may be a better fit.
+                    </p>
+                    <Link
+                      href="/roles/operator"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-obaol-500/30 bg-background/70 px-3 py-2 text-sm font-bold text-obaol-700 transition hover:border-obaol-500/60 hover:bg-obaol-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obaol-500 dark:text-obaol-300"
+                    >
+                      Explore the Operator role <FiArrowRight aria-hidden />
+                    </Link>
+                  </aside>
 
                   {isCompanyFlow ? (
                     <>

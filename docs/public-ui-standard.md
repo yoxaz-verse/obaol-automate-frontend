@@ -2,6 +2,10 @@
 
 Public pages use warm neutral surfaces, restrained gold accents, and the existing Plus Jakarta Sans font. `PublicPageScope` applies `.obaol-public` to public routes only. Dashboard, authentication, developer, verification-pending and error routes are excluded. This wrapper controls presentation, never authorization.
 
+## Async action feedback
+
+Use `AppButton` for actions that can wait and pass explicit, contextual `loadingText` whenever `isLoading` is supplied. Loading copy describes the operation (`Saving changes…`, `Uploading document…`, `Opening workspace…`) rather than using a generic `Loading…`. Use `AsyncActionButton` when validation, processing, success, and error labels are all meaningful. Internal CTA links that can wait for a route must use `NavigationActionLink` with explicit `loadingText`. These shared controls prevent duplicate activation, expose `aria-busy`, announce progress, and keep feedback inside the control the user activated. Instant toggles, tabs, and menu triggers do not need loading states.
+
 ## Components
 
 Import `PublicContainer`, `PublicSectionHeading`, `PublicCard`, and `PublicLinkButton` from `@/components/public/PublicUI`. Use `public-section` on section roots. Link buttons support `primary` and `secondary`; use primary for the principal call to action. Use native buttons for actions, with the same `public-button` classes. Keep headings semantic and associate sections with their heading IDs.

@@ -152,6 +152,10 @@ body {
 }
 .app-button:not(:disabled, [aria-disabled="true"]):active { box-shadow: none; }
 .app-button:is(:disabled, [aria-disabled="true"], [data-disabled="true"]) { cursor: not-allowed; opacity: .52; }
+.app-button--loading { cursor: wait !important; }
+.app-button__label { min-width: 0; }
+.app-button--loading .app-button__label { white-space: normal; }
+.navigation-action-link--loading { cursor: wait; }
 .app-button--primary {
   border: 1px solid color-mix(in srgb, var(--brand-truffle) 28%, transparent) !important;
   background: var(--brand-flame) !important;

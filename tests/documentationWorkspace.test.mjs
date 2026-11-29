@@ -183,7 +183,21 @@ test("issued document revisions cannot be reopened in the draft editor", () => {
   assert.match(detail, /This issued revision cannot be edited/);
   assert.match(detail, /Issue and lock this revision/);
   assert.match(detail, /Any correction must be made in a new draft revision/);
-  assert.match(detail, /doc\.status === "DRAFT"/);
+  assert.match(detail, /isDraftStatus/);
+  assert.match(detail, /cacheMode: "bypass"/);
+  assert.match(detail, /setQueryData\(\["documentation-document", key\], result\.data\.data\)/);
+  assert.match(creator, /cacheMode: "bypass"/);
+});
+
+test("saving an edited draft replaces stale detail and preview caches before navigation", () => {
+  const creator = read("src/components/dashboard/Documentation/DocumentCreator.tsx");
+  const detail = read("src/app/dashboard/documentation/[id]/page.tsx");
+  assert.match(creator, /useQueryClient/);
+  assert.match(creator, /setQueryData\(\["documentation-document", documentId\], saved\)/);
+  assert.match(creator, /removeQueries\(\{ queryKey: \["documentation-render", documentId\] \}\)/);
+  assert.match(creator, /invalidateQueries\(\{ queryKey: \["documentation-library"\] \}\)/);
+  assert.match(creator, /router\.replace\(`\/dashboard\/documentation\/\$\{documentId\}`\)/);
+  assert.match(detail, /"Cache-Control": "no-cache, no-store, must-revalidate"/);
 });
 
 test("document creation and inquiry preview expose an editable authorized signatory", () => {

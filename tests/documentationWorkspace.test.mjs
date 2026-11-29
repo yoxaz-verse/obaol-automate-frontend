@@ -175,6 +175,17 @@ test("document draft validation always produces visible and accessible feedback"
   assert.doesNotMatch(creator, /disabled=\{saving \|\| customers\.isLoading \|\| !\(customers\.data \|\| \[\]\)\.length\}/);
 });
 
+test("issued document revisions cannot be reopened in the draft editor", () => {
+  const creator = read("src/components/dashboard/Documentation/DocumentCreator.tsx");
+  const detail = read("src/app/dashboard/documentation/[id]/page.tsx");
+  assert.match(creator, /status\)\.toUpperCase\(\) !== "DRAFT"/);
+  assert.match(creator, /notice=immutable/);
+  assert.match(detail, /This issued revision cannot be edited/);
+  assert.match(detail, /Issue and lock this revision/);
+  assert.match(detail, /Any correction must be made in a new draft revision/);
+  assert.match(detail, /doc\.status === "DRAFT"/);
+});
+
 test("document creation and inquiry preview expose an editable authorized signatory", () => {
   const creator = read("src/components/dashboard/Documentation/DocumentCreator.tsx");
   const enquiry = read("src/app/dashboard/enquiries/[id]/page.tsx");

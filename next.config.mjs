@@ -42,6 +42,15 @@ const shouldUpgradeInsecureRequests = () => {
   return publicOrigin.startsWith("https://") && !isLocalOrigin(publicOrigin);
 };
 
+const frontendBuildVersion = String(
+  process.env.NEXT_PUBLIC_BUILD_SHA ||
+    process.env.VERCEL_GIT_COMMIT_SHA ||
+    process.env.GIT_COMMIT_SHA ||
+    process.env.SOURCE_VERSION ||
+    process.env.npm_package_version ||
+    "development"
+).slice(0, 64);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Keep the dev compiler isolated from production builds. Running `next build`
@@ -89,6 +98,7 @@ const nextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Content-Security-Policy", value: csp },
+          { key: "X-OBAOL-Frontend-Build", value: frontendBuildVersion },
         ],
       },
     ];

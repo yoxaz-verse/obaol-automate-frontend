@@ -38,13 +38,15 @@ import {
 } from "react-icons/fi";
 import AuthContext from "@/context/AuthContext";
 import { deleteData, getData, postData, putData } from "@/core/api/apiHandler";
-import { productBiddingRoutes, productRoutes, productVariantRoutes, variantRateRoutes } from "@/core/api/apiRoutes";
+import { productBiddingRoutes, productRoutes, productVariantRoutes } from "@/core/api/apiRoutes";
 import { detectOffPlatformDisclosure } from "@/utils/offPlatformDisclosure";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import CompanySearch from "@/components/dashboard/Company/CompanySearch";
 
 type Mode = "buyer" | "seller";
 type SellerView = "available" | "participating" | "history";
+type SellerMeta = { sellerCompanyId: string; approvedListingCount: number; matchingListingCount: number };
+type SellerPayload = { rows: EventRow[]; meta?: SellerMeta; eligibleListings: any[] };
 type EventRow = {
   _id: string;
   title: string;
@@ -90,6 +92,7 @@ export default function BiddingPage({ fixedMode = "seller" }: { fixedMode?: Mode
   const client = useQueryClient();
   const role = String(user?.role || "").toLowerCase();
   const isAdmin = role === "admin";
+  const isInternalSellerPreview = ["admin", "operator", "team"].includes(role);
   const provided = user?.providedCapabilities || [];
   const sought = user?.soughtCapabilities || [];
   const canBuy = role !== "associate" || sought.includes("buyer") || provided.includes("buyer");
@@ -107,6 +110,8 @@ export default function BiddingPage({ fixedMode = "seller" }: { fixedMode?: Mode
   const [variantSearch, setVariantSearch] = useState("");
   const [buyerCompany, setBuyerCompany] = useState("");
   const [buyerContact, setBuyerContact] = useState("");
+  const [sellerCompanyId, setSellerCompanyId] = useState("");
+  const [sellerCompanyName, setSellerCompanyName] = useState("");
   const debouncedProductSearch = useDebouncedValue(productSearch.trim(), 300);
   const debouncedVariantSearch = useDebouncedValue(variantSearch.trim(), 300);
   const createErrorRef = useRef<HTMLDivElement>(null);
@@ -134,10 +139,21 @@ export default function BiddingPage({ fixedMode = "seller" }: { fixedMode?: Mode
   });
 
   const eventsQuery = useQuery({
-    queryKey: ["product-bidding", mode, status, sellerView],
-    queryFn: async () =>
-      (await getData(productBiddingRoutes.list, { mode, ...(mode === "buyer" && status !== "ALL" ? { status } : {}), ...(mode === "seller" ? { view: sellerView } : {}) }, { cacheMode: "bypass" }))
-        .data.data as EventRow[],
+    queryKey: ["product-bidding", mode, status, sellerView, sellerCompanyId],
+    queryFn: async (): Promise<SellerPayload> => {
+      const response = await getData(productBiddingRoutes.list, {
+        mode,
+        ...(mode === "buyer" && status !== "ALL" ? { status } : {}),
+        ...(mode === "seller" ? { view: sellerView } : {}),
+        ...(mode === "seller" && isInternalSellerPreview ? { sellerCompanyId } : {}),
+      }, { cacheMode: "bypass" });
+      return {
+        rows: response.data.data || [],
+        meta: response.data.meta,
+        eligibleListings: response.data.eligibleListings || [],
+      };
+    },
+    enabled: mode !== "seller" || !isInternalSellerPreview || Boolean(sellerCompanyId),
   });
 
   const productsQuery = useQuery({
@@ -169,20 +185,13 @@ export default function BiddingPage({ fixedMode = "seller" }: { fixedMode?: Mode
     enabled: isAdmin && mode === "buyer" && showCreate && Boolean(buyerCompany),
   });
 
-  const listingsQuery = useQuery({
-    queryKey: ["bidding-own-listings", user?.id],
-    queryFn: async () =>
-      (await getData(variantRateRoutes.getAll, { associate: user?.id, view: "product-table", limit: 200 })).data?.data?.data || [],
-    enabled: mode === "seller",
-  });
-
   const matchingListings = useMemo(
     () =>
-      (listingsQuery.data || []).filter((row: any) => {
-        const productId = row?.productVariant?.product?._id || row?.productVariant?.product;
-        return !activeOffer || String(productId || "") === String(activeOffer.product?._id || activeOffer.product || "");
+      (eventsQuery.data?.eligibleListings || []).filter((row: any) => {
+        const variantId = row?.productVariant?._id || row?.productVariant;
+        return !activeOffer || String(variantId || "") === String(activeOffer.productVariant?._id || activeOffer.productVariant || "");
       }),
-    [listingsQuery.data, activeOffer]
+    [eventsQuery.data?.eligibleListings, activeOffer]
   );
 
   const productOptions = useMemo(() => {
@@ -418,7 +427,8 @@ export default function BiddingPage({ fixedMode = "seller" }: { fixedMode?: Mode
       "py-3 rounded-xl sm:rounded-2xl border-default-200 bg-content1 hover:bg-default-50 data-[focus=true]:border-obaol-700 data-[focus=true]:ring-2 data-[focus=true]:ring-obaol-500/20 transition-all border shadow-none",
   };
 
-  const rows = eventsQuery.data || [];
+  const rows = eventsQuery.data?.rows || [];
+  const sellerMeta = eventsQuery.data?.meta;
 
   return (
     <main className="mx-auto w-full max-w-[1400px] p-4 md:p-8">
@@ -474,6 +484,23 @@ export default function BiddingPage({ fixedMode = "seller" }: { fixedMode?: Mode
         </Button>
       </div>
 
+      {mode === "seller" && isInternalSellerPreview ? (
+        <section className="mb-5 rounded-2xl border border-obaol-400/30 bg-obaol-50/50 p-4 dark:bg-obaol-950/10" aria-label="Seller company preview">
+          <p className="mb-2 text-sm font-bold">Preview as seller company</p>
+          <CompanySearch
+            defaultSelected={sellerCompanyId || null}
+            onSelect={(id) => {
+              setSellerCompanyId(id || "");
+              setSellerCompanyName("");
+            }}
+            onSelectCompany={(company) => setSellerCompanyName(company?.name || "")}
+          />
+          <p className="mt-2 text-xs text-default-500">
+            {sellerCompanyId ? `Showing exactly what ${sellerCompanyName || "the selected company"} can access. Preview is read-only.` : "Select a company to load its eligible purchase opportunities."}
+          </p>
+        </section>
+      ) : null}
+
       {mode === "buyer" && <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
         {["ALL", ...statuses].map((item) => (
           <Button
@@ -497,7 +524,15 @@ export default function BiddingPage({ fixedMode = "seller" }: { fixedMode?: Mode
         <div className="rounded-3xl border border-dashed border-divider px-5 py-20 text-center">
           <FiLock className="mx-auto mb-3 text-3xl text-default-300" />
           <h2 className="font-bold">{mode === "buyer" ? "No purchase requests here" : sellerView === "available" ? "No available purchase opportunities" : sellerView === "participating" ? "You are not participating in any purchase opportunities" : "No purchase opportunity history yet"}</h2>
-          <p className="mx-auto mt-1 max-w-xl text-sm text-default-500">{mode === "buyer" ? "Post what your company needs, then return here to compare confidential seller offers and choose a supplier." : "Open requests appear when their product and grade match one of your company’s approved trade listings."}</p>
+          <p className="mx-auto mt-1 max-w-xl text-sm text-default-500">{mode === "buyer"
+            ? "Post what your company needs, then return here to compare confidential seller offers and choose a supplier."
+            : isInternalSellerPreview && !sellerCompanyId
+              ? "Select a seller company to preview its eligible opportunities."
+              : sellerView === "available" && sellerMeta?.approvedListingCount === 0
+                ? "Your company has no approved trade listings. Add a listing before responding to buyer requests."
+                : sellerView === "available"
+                  ? "No matching purchase opportunities are available for your company’s approved trade listings. Add or update your trade listings to match the products and grades buyers are requesting."
+                  : "No purchase opportunities are available in this view."}</p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {mode === "buyer" && canBuy ? <AppButton intent="primary" startContent={<FiPlus />} onPress={() => { resetCreateForm(); setShowCreate(true); }}>Create purchase request</AppButton> : null}
             {mode === "seller" ? <Button as={Link} href="/dashboard/product" variant="flat">Manage trade listings</Button> : null}
@@ -598,7 +633,7 @@ export default function BiddingPage({ fixedMode = "seller" }: { fixedMode?: Mode
               ) : null}
 
               <div className="mt-4 flex flex-wrap gap-2">
-                {mode === "seller" && item.status === "OPEN" && (
+                {mode === "seller" && !isInternalSellerPreview && item.status === "OPEN" && (
                   <Button
                     color="primary"
                     variant="flat"

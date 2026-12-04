@@ -31,26 +31,26 @@ for (const theme of ["light", "dark"]) {
       await expect(showcase.getByRole("heading", { name: "Different specialists. One connected trade." })).toBeVisible();
       if (width < 768) {
         await expect(mobileNetwork).toBeVisible();
-        await expect(tabletNetwork).toBeHidden();
+        await expect(tabletNetwork).toBeVisible();
         await expect(desktopStory).toBeHidden();
         await expect(mobileNetwork.locator('[data-india-network-map="true"]')).toBeVisible();
-        await expect(mobileNetwork.locator('[data-service-illustration="true"]')).toBeVisible();
+        await expect(mobileNetwork.locator('[data-active-step-summary="true"]')).toBeVisible();
         await expect(mobileNetwork.locator('[data-service-piece]')).toHaveCount(9);
       } else if (width < 1024) {
-        await expect(mobileNetwork).toBeHidden();
+        await expect(mobileNetwork).toBeVisible();
         await expect(tabletNetwork).toBeVisible();
         await expect(desktopStory).toBeHidden();
         await expect(tabletNetwork.locator('[data-india-network-map="true"]')).toBeVisible();
-        await expect(tabletNetwork.locator('[data-service-illustration="true"]')).toBeVisible();
+        await expect(tabletNetwork.locator('[data-active-step-summary="true"]')).toBeVisible();
       } else {
         await expect(mobileNetwork).toBeHidden();
         await expect(tabletNetwork).toBeHidden();
         await expect(desktopStory).toBeVisible();
         await expect(desktopStory.locator('[data-service-chapter]')).toHaveCount(9);
         await expect(desktopStory.locator('[data-india-network-map="true"]')).toBeVisible();
-        await expect(desktopStory.locator('[data-service-illustration="true"]')).toBeVisible();
+        await expect(desktopStory.locator('[data-active-step-summary="true"]')).toBeVisible();
         await expect(desktopStory.locator('[data-india-dot-matrix="true"]')).toBeVisible();
-        await expect(desktopStory.locator('[data-network-controls="true"]')).toBeVisible();
+        await expect(desktopStory.locator('[data-network-controls="true"]')).toHaveCount(0);
       }
       // The execution workspace is code-split. Scroll its stable server-rendered
       // boundary before asserting the interactive client content.
@@ -344,7 +344,7 @@ test("centered desktop hero remains contained on a short laptop viewport", async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("desktop service story synchronizes in both scroll directions", async ({ page }) => {
+test("desktop service story changes only through visitor controls", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => {
@@ -365,40 +365,20 @@ test("desktop service story synchronizes in both scroll directions", async ({ pa
   const story = page.locator('[data-service-desktop-story="true"]');
   await expect(story).toBeVisible();
   const activePanel = story.locator('[data-active-service]');
-  // Scroll top -> middle -> bottom -> top to verify synchronized transitions in both directions
-  await story.locator('[data-service-chapter="discovery"]').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(120);
-  await expect(activePanel).toHaveAttribute("data-active-service", "discovery");
-
-  await page.evaluate(() => {
-    const el = document.querySelector('[data-service-desktop-story="true"]');
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    window.scrollTo({ top: window.scrollY + rect.top + rect.height * 0.42 - 120, behavior: "instant" });
-  });
-  await page.waitForTimeout(150);
-  const midService = await activePanel.getAttribute("data-active-service");
-  expect(["documentation", "procurement", "quality", "packaging", "logistics"]).toContain(midService);
-
-  await story.locator('[data-service-chapter="freight"]').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(150);
-  await expect(activePanel).toHaveAttribute("data-active-service", "freight");
-
-  await story.locator('[data-service-chapter="discovery"]').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(150);
   await expect(activePanel).toHaveAttribute("data-active-service", "discovery");
 
   for (const id of ["quality", "freight", "sourcing", "documentation", "discovery"]) {
-    await story.locator(`[data-service-chapter="${id}"] button`).click();
+    await story.locator(`[data-service-chapter="${id}"]`).click();
     await expect(activePanel).toHaveAttribute("data-active-service", id);
-    await expect(story.locator('[data-service-illustration="true"]')).toHaveAttribute("data-illustration-service", id);
+    await expect(story.locator('[data-active-step-summary="true"]')).toContainText(id === "documentation" ? "Documentation & Planning" : new RegExp(id, "i"));
   }
-  await story.locator('[data-service-chapter="freight"] button').click();
+  await story.locator('[data-service-chapter="freight"]').click();
   await expect(activePanel).toHaveAttribute("data-map-view-mode", "world");
-  await story.locator('[data-service-chapter="sourcing"] button').click();
+  await story.locator('[data-service-chapter="sourcing"]').click();
   await expect(activePanel).toHaveAttribute("data-map-view-mode", "regional");
   await expect(activePanel.locator('[data-india-dot-matrix="true"]')).toBeVisible();
-  await expect(activePanel.locator('[data-network-controls="true"]')).toBeVisible();
+  await expect(activePanel.locator('[data-network-controls="true"]')).toHaveCount(0);
+  expect(await activePanel.locator('[data-map-label-visible="true"]').count()).toBeLessThanOrEqual(4);
   const mapBox = await activePanel.boundingBox();
   expect(mapBox.x).toBeGreaterThanOrEqual(0);
   expect(mapBox.x + mapBox.width).toBeLessThanOrEqual(1441);

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { FiPause, FiPlay, FiRotateCcw } from "react-icons/fi";
 import {
   INDIA_DOTS,
   INDIA_OUTLINE_PATH,
@@ -20,14 +19,8 @@ import {
 
 type IndiaTradeNetworkMapProps = {
   activeIndex: number;
-  onSelectChapter: (index: number) => void;
-  isPlaying: boolean;
-  onTogglePlay: () => void;
-  onReplay: () => void;
   prefersReducedMotion: boolean;
   compact?: boolean;
-  showHeader?: boolean;
-  showProgressBar?: boolean;
 };
 
 type CurveGeometry = {
@@ -60,18 +53,11 @@ const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2
 
 export default function IndiaTradeNetworkMap({
   activeIndex,
-  onSelectChapter,
-  isPlaying,
-  onTogglePlay,
-  onReplay,
   prefersReducedMotion,
   compact = false,
-  showHeader = true,
-  showProgressBar = true,
 }: IndiaTradeNetworkMapProps) {
   const activeService = EXECUTION_SERVICES[activeIndex] || EXECUTION_SERVICES[0];
   const config = CHAPTER_NETWORK_CONFIG[activeService.id] || CHAPTER_NETWORK_CONFIG.discovery;
-  const ActiveIcon = activeService.icon;
   const isWorldView = config.camera.mode === "world";
 
   const svgRef = useRef<SVGSVGElement>(null);
@@ -117,6 +103,7 @@ export default function IndiaTradeNetworkMap({
   }, [config.camera, prefersReducedMotion]);
 
   const activeNodeSet = useMemo(() => new Set(config.activeNodeIds), [config.activeNodeIds]);
+  const primaryLabelNodeSet = useMemo(() => new Set(config.primaryLabelNodeIds), [config.primaryLabelNodeIds]);
   const secondaryNodeSet = useMemo(() => new Set(config.secondaryNodeIds), [config.secondaryNodeIds]);
 
   const activeHotspotCoords = useMemo(
@@ -163,58 +150,10 @@ export default function IndiaTradeNetworkMap({
       data-map-view-mode={config.camera.mode}
       className="flex flex-col"
     >
-      {showHeader && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-default-200/70 pb-3 dark:border-default-400/15">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-brand-abyssal"
-              style={{ backgroundColor: activeService.accent }}
-            >
-              <ActiveIcon size={16} />
-            </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-obaol-700 dark:text-obaol-300">
-                  Execution Ecosystem
-                </span>
-                <span className="rounded-full border border-default-300/70 px-2 py-0.5 font-mono text-[10px] font-bold text-foreground/70">
-                  {String(activeIndex + 1).padStart(2, "0")} / {String(EXECUTION_SERVICES.length).padStart(2, "0")}
-                </span>
-              </div>
-              <p className="truncate text-xs font-extrabold text-foreground sm:text-sm">
-                {activeService.title} · <span className="font-medium text-foreground/65">{activeService.role}</span>
-              </p>
-            </div>
-          </div>
-
-          <div data-network-controls="true" className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onTogglePlay}
-              aria-label={isPlaying ? "Pause guided network tour" : "Play guided network tour"}
-              aria-pressed={isPlaying}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-default-300/80 bg-background/80 px-2.5 py-1.5 text-xs font-bold text-foreground transition hover:border-obaol-500/60 hover:text-obaol-700 dark:bg-brand-blue/60 dark:hover:text-obaol-300"
-            >
-              {isPlaying ? <FiPause size={13} /> : <FiPlay size={13} />}
-              <span>{isPlaying ? "Pause" : "Play"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onReplay}
-              aria-label="Replay execution network from Discovery"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-default-300/80 bg-background/80 px-2.5 py-1.5 text-xs font-bold text-foreground transition hover:border-obaol-500/60 hover:text-obaol-700 dark:bg-brand-blue/60 dark:hover:text-obaol-300"
-            >
-              <FiRotateCcw size={13} />
-              <span className="hidden sm:inline">Replay</span>
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Geographical Zoom Canvas (India -> Regional -> World) */}
       <div
         className={`relative mt-2.5 w-full overflow-hidden rounded-2xl border border-default-200/70 bg-background/60 dark:border-default-400/15 dark:bg-brand-abyssal/75 ${
-          compact ? "aspect-[16/10]" : "h-[290px] sm:h-[330px] lg:h-[340px] xl:h-[385px]"
+          compact ? "aspect-[16/10]" : "h-[clamp(19rem,48vh,25rem)]"
         }`}
       >
         {/* Top-left subtle geographical camera label */}
@@ -385,6 +324,7 @@ export default function IndiaTradeNetworkMap({
                 node={node}
                 isActive={activeNodeSet.has(node.id)}
                 isSecondary={secondaryNodeSet.has(node.id)}
+                showLabel={primaryLabelNodeSet.has(node.id)}
                 markerScale={config.camera.markerScale}
                 prefersReducedMotion={prefersReducedMotion}
               />
@@ -393,36 +333,6 @@ export default function IndiaTradeNetworkMap({
         </svg>
       </div>
 
-      {/* Clickable 9-step service progress bar */}
-      {showProgressBar && (
-        <div className="mt-2.5 flex gap-1.5" role="tablist" aria-label="Execution network services">
-          {EXECUTION_SERVICES.map((service, index) => {
-            const isCurrent = index === activeIndex;
-            const isCompleted = index < activeIndex;
-            return (
-              <button
-                key={service.id}
-                type="button"
-                role="tab"
-                aria-selected={isCurrent}
-                aria-label={`Step ${index + 1}: ${service.title}`}
-                onClick={() => onSelectChapter(index)}
-                className="group flex flex-1 flex-col items-stretch py-1 focus-visible:outline-none"
-              >
-                <span
-                  className={`h-1.5 w-full rounded-full transition-colors duration-300 ${
-                    isCurrent
-                      ? "bg-obaol-500"
-                      : isCompleted
-                        ? "bg-obaol-500/45 group-hover:bg-obaol-500/70"
-                        : "bg-default-300/60 group-hover:bg-default-400/70 dark:bg-default-400/20"
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }

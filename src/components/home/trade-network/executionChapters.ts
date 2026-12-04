@@ -44,6 +44,7 @@ export type ChapterNetworkConfig = {
   chapterId: string;
   camera: MapCamera;
   activeNodeIds: readonly string[];
+  primaryLabelNodeIds: readonly string[];
   secondaryNodeIds: readonly string[];
   hotspots: readonly HotspotRegion[];
   connections: readonly NetworkConnection[];
@@ -206,6 +207,7 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
     chapterId: "discovery",
     camera: MAP_CAMERAS.indiaWide,
     activeNodeIds: ["north-buyer", "north-origin", "west-origin", "south-origin", "east-warehouse", "kerala-origin"],
+    primaryLabelNodeIds: ["north-buyer", "west-origin", "south-origin", "east-warehouse"],
     secondaryNodeIds: ["west-docs", "central-procurement", "south-central-lab"],
     hotspots: [
       { nodeId: "north-buyer", radius: 26 },
@@ -226,6 +228,7 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
     chapterId: "sourcing",
     camera: MAP_CAMERAS.regionalSouth,
     activeNodeIds: ["kerala-sourcing", "kerala-origin", "kerala-operator", "kerala-lab-port"],
+    primaryLabelNodeIds: ["kerala-origin", "kerala-sourcing", "kerala-lab-port"],
     secondaryNodeIds: ["south-packaging", "south-warehouse"],
     hotspots: [
       { nodeId: "kerala-sourcing", radius: 18 },
@@ -243,6 +246,7 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
     chapterId: "documentation",
     camera: MAP_CAMERAS.indiaWide,
     activeNodeIds: ["west-docs", "north-buyer", "west-origin", "south-warehouse"],
+    primaryLabelNodeIds: ["west-docs", "north-buyer", "south-warehouse"],
     secondaryNodeIds: ["central-procurement", "west-port"],
     hotspots: [
       { nodeId: "west-docs", radius: 24 },
@@ -261,6 +265,7 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
     chapterId: "procurement",
     camera: MAP_CAMERAS.westCentral,
     activeNodeIds: ["central-procurement", "west-origin", "nw-operator", "central-transport"],
+    primaryLabelNodeIds: ["west-origin", "central-procurement", "central-transport"],
     secondaryNodeIds: ["west-docs", "west-port"],
     hotspots: [
       { nodeId: "central-procurement", radius: 26 },
@@ -278,6 +283,7 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
     chapterId: "quality",
     camera: MAP_CAMERAS.southCentralLabs,
     activeNodeIds: ["south-central-lab", "kerala-lab-port", "south-origin", "west-origin"],
+    primaryLabelNodeIds: ["west-origin", "south-central-lab", "kerala-lab-port"],
     secondaryNodeIds: ["central-procurement", "south-packaging"],
     hotspots: [
       { nodeId: "south-central-lab", radius: 24 },
@@ -295,6 +301,7 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
     chapterId: "packaging",
     camera: MAP_CAMERAS.packagingFacilities,
     activeNodeIds: ["south-packaging", "south-central-lab", "south-warehouse", "kerala-lab-port"],
+    primaryLabelNodeIds: ["south-central-lab", "south-packaging", "south-warehouse"],
     secondaryNodeIds: ["south-origin", "west-docs"],
     hotspots: [
       { nodeId: "south-packaging", radius: 24 },
@@ -312,6 +319,7 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
     chapterId: "logistics",
     camera: MAP_CAMERAS.indiaWide,
     activeNodeIds: ["central-transport", "central-procurement", "south-packaging", "west-port", "west-docs", "east-port"],
+    primaryLabelNodeIds: ["central-transport", "west-port", "east-port"],
     secondaryNodeIds: ["south-warehouse", "east-warehouse"],
     hotspots: [
       { nodeId: "central-transport", radius: 24 },
@@ -331,6 +339,7 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
     chapterId: "warehouse",
     camera: MAP_CAMERAS.storageCorridors,
     activeNodeIds: ["south-warehouse", "east-warehouse", "west-docs", "west-port"],
+    primaryLabelNodeIds: ["south-warehouse", "east-warehouse", "west-port"],
     secondaryNodeIds: ["central-transport", "east-port"],
     hotspots: [
       { nodeId: "south-warehouse", radius: 24 },
@@ -358,6 +367,7 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
       "world-east-asia",
       "world-oceania",
     ],
+    primaryLabelNodeIds: ["world-india-hub", "world-gulf", "world-europe", "world-east-asia"],
     secondaryNodeIds: [],
     hotspots: [
       { nodeId: "world-india-hub", radius: 135 },

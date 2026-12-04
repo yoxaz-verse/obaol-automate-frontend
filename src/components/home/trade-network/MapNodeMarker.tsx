@@ -16,12 +16,14 @@ export default function MapNodeMarker({
   node,
   isActive,
   isSecondary,
+  showLabel,
   markerScale,
   prefersReducedMotion,
 }: {
   node: TradeNode;
   isActive: boolean;
   isSecondary: boolean;
+  showLabel: boolean;
   markerScale: number;
   prefersReducedMotion: boolean;
 }) {
@@ -34,12 +36,18 @@ export default function MapNodeMarker({
 
   return (
     <g
+      role="button"
+      tabIndex={0}
+      aria-label={`${node.label}${node.regionLabel ? `, ${node.regionLabel}` : ""}`}
       data-map-node={node.id}
+      data-map-label-visible={showLabel ? "true" : "false"}
       data-node-active={isActive ? "true" : "false"}
       data-node-category={node.category}
       transform={`translate(${node.x}, ${node.y}) scale(${markerScale})`}
       opacity={isActive ? 1 : 0.36}
+      className="group cursor-pointer outline-none"
     >
+      <title>{node.label}{node.regionLabel ? ` — ${node.regionLabel}` : ""}</title>
       {isActive && !prefersReducedMotion && (
         <circle
           r={12}
@@ -114,8 +122,11 @@ export default function MapNodeMarker({
         </>
       )}
 
-      {isActive && (
-        <g transform={`translate(${labelDx}, ${labelDy})`}>
+      {(isActive || isSecondary) && (
+        <g
+          transform={`translate(${labelDx}, ${labelDy})`}
+          className={`transition-opacity duration-150 ${showLabel ? "opacity-100" : "pointer-events-none opacity-0 group-hover:opacity-100 group-focus:opacity-100"}`}
+        >
           <text textAnchor={labelAnchor} className="fill-foreground text-[9.5px] font-bold tracking-tight">
             {node.label}
           </text>

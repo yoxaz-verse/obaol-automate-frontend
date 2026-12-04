@@ -28,6 +28,7 @@ export default function DashboardNavigationProgress() {
   if (progress === 0) return null;
   return (
     <div
+      data-dashboard-navigation-progress
       aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-[99999] h-1 origin-left bg-obaol-400"
       style={{

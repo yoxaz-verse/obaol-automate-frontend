@@ -36,6 +36,8 @@ test("priority dashboard transitions publish bounded readiness timings", async (
     await link.click();
     await page.waitForURL((url) => url.pathname === destination);
     const timing = await page.waitForFunction(() => window.__navigationTimings.at(-1)).then((handle) => handle.jsonValue());
+    await expect(page.locator("[data-dashboard-navigation-progress]")).toHaveCount(0);
+    await expect(page.locator("[data-dashboard-navigation-region]")).not.toHaveAttribute("aria-busy", "true");
     results.push({
       destination,
       prefetched: timing.prefetched,

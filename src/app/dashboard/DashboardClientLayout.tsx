@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useState, useEffect } from "react";
+import { Suspense, useContext, useState, useEffect } from "react";
 import AuthContext from "@/context/AuthContext"; // Adjust the import path as necessary
 import TopBar from "@/components/dashboard/TopBar";
 import Sidebar from "@/components/dashboard/Sidebar";
@@ -201,7 +201,9 @@ function DashboardLayoutContent({
   return (
     <section data-dashboard-shell className="w-full min-w-0 h-[100dvh] max-h-[100dvh] flex overflow-hidden db-bg relative">
       <DashboardNavigationProgress />
-      <DashboardContentReady />
+      <Suspense fallback={null}>
+        <DashboardContentReady />
+      </Suspense>
       <DashboardPerformanceObserver />
       <PrivateRoute pathname={pathname}>
         <LiveNotificationSubscriber userId={user?.id} />
@@ -232,7 +234,7 @@ function DashboardLayoutContent({
                 <DashboardContextBar />
                 <AccountVerificationBanner />
                 <CompanyApprovalBanner />
-                <div className="relative" aria-busy={isNavigating || undefined}>
+                <div data-dashboard-navigation-region className="relative" aria-busy={isNavigating || undefined}>
                   {children}
                 </div>
               </div>

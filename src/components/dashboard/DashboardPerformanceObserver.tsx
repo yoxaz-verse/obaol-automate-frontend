@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 type PerformanceSample = {
-  kind: "navigation" | "api" | "long-task" | "navigation-error";
+  kind: "navigation" | "api" | "long-task" | "navigation-error" | "navigation-timeout";
   route: string;
   duration?: number;
   status?: number;
@@ -46,10 +46,12 @@ export default function DashboardPerformanceObserver() {
       save({ kind: "api", route: String(detail.route || "unknown"), duration: Number(detail.duration || 0), status: Number(detail.status || 0), at: Date.now() });
     };
     const navigationError = () => save({ kind: "navigation-error", route: window.location.pathname, at: Date.now() });
+    const navigationTimeout = () => save({ kind: "navigation-timeout", route: window.location.pathname, at: Date.now() });
 
     window.addEventListener("obaol:navigation-timing", navigation);
     window.addEventListener("obaol:api-timing", api);
     window.addEventListener("obaol:navigation-error", navigationError);
+    window.addEventListener("obaol:navigation-watchdog", navigationTimeout);
 
     let observer: PerformanceObserver | undefined;
     try {
@@ -67,6 +69,7 @@ export default function DashboardPerformanceObserver() {
       window.removeEventListener("obaol:navigation-timing", navigation);
       window.removeEventListener("obaol:api-timing", api);
       window.removeEventListener("obaol:navigation-error", navigationError);
+      window.removeEventListener("obaol:navigation-watchdog", navigationTimeout);
       observer?.disconnect();
     };
   }, []);

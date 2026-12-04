@@ -7,15 +7,18 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 test("dashboard navigation starts before routing and safely resets", () => {
   const context = read("../src/context/DashboardNavigationContext.tsx");
   const layout = read("../src/app/dashboard/DashboardClientLayout.tsx");
-  assert.match(context, /setPendingPath\(destination\)/);
-  assert.match(context, /setTimeout\(clearPending, 15000\)/);
-  assert.match(context, /pathname === originPathRef\.current/);
+  assert.match(context, /beginTransition\(destination, current\)/);
+  assert.match(context, /obaol:navigation-watchdog/);
+  assert.match(context, /activeTransitionRef/);
+  assert.match(context, /supersededPathsRef/);
   assert.match(context, /destination === current/);
   assert.match(context, /popstate/);
   assert.match(context, /obaol:navigation-error/);
   assert.match(layout, /aria-busy=\{isNavigating \|\| undefined\}/);
+  assert.match(layout, /data-dashboard-navigation-region/);
   assert.doesNotMatch(layout, /DashboardNavigationQuote|Opening page|backdrop-blur/);
   assert.match(layout, /<DashboardNavigationProgress/);
+  assert.match(read("../src/components/dashboard/DashboardNavigationProgress.tsx"), /data-dashboard-navigation-progress/);
   assert.match(context, /performance\.measure/);
   assert.match(context, /prefetchedPathsRef/);
 });
@@ -74,6 +77,11 @@ test("navigation timing covers route commit and painted content readiness", () =
   assert.match(context, /obaol:navigation-timing/);
   assert.match(context, /markContentReady/);
   assert.match(ready, /requestAnimationFrame/);
+  assert.match(ready, /useSearchParams/);
+  assert.match(ready, /dashboardDestinationFromParts/);
+  assert.match(context, /classifyDashboardCommit/);
+  assert.match(read("../src/app/dashboard/DashboardClientLayout.tsx"), /<Suspense fallback=\{null\}>[\s\S]*<DashboardContentReady/);
+  assert.match(context, /normalizedFailure !== active\.to/);
 });
 
 test("priority warmups are centralized, bounded, and data-saver aware", () => {

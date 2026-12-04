@@ -2,6 +2,11 @@
 
 import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import {
+  classifyDashboardCommit,
+  dashboardDestinationFromParts,
+  normalizeDashboardDestination,
+} from "@/core/navigation/dashboardDestination";
 
 type DashboardNavigationContextValue = {
   pendingPath: string | null;
@@ -20,58 +25,83 @@ export type DashboardNavigationTiming = {
   contentReadyAt?: number;
 };
 
+type ActiveDashboardTransition = {
+  id: number;
+  from: string;
+  to: string;
+};
+
 const DashboardNavigationContext = createContext<DashboardNavigationContextValue | null>(null);
 
-const normalizedDestination = (path: string) => {
-  if (typeof window === "undefined") return path;
-  try {
-    const url = new URL(path, window.location.href);
-    return `${url.pathname}${url.search}`;
-  } catch {
-    return path;
-  }
-};
+const browserDestination = () => dashboardDestinationFromParts(window.location.pathname, window.location.search);
 
 export function DashboardNavigationProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [pendingPath, setPendingPath] = useState<string | null>(null);
-  const originPathRef = useRef(pathname);
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prefetchedPathsRef = useRef(new Set<string>());
+  const supersededPathsRef = useRef(new Set<string>());
+  const transitionSequenceRef = useRef(0);
+  const activeTransitionRef = useRef<ActiveDashboardTransition | null>(null);
+  const committedDestinationRef = useRef(pathname);
   const timingRef = useRef<DashboardNavigationTiming | null>(null);
 
-  const clearPending = useCallback(() => {
+  const clearWatchdog = useCallback(() => {
     if (watchdogRef.current) clearTimeout(watchdogRef.current);
     watchdogRef.current = null;
-    setPendingPath(null);
   }, []);
+
+  const clearPending = useCallback((transitionId?: number) => {
+    if (transitionId !== undefined && activeTransitionRef.current?.id !== transitionId) return;
+    clearWatchdog();
+    activeTransitionRef.current = null;
+    timingRef.current = null;
+    supersededPathsRef.current.clear();
+    setPendingPath(null);
+  }, [clearWatchdog]);
+
+  const beginTransition = useCallback((destination: string, from: string) => {
+    const previous = activeTransitionRef.current;
+    if (previous) supersededPathsRef.current.add(previous.to);
+
+    const id = ++transitionSequenceRef.current;
+    activeTransitionRef.current = { id, from, to: destination };
+    setPendingPath(destination);
+
+    if (typeof performance !== "undefined") {
+      timingRef.current = {
+        from,
+        to: destination,
+        prefetched: prefetchedPathsRef.current.has(destination),
+        startedAt: performance.now(),
+      };
+      performance.clearMarks("dashboard-navigation-start");
+      performance.mark("dashboard-navigation-start", { detail: { from, to: destination } });
+    }
+
+    clearWatchdog();
+    watchdogRef.current = setTimeout(() => {
+      if (activeTransitionRef.current?.id !== id) return;
+      window.dispatchEvent(new CustomEvent("obaol:navigation-watchdog", { detail: { from, to: destination } }));
+      clearPending(id);
+    }, 15000);
+
+    return id;
+  }, [clearPending, clearWatchdog]);
 
   const navigate = useCallback((path: string, options?: { replace?: boolean }) => {
     if (!path) {
       clearPending();
       return;
     }
-    const destination = normalizedDestination(path);
-    const current = typeof window === "undefined" ? pathname : `${window.location.pathname}${window.location.search}`;
+    const destination = normalizeDashboardDestination(path, typeof window === "undefined" ? undefined : window.location.href);
+    const current = typeof window === "undefined" ? pathname : browserDestination();
     if (destination === current) {
       clearPending();
       return;
     }
-    originPathRef.current = pathname;
-    setPendingPath(destination);
-    if (typeof performance !== "undefined") {
-      timingRef.current = {
-        from: pathname,
-        to: destination,
-        prefetched: prefetchedPathsRef.current.has(destination),
-        startedAt: performance.now(),
-      };
-      performance.clearMarks("dashboard-navigation-start");
-      performance.mark("dashboard-navigation-start", { detail: { from: pathname, to: destination } });
-    }
-    if (watchdogRef.current) clearTimeout(watchdogRef.current);
-    watchdogRef.current = setTimeout(clearPending, 15000);
+    const transitionId = beginTransition(destination, current);
     // Keep feedback synchronous while allowing React to schedule the route tree.
     // A synchronous router failure must never leave the shell permanently busy.
     try {
@@ -80,14 +110,14 @@ export function DashboardNavigationProvider({ children }: { children: React.Reac
         else router.push(destination);
       });
     } catch (error) {
-      clearPending();
-      window.dispatchEvent(new CustomEvent("obaol:navigation-error", { detail: { from: pathname, to: destination } }));
+      clearPending(transitionId);
+      window.dispatchEvent(new CustomEvent("obaol:navigation-error", { detail: { from: current, to: destination } }));
       throw error;
     }
-  }, [clearPending, pathname, router]);
+  }, [beginTransition, clearPending, pathname, router]);
 
   const prefetch = useCallback((path: string) => {
-    const destination = normalizedDestination(path);
+    const destination = normalizeDashboardDestination(path, typeof window === "undefined" ? undefined : window.location.href);
     if (!destination || destination.split("?")[0] === pathname || prefetchedPathsRef.current.has(destination)) return;
     prefetchedPathsRef.current.add(destination);
     try {
@@ -98,51 +128,91 @@ export function DashboardNavigationProvider({ children }: { children: React.Reac
   }, [pathname, router]);
 
   const markContentReady = useCallback((path = pathname) => {
+    const destination = normalizeDashboardDestination(path, typeof window === "undefined" ? undefined : window.location.href);
+    const active = activeTransitionRef.current;
     const timing = timingRef.current;
-    if (!timing || timing.to.split("?")[0] !== path.split("?")[0] || typeof performance === "undefined") return;
-    timing.contentReadyAt = performance.now();
-    performance.mark("dashboard-navigation-content-ready", { detail: { path, prefetched: timing.prefetched } });
-    try {
-      performance.measure("dashboard-navigation-content", "dashboard-navigation-start", "dashboard-navigation-content-ready");
-    } catch {
-      // Direct visits do not have a navigation start mark.
+    if (!active) {
+      committedDestinationRef.current = destination;
+      return;
     }
-    window.dispatchEvent(new CustomEvent("obaol:navigation-timing", { detail: { ...timing } }));
-    timingRef.current = null;
-    clearPending();
-  }, [clearPending, pathname]);
 
-  useEffect(() => {
-    if (!pendingPath || pathname === originPathRef.current) return;
-    if (typeof performance !== "undefined") {
-      if (timingRef.current) timingRef.current.routeCommittedAt = performance.now();
-      performance.mark("dashboard-navigation-ready", { detail: { path: pathname } });
+    const kind = classifyDashboardCommit({
+      committed: destination,
+      origin: active.from,
+      requested: active.to,
+      superseded: supersededPathsRef.current,
+    });
+    if (kind === "origin" || kind === "superseded") return;
+
+    if (kind === "redirect") {
+      active.to = destination;
+      setPendingPath(destination);
+      if (timing) timing.to = destination;
+    }
+
+    if (timing && typeof performance !== "undefined") {
+      timing.routeCommittedAt = performance.now();
+      performance.mark("dashboard-navigation-ready", { detail: { path: destination } });
       try {
         const measure = performance.measure(
           "dashboard-navigation",
           "dashboard-navigation-start",
           "dashboard-navigation-ready",
         );
-        if (process.env.NODE_ENV !== "production") console.debug(`[navigation] ${pathname} committed in ${Math.round(measure.duration)}ms`);
+        if (process.env.NODE_ENV !== "production") console.debug(`[navigation] ${destination} committed in ${Math.round(measure.duration)}ms`);
       } catch {
         // Direct visits do not have a navigation start mark.
       }
     }
-  }, [clearPending, pathname, pendingPath]);
+
+    committedDestinationRef.current = destination;
+    if (!timing || typeof performance === "undefined") {
+      clearPending(active.id);
+      return;
+    }
+    timing.contentReadyAt = performance.now();
+    performance.mark("dashboard-navigation-content-ready", { detail: { path: destination, prefetched: timing.prefetched } });
+    try {
+      performance.measure("dashboard-navigation-content", "dashboard-navigation-start", "dashboard-navigation-content-ready");
+    } catch {
+      // Direct visits do not have a navigation start mark.
+    }
+    window.dispatchEvent(new CustomEvent("obaol:navigation-timing", { detail: { ...timing } }));
+    clearPending(active.id);
+  }, [clearPending, pathname]);
 
   useEffect(() => () => {
-    if (watchdogRef.current) clearTimeout(watchdogRef.current);
-  }, []);
+    clearWatchdog();
+  }, [clearWatchdog]);
 
   useEffect(() => {
-    const clearOnHistoryNavigation = () => clearPending();
-    window.addEventListener("popstate", clearOnHistoryNavigation);
-    window.addEventListener("pagehide", clearOnHistoryNavigation);
-    return () => {
-      window.removeEventListener("popstate", clearOnHistoryNavigation);
-      window.removeEventListener("pagehide", clearOnHistoryNavigation);
+    const startHistoryNavigation = () => {
+      const destination = browserDestination();
+      const from = committedDestinationRef.current;
+      if (destination === from) return;
+      beginTransition(destination, from);
     };
-  }, [clearPending]);
+    const clearOnPageHide = () => clearPending();
+    const clearOnNavigationError = (event: Event) => {
+      const active = activeTransitionRef.current;
+      if (!active) return;
+      const detail = (event as CustomEvent).detail || {};
+      const failedDestination = detail.to || detail.route;
+      if (failedDestination) {
+        const normalizedFailure = normalizeDashboardDestination(String(failedDestination), window.location.href);
+        if (normalizedFailure !== active.to && normalizedFailure !== committedDestinationRef.current) return;
+      }
+      clearPending(active.id);
+    };
+    window.addEventListener("popstate", startHistoryNavigation);
+    window.addEventListener("pagehide", clearOnPageHide);
+    window.addEventListener("obaol:navigation-error", clearOnNavigationError);
+    return () => {
+      window.removeEventListener("popstate", startHistoryNavigation);
+      window.removeEventListener("pagehide", clearOnPageHide);
+      window.removeEventListener("obaol:navigation-error", clearOnNavigationError);
+    };
+  }, [beginTransition, clearPending]);
 
   const value = useMemo(() => ({
     pendingPath,

@@ -22,32 +22,35 @@ for (const theme of ["light", "dark"]) {
         expect(stageBox.x + stageBox.width).toBeLessThanOrEqual(width + 1);
       }
 
+      await page.locator("#connected-execution-network").scrollIntoViewIfNeeded();
       const showcase = page.locator('[data-service-showcase="true"]');
-      const servicePuzzle = page.locator('[data-service-mobile-puzzle="true"]');
+      const mobileNetwork = page.locator('[data-service-mobile-network="true"]');
+      const tabletNetwork = page.locator('[data-service-tablet-network="true"]');
       const desktopStory = page.locator('[data-service-desktop-story="true"]');
       await showcase.scrollIntoViewIfNeeded();
       await expect(showcase.getByRole("heading", { name: "Different specialists. One connected trade." })).toBeVisible();
-      if (width < 1024) {
-        await expect(servicePuzzle).toBeVisible();
+      if (width < 768) {
+        await expect(mobileNetwork).toBeVisible();
+        await expect(tabletNetwork).toBeHidden();
         await expect(desktopStory).toBeHidden();
-        await expect(servicePuzzle).toHaveAttribute("data-puzzle-assembled", "true");
-        await expect(servicePuzzle.locator('[data-service-piece]')).toHaveCount(9);
-        await expect(servicePuzzle.locator('[data-service-selected="true"]')).toHaveCount(1);
+        await expect(mobileNetwork.locator('[data-india-network-map="true"]')).toBeVisible();
+        await expect(mobileNetwork.locator('[data-service-illustration="true"]')).toBeVisible();
+        await expect(mobileNetwork.locator('[data-service-piece]')).toHaveCount(9);
+      } else if (width < 1024) {
+        await expect(mobileNetwork).toBeHidden();
+        await expect(tabletNetwork).toBeVisible();
+        await expect(desktopStory).toBeHidden();
+        await expect(tabletNetwork.locator('[data-india-network-map="true"]')).toBeVisible();
+        await expect(tabletNetwork.locator('[data-service-illustration="true"]')).toBeVisible();
       } else {
-        await expect(servicePuzzle).toBeHidden();
+        await expect(mobileNetwork).toBeHidden();
+        await expect(tabletNetwork).toBeHidden();
         await expect(desktopStory).toBeVisible();
         await expect(desktopStory.locator('[data-service-chapter]')).toHaveCount(9);
-        await expect(desktopStory.locator('[data-active-service]')).toBeVisible();
-        await expect(desktopStory.locator('[data-service-background-wash="true"]')).toBeVisible();
-        await expect(desktopStory.locator('[data-service-depth-layer]')).toHaveCount(0);
-        await expect(desktopStory.locator('[data-service-overlay-meta="true"]')).toBeVisible();
-        await expect(desktopStory.locator('[data-service-overlay-chapter="true"]')).toBeVisible();
-      }
-      if (width === 375) {
-        await expect(servicePuzzle.locator('[data-service-puzzle-grid="true"]')).toHaveAttribute("data-mobile-layout", "irregular");
-        const portraitBox = await servicePuzzle.locator('[data-service-piece="sourcing"]').boundingBox();
-        const compactBox = await servicePuzzle.locator('[data-service-piece="documentation"]').boundingBox();
-        expect(portraitBox.height).toBeGreaterThan(compactBox.height * 1.5);
+        await expect(desktopStory.locator('[data-india-network-map="true"]')).toBeVisible();
+        await expect(desktopStory.locator('[data-service-illustration="true"]')).toBeVisible();
+        await expect(desktopStory.locator('[data-india-dot-matrix="true"]')).toBeVisible();
+        await expect(desktopStory.locator('[data-network-controls="true"]')).toBeVisible();
       }
       // The execution workspace is code-split. Scroll its stable server-rendered
       // boundary before asserting the interactive client content.
@@ -182,8 +185,8 @@ for (const theme of ["light", "dark"]) {
   }
 }
 
-test("service puzzle reveals every service with accessible selection", async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 1000 });
+test("mobile service selector switches interactive India map, illustrations, and Prev/Next across every service", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => {
     const nativeMatchMedia = window.matchMedia.bind(window);
@@ -208,10 +211,12 @@ test("service puzzle reveals every service with accessible selection", async ({ 
   });
   await page.goto("/");
 
-  const puzzle = page.locator('[data-service-puzzle="true"]');
-  await puzzle.scrollIntoViewIfNeeded();
-  await expect(puzzle).toHaveAttribute("data-puzzle-assembled", "true");
-  await expect(puzzle.locator('[data-service-piece]')).toHaveCount(9);
+  await page.evaluate(() => document.getElementById("connected-execution-network")?.scrollIntoView());
+  const mobileNetwork = page.locator('[data-service-mobile-network="true"]');
+  await expect(mobileNetwork).toBeVisible();
+  await expect(mobileNetwork.locator('[data-india-network-map="true"]')).toBeVisible();
+  await expect(mobileNetwork.locator('[data-service-illustration="true"]')).toBeVisible();
+  await expect(mobileNetwork.locator('[data-service-piece]')).toHaveCount(9);
 
   const services = [
     ["discovery", "Discovery"], ["sourcing", "Sourcing"], ["documentation", "Documentation & Planning"],
@@ -220,20 +225,42 @@ test("service puzzle reveals every service with accessible selection", async ({ 
   ];
 
   for (const [id, title] of services) {
-    const piece = puzzle.locator(`[data-service-piece="${id}"]`);
+    const piece = mobileNetwork.locator(`[data-service-piece="${id}"]`);
     await piece.click();
-    await expect(piece).toHaveAttribute("aria-pressed", "true");
+    await expect(piece).toHaveAttribute("aria-selected", "true");
     await expect(piece).toHaveAttribute("data-service-selected", "true");
-    await expect(piece.getByRole("heading", { name: title })).toBeVisible();
-    await expect(piece.locator('[data-service-partial-image="false"]')).toHaveCount(1);
-    await expect(puzzle.locator('[data-service-selected="true"]')).toHaveCount(1);
+    await expect(mobileNetwork.locator('#service-mobile-details').getByRole("heading", { name: title })).toBeVisible();
+    await expect(mobileNetwork.locator('[data-india-network-map="true"]')).toHaveAttribute("data-active-service", id);
+    await expect(mobileNetwork.locator('[data-service-illustration="true"]')).toHaveAttribute("data-illustration-service", id);
   }
 
-  const sourcing = puzzle.locator('[data-service-piece="sourcing"]');
+  // Test Prev / Next buttons + world zoom transition
+  await mobileNetwork.getByRole("button", { name: "Previous service" }).click();
+  await expect(mobileNetwork.locator('[data-india-network-map="true"]')).toHaveAttribute("data-active-service", "warehouse");
+  await mobileNetwork.getByRole("button", { name: "Next service" }).click();
+  await expect(mobileNetwork.locator('[data-india-network-map="true"]')).toHaveAttribute("data-active-service", "freight");
+  await expect(mobileNetwork.locator('[data-india-network-map="true"]')).toHaveAttribute("data-map-view-mode", "world");
+
+  const sourcing = mobileNetwork.locator('[data-service-piece="sourcing"]');
   await sourcing.focus();
   await page.keyboard.press("Enter");
-  await expect(sourcing).toHaveAttribute("aria-pressed", "true");
-  await expect(puzzle.locator('[aria-live="polite"]')).toContainText("Selected service: Sourcing");
+  await expect(sourcing).toHaveAttribute("aria-selected", "true");
+  await expect(mobileNetwork.locator('[data-india-network-map="true"]')).toHaveAttribute("data-map-view-mode", "regional");
+  await expect(mobileNetwork.locator('[aria-live="polite"]')).toContainText("Selected service: Sourcing");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("tablet service view prioritizes map, illustration, and service selector", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1000 });
+  await page.goto("/");
+  await page.evaluate(() => document.getElementById("connected-execution-network")?.scrollIntoView());
+  const tabletNetwork = page.locator('[data-service-tablet-network="true"]');
+  await expect(tabletNetwork).toBeVisible();
+  await expect(tabletNetwork.locator('[data-india-network-map="true"]')).toBeVisible();
+  await expect(tabletNetwork.locator('[data-service-illustration="true"]')).toBeVisible();
+  await tabletNetwork.getByRole("tab", { name: /^09 Freight Forwarding/ }).click();
+  await expect(tabletNetwork.locator('[data-india-network-map="true"]')).toHaveAttribute("data-map-view-mode", "world");
+  await expect(tabletNetwork.locator('[data-service-illustration="true"]')).toHaveAttribute("data-illustration-service", "freight");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -334,21 +361,47 @@ test("desktop service story synchronizes in both scroll directions", async ({ pa
   });
   await page.goto("/");
 
+  await page.locator("#connected-execution-network").scrollIntoViewIfNeeded();
   const story = page.locator('[data-service-desktop-story="true"]');
   await expect(story).toBeVisible();
   const activePanel = story.locator('[data-active-service]');
-  for (const id of ["discovery", "quality", "freight", "documentation", "discovery"]) {
-    await story.locator(`[data-service-chapter="${id}"]`).scrollIntoViewIfNeeded();
-    await page.waitForTimeout(120);
+  // Scroll top -> middle -> bottom -> top to verify synchronized transitions in both directions
+  await story.locator('[data-service-chapter="discovery"]').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(120);
+  await expect(activePanel).toHaveAttribute("data-active-service", "discovery");
+
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-service-desktop-story="true"]');
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    window.scrollTo({ top: window.scrollY + rect.top + rect.height * 0.42 - 120, behavior: "instant" });
+  });
+  await page.waitForTimeout(150);
+  const midService = await activePanel.getAttribute("data-active-service");
+  expect(["documentation", "procurement", "quality", "packaging", "logistics"]).toContain(midService);
+
+  await story.locator('[data-service-chapter="freight"]').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(150);
+  await expect(activePanel).toHaveAttribute("data-active-service", "freight");
+
+  await story.locator('[data-service-chapter="discovery"]').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(150);
+  await expect(activePanel).toHaveAttribute("data-active-service", "discovery");
+
+  for (const id of ["quality", "freight", "sourcing", "documentation", "discovery"]) {
+    await story.locator(`[data-service-chapter="${id}"] button`).click();
     await expect(activePanel).toHaveAttribute("data-active-service", id);
+    await expect(story.locator('[data-service-illustration="true"]')).toHaveAttribute("data-illustration-service", id);
   }
-  await expect(activePanel.locator('[data-service-artwork-layer="true"]')).toHaveCount(9);
-  const washBox = await activePanel.locator('[data-service-background-wash="true"]').boundingBox();
-  expect(washBox.x).toBeGreaterThanOrEqual(0);
-  expect(washBox.x + washBox.width).toBeLessThanOrEqual(1441);
-  await expect(activePanel.locator('[data-service-overlay-meta="true"]')).toContainText("Indian origin operations");
-  await expect(activePanel.locator('[data-service-overlay-chapter="true"]')).toContainText("Active chapter");
-  await expect(activePanel.locator('[data-service-depth-layer]')).toHaveCount(0);
+  await story.locator('[data-service-chapter="freight"] button').click();
+  await expect(activePanel).toHaveAttribute("data-map-view-mode", "world");
+  await story.locator('[data-service-chapter="sourcing"] button').click();
+  await expect(activePanel).toHaveAttribute("data-map-view-mode", "regional");
+  await expect(activePanel.locator('[data-india-dot-matrix="true"]')).toBeVisible();
+  await expect(activePanel.locator('[data-network-controls="true"]')).toBeVisible();
+  const mapBox = await activePanel.boundingBox();
+  expect(mapBox.x).toBeGreaterThanOrEqual(0);
+  expect(mapBox.x + mapBox.width).toBeLessThanOrEqual(1441);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

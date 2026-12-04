@@ -11,7 +11,10 @@ import FreightDirectory from "@/components/freight/FreightDirectory";
 import EmptyState from "@/components/ui/EmptyState";
 import LoadingState from "@/components/ui/LoadingState";
 export default function FreightMarketplacePage(){
- const {user}=useContext(AuthContext),qc=useQueryClient(),provided=user?.providedCapabilities||[],sought=user?.soughtCapabilities||[],provider=provided.some((x:string)=>["freight-forwarder","freight_forwarding","freight"].includes(x)),seeker=sought.some((x:string)=>["freight-forwarder","freight_forwarding"].includes(x))||!provider;
+ const {user}=useContext(AuthContext),qc=useQueryClient(),provided=user?.providedCapabilities||[],sought=user?.soughtCapabilities||[];
+ const normalizeCapability=(value:string)=>String(value||"").trim().toLowerCase().replace(/_/g,"-");
+ const provider=provided.some((x:string)=>normalizeCapability(x)==="freight-forwarding");
+ const seeker=sought.some((x:string)=>normalizeCapability(x)==="freight-forwarding")||!provider;
  const [tab,setTab]=useState("directory"),[active,setActive]=useState<any>(null),[error,setError]=useState(""),[offer,setOffer]=useState<any>({amount:"",currency:"INR",transitDays:"",freeDays:"",inclusions:"Freight",exclusions:"Duties and taxes"});
  const requirements=useQuery({queryKey:["freight-requirements",tab],queryFn:async()=>(await getData(api.requirements,{mode:tab})).data.data||[],enabled:tab!=="directory"}),refresh=()=>qc.invalidateQueries({queryKey:["freight-requirements"]});
  const submit=useMutation({mutationFn:()=>putData(api.offer(active._id),{...offer,amount:Number(offer.amount),transitDays:Number(offer.transitDays),freeDays:Number(offer.freeDays),inclusions:String(offer.inclusions).split(",").filter(Boolean),exclusions:String(offer.exclusions).split(",").filter(Boolean)}),onSuccess:()=>{setActive(null);refresh()},onError:e=>setError(freightMessage(e))});

@@ -54,7 +54,7 @@ export default function NavigationActionLink({ children, loadingText, className 
       className={`navigation-action-link ${pending ? "navigation-action-link--loading" : ""} ${className}`.trim()}
     >
       {pending ? <FiLoader aria-hidden="true" className="shrink-0 animate-spin" /> : null}
-      <span>{pending ? loadingText : children}</span>
+      {pending ? <span>{loadingText}</span> : children}
       {pending ? <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{typeof loadingText === "string" ? loadingText : "Opening destination"}</span> : null}
     </Link>
   );

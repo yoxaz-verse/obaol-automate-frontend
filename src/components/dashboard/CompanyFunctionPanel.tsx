@@ -31,21 +31,25 @@ const ACTIONS_BY_SLUG: Record<string, ActionLink[]> = {
     { label: "Company Profile", href: "/dashboard/company" },
   ],
   "packaging": [
+    { label: "Enquiries", href: "/dashboard/enquiries" },
     { label: "Execution", href: "/dashboard/execution-enquiries" },
     { label: "Orders", href: "/dashboard/orders" },
     { label: "Documents", href: "/dashboard/documents" },
   ],
   "testing": [
+    { label: "Enquiries", href: "/dashboard/enquiries" },
     { label: "Quality Labs", href: "/dashboard/quality-labs" },
     { label: "My Lab", href: "/dashboard/quality-labs/my" },
     { label: "Lab Execution", href: "/dashboard/quality-labs/execution" },
   ],
   "warehouse-storage": [
+    { label: "Enquiries", href: "/dashboard/enquiries" },
     { label: "My Warehouses", href: "/dashboard/warehouses" },
     { label: "Warehouse Operations", href: "/dashboard/warehouses/operations" },
     { label: "Warehouse Directory", href: "/dashboard/warehouse-rent" },
   ],
   "freight-forwarding": [
+    { label: "Enquiries", href: "/dashboard/enquiries" },
     { label: "Execution", href: "/dashboard/execution-enquiries" },
     { label: "Orders", href: "/dashboard/orders" },
     { label: "Documents", href: "/dashboard/documents" },
@@ -61,6 +65,7 @@ const ACTIONS_BY_SLUG: Record<string, ActionLink[]> = {
     { label: "Execution", href: "/dashboard/execution-enquiries" },
   ],
   "inland-logistics": [
+    { label: "Enquiries", href: "/dashboard/enquiries" },
     { label: "Execution", href: "/dashboard/execution-enquiries" },
     { label: "Orders", href: "/dashboard/orders" },
     { label: "Warehouses", href: "/dashboard/warehouses" },

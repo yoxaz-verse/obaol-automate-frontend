@@ -11,6 +11,9 @@ import {
   FiClock,
   FiGrid,
   FiInbox,
+  FiLayers,
+  FiMessageSquare,
+  FiPlus,
   FiRepeat,
   FiShoppingCart,
   FiTag,
@@ -110,26 +113,40 @@ export default function EnquiryPage() {
 
   return (
     <section className="text-foreground">
-      <Title title="Enquiry" visuallyHidden />
+      <Title title="Enquiries" visuallyHidden />
 
 
 
-      <div className="mx-2 md:mx-6 mb-8 rounded-[2rem] border db-panel px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-sm">
-        <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-obaol-500/10 border border-obaol-500/20 flex items-center justify-center">
-                <FiArrowRight size={20} className="text-obaol-600 rotate-180" />
-            </div>
-            <p className="text-[11px] font-black  tracking-widest db-muted">
-                Start new enquiries from <span className="text-obaol-500">Trade Listings</span>
-            </p>
+      <div className="mx-2 md:mx-6 mb-6 rounded-[2rem] border db-panel p-6 shadow-sm">
+        <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-obaol-500">Opportunity workspace</p>
+            <h1 className="mt-2 text-2xl font-black text-foreground">Enquiries</h1>
+            <p className="mt-1 max-w-2xl text-sm db-muted">Post any trade or service requirement, find matched opportunities, manage quotations, and continue awarded work.</p>
+          </div>
+          <Button color="primary" onPress={() => router.push("/dashboard/requirements/new")} className="h-11 rounded-xl font-black" startContent={<FiPlus size={16} />}>
+            Post requirement
+          </Button>
         </div>
-        <Button
-          variant="flat"
-          onPress={() => router.push("/dashboard/marketplace")}
-          className="w-full md:w-auto font-black  text-[10px] tracking-widest rounded-xl bg-obaol-500 text-black h-11 shadow-lg shadow-obaol-500/10"
-        >
-          Go to Trade Listings
-        </Button>
+
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { label: "My requirements", copy: "Requirements your company posted", href: "/dashboard/requirements", icon: FiInbox },
+            { label: "Opportunities", copy: "Matched first, with Browse all", href: "/dashboard/requirements/opportunities", icon: FiGrid },
+            { label: "Bids & quotes", copy: "Responses across service workflows", href: "/dashboard/requirements", icon: FiMessageSquare },
+            { label: "Awarded work", copy: "Active service and trade execution", href: "/dashboard/execution-enquiries", icon: FiLayers },
+          ].map(({ label, copy, href, icon: Icon }) => (
+            <button type="button" key={label} onClick={() => router.push(href)} className="flex items-start gap-3 rounded-2xl border db-border-subtle db-subtle p-4 text-left transition hover:border-obaol-500/40 hover:bg-obaol-500/[0.04]">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-obaol-500/10 text-obaol-500"><Icon size={16} /></span>
+              <span><b className="block text-sm text-foreground">{label}</b><span className="mt-1 block text-xs db-muted">{copy}</span></span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mx-2 md:mx-6 mb-8 flex items-center justify-between gap-4 rounded-2xl border db-border-subtle db-subtle px-5 py-3">
+        <div><b className="text-sm">Trade enquiries</b><p className="text-xs db-muted">Buyer, seller, and mediator enquiries from the existing trade workflow.</p></div>
+        <Button size="sm" variant="flat" onPress={() => router.push("/dashboard/marketplace")}>Browse trade listings</Button>
       </div>
 
       <QueryComponent
@@ -503,18 +520,18 @@ export default function EnquiryPage() {
                               : "No enquiries in this stage"}
                           </h3>
                           <p className="text-[11px] db-muted font-medium leading-relaxed mt-1">
-                            Browse current trade listings to discover available commodities and initiate a new enquiry.
+                            Post a product or service requirement, or browse current trade listings.
                           </p>
                         </div>
 
                         {/* CTA */}
                         <Button
                           variant="flat"
-                          onPress={() => router.push("/dashboard/marketplace")}
+                          onPress={() => router.push("/dashboard/requirements/new")}
                           className="font-black  text-[10px] tracking-widest rounded-2xl bg-obaol-500 text-black h-11 px-8 shadow-lg shadow-obaol-500/20 hover:scale-[1.02] active:scale-95 transition-all"
                           endContent={<FiArrowRight size={14} />}
                         >
-                          Go to Trade Listings
+                          Post requirement
                         </Button>
                       </div>
                     </motion.div>

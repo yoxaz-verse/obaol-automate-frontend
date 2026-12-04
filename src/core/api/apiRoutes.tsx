@@ -750,6 +750,15 @@ export const apiRoutes = {
   },
   whatsapp: {
     status: "/whatsapp/status", signup: "/whatsapp/signup", complete: "/whatsapp/complete", test: "/whatsapp/test", disconnect: "/whatsapp",
+    notificationPreferences: "/whatsapp/notifications/preferences",
+    requestNotificationVerification: "/whatsapp/notifications/verification/request",
+    verifyNotificationNumber: "/whatsapp/notifications/verification/verify",
+    optOutNotifications: "/whatsapp/notifications/opt-out",
+    adminHealth: "/whatsapp/admin/health",
+    adminPreferences: "/whatsapp/admin/preferences",
+    adminDeliveries: "/whatsapp/admin/deliveries",
+    retryDelivery: (id: string) => `/whatsapp/admin/deliveries/${id}/retry`,
+    suspendAssociate: (id: string) => `/whatsapp/admin/preferences/${id}/suspension`,
   },
   documentTemplates: {
     list: `${BASE_PATHS.DOCUMENT_TEMPLATE}`,

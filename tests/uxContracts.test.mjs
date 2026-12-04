@@ -271,73 +271,70 @@ test("homepage hero is calm and the complete ten-stage map appears later", () =>
   assert.equal(existsSync(fileURLToPath(new URL("../public/images/home-accents", import.meta.url))), false);
 });
 
-test("homepage services use a mobile puzzle and desktop synchronized chapter story", () => {
+test("homepage services use an interactive India and world execution network with restored illustrations across desktop, tablet, and mobile", () => {
   const services = read("../src/components/home/ServiceShowcase.tsx");
+  const mobileTablet = read("../src/components/home/trade-network/MobileTabletServiceViews.tsx");
+  const chapters = read("../src/components/home/trade-network/executionChapters.ts");
+  const networkMap = read("../src/components/home/trade-network/IndiaTradeNetworkMap.tsx");
+  const geoData = read("../src/components/home/trade-network/indiaGeoData.ts");
+  const nodesData = read("../src/components/home/trade-network/tradeNodesData.ts");
+  const illustrationFrame = read("../src/components/home/trade-network/ServiceIllustrationFrame.tsx");
   const homeContent = read("../src/components/home/HomeContent.tsx");
   const hero = read("../src/components/home/HeroSectionServer.tsx");
   const homepage = read("../src/app/page.tsx");
-  const chapterIds = [...services.matchAll(/\{ id: "([^"]+)", title:/g)].map((match) => match[1]);
-  const imagePaths = [...services.matchAll(/image: "([^"]+\.webp)"/g)].map((match) => match[1]);
-  const imageAlts = [...services.matchAll(/imageAlt: "([^"]+)"/g)].map((match) => match[1]);
+  const chapterIds = [...chapters.matchAll(/id:\s*"([^"]+)",\s*\n\s*title:/g)].map((match) => match[1]);
+  const imagePaths = [...chapters.matchAll(/image:\s*"([^"]+\.webp)"/g)].map((match) => match[1]);
 
   assert.deepEqual(chapterIds, [
     "discovery", "sourcing", "documentation", "procurement", "quality",
     "packaging", "logistics", "warehouse", "freight",
   ]);
-  assert.equal(services.includes('data-service-puzzle="true"'), true);
-  assert.equal(services.includes('data-service-mobile-puzzle="true"'), true);
-  assert.equal(services.includes('data-service-desktop-story="true"'), true);
-  assert.equal(services.includes('data-service-puzzle-grid="true"'), true);
-  assert.equal(services.includes("data-puzzle-assembled={puzzleAssembled"), true);
-  assert.equal(services.includes("data-service-piece={service.id}"), true);
-  assert.equal(services.includes('data-service-selected={isSelected ? "true" : "false"}'), true);
-  assert.equal(services.includes('data-service-partial-image={isSelected ? "false" : "true"}'), true);
-  assert.equal(services.includes("aria-pressed={isSelected}"), true);
-  assert.equal(services.includes('aria-live="polite"'), true);
-  assert.equal(services.includes('aria-controls="service-puzzle-details"'), true);
-  assert.equal(services.includes("useInView"), true);
-  assert.equal(services.includes("once: true"), true);
-  assert.equal(services.includes("layout={!adaptiveMotion.prefersReducedMotion}"), true);
-  assert.equal(services.includes("grid-cols-2"), true);
-  assert.equal(services.includes('data-mobile-layout="irregular"'), true);
-  assert.equal(services.includes("fragmentLayouts"), true);
-  assert.equal(services.includes("fragmentPositions"), true);
-  assert.equal(services.includes("lg:hidden"), true);
-  assert.equal(services.includes("hidden gap-20 lg:grid"), true);
-  assert.equal(services.includes("data-service-chapter={service.id}"), true);
-  assert.equal(services.includes("data-active-service={active.id}"), true);
-  assert.equal(services.includes("sticky top-28"), true);
-  assert.equal(services.includes("min-h-[72svh]"), true);
-  assert.equal(services.includes("IntersectionObserver"), true);
-  assert.equal(services.includes("requestAnimationFrame"), true);
-  assert.equal(services.includes('data-service-background-wash="true"'), true);
-  assert.equal(services.includes('data-service-overlay-meta="true"'), true);
-  assert.equal(services.includes('data-service-overlay-chapter="true"'), true);
-  assert.equal(services.includes("data-service-depth-layer"), false);
-  assert.equal(services.includes("maskImage: \"radial-gradient"), true);
-  assert.equal(services.includes("Every trade begins as a possibility"), false);
-  assert.equal(services.includes("images.pexels.com"), false);
   assert.equal(imagePaths.length, 9);
   assert.equal(new Set(imagePaths).size, 9);
-  assert.equal(imagePaths.filter((imagePath) => imagePath.startsWith("/images/services/")).length, 8);
   assert.equal(imagePaths[0], "/images/execution-flow/01-discovery-art-v2.webp");
-  assert.equal(imageAlts.length, 9);
-  assert.equal(imageAlts.every((alt) => alt.length >= 60), true);
+  for (const imagePath of imagePaths) {
+    const assetUrl = new URL(`../public${imagePath}`, import.meta.url);
+    assert.equal(existsSync(fileURLToPath(assetUrl)), true, `${imagePath} should exist`);
+  }
+  assert.equal(services.includes('data-service-showcase="true"'), true);
+  assert.equal(mobileTablet.includes('data-service-mobile-network="true"'), true);
+  assert.equal(mobileTablet.includes('data-service-tablet-network="true"'), true);
+  assert.equal(services.includes('data-service-desktop-story="true"'), true);
+  assert.equal(services.includes("lg:grid-cols-[minmax(0,0.35fr)_minmax(0,0.65fr)]"), true);
+  assert.equal(mobileTablet.includes('aria-label="Previous service"'), true);
+  assert.equal(mobileTablet.includes('aria-label="Next service"'), true);
+  assert.equal(services.includes("sticky top-24"), true);
+  assert.equal(services.includes("IntersectionObserver"), true);
+  assert.equal(services.includes("requestAnimationFrame"), true);
+  assert.equal(illustrationFrame.includes('data-service-illustration="true"'), true);
+  assert.equal(networkMap.includes('data-india-network-map="true"'), true);
+  assert.equal(networkMap.includes('data-active-service={activeService.id}'), true);
+  assert.equal(networkMap.includes('data-map-view-mode={config.camera.mode}'), true);
+  assert.equal(networkMap.includes('data-world-dot-matrix="true"'), true);
+  assert.equal(networkMap.includes('data-india-dot-matrix="true"'), true);
+  assert.equal(networkMap.includes('data-network-controls="true"'), true);
+  assert.equal(networkMap.includes("Play"), true);
+  assert.equal(networkMap.includes("Pause"), true);
+  assert.equal(networkMap.includes("Replay"), true);
+  assert.equal(geoData.includes("INDIA_DOTS"), true);
+  assert.equal(geoData.includes("WORLD_DOTS"), true);
+  assert.equal(nodesData.includes("MAP_CAMERAS"), true);
   for (const phrase of [
     "Buyer and supplier matching", "Sourcing partners", "Documentation specialists",
     "Procurement partners", "Independent labs", "Packaging providers", "Transport partners",
     "Warehouse operators", "Freight forwarders",
-  ]) assert.equal(services.includes(phrase), true);
+  ]) assert.equal(chapters.includes(phrase), true);
+  for (const participant of [
+    "Buyers", "Suppliers", "Operators", "Associates", "Sourcing partners",
+    "Procurement partners", "Documentation specialists", "Independent labs",
+    "Packaging providers", "Transport partners", "Warehouse providers", "Freight forwarders",
+  ]) assert.equal(chapters.includes(participant), true);
   assert.equal(services.includes("Different specialists. One connected trade."), true);
   assert.equal(services.includes("OBAOL connects the work without replacing the people performing it."), true);
   assert.equal(hero.includes("One platform. Every trade role."), true);
   assert.equal(homeContent.includes("OBAOL is the technology and coordination platform"), true);
   assert.equal(homeContent.includes("Independent trade participants do the specialist work."), true);
   assert.equal(homepage.includes("B2B Bulk Trade Execution Platform"), true);
-  for (const imagePath of imagePaths) {
-    const assetUrl = new URL(`../public${imagePath}`, import.meta.url);
-    assert.equal(existsSync(fileURLToPath(assetUrl)), true, `${imagePath} should exist`);
-  }
   assert.equal(homeContent.indexOf("<DeferredServiceShowcase />") < homeContent.indexOf('<section id="capability-explorer"'), true);
   assert.equal(homeContent.indexOf('<section id="capability-explorer"') < homeContent.indexOf("<HeroStageBand stages={HERO_STAGES} />"), true);
   assert.equal(homeContent.indexOf("<HeroStageBand stages={HERO_STAGES} />") < homeContent.indexOf("<PerspectiveGateway />"), true);

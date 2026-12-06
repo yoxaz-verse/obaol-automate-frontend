@@ -15,6 +15,12 @@ export type ServiceChapter = {
   imagePosition: string;
   icon: ComponentType<{ size?: number; className?: string }>;
   accent: string;
+  visualMode: "responsibility-flow" | "geographic-map";
+  responsibleActor: string;
+  responsibility: string;
+  handoffOutcome: string;
+  receivingActor: string;
+  supportingDetail: string;
 };
 
 export type PacketKind =
@@ -87,6 +93,12 @@ export const EXECUTION_SERVICES: readonly ServiceChapter[] = [
     imagePosition: "center",
     icon: FiSearch,
     accent: "#FFB162",
+    visualMode: "responsibility-flow",
+    responsibleActor: "Buyer",
+    responsibility: "Provides the requirement and search criteria",
+    handoffOutcome: "Relevant suppliers and service partners shortlisted",
+    receivingActor: "Buyer",
+    supportingDetail: "OBAOL matches the requirement against a distributed network. The available options are not limited to the example locations shown elsewhere in the trade flow.",
   },
   {
     id: "sourcing",
@@ -101,6 +113,12 @@ export const EXECUTION_SERVICES: readonly ServiceChapter[] = [
     imagePosition: "center 42%",
     icon: FiTarget,
     accent: "#E98C50",
+    visualMode: "responsibility-flow",
+    responsibleActor: "Sourcing partner",
+    responsibility: "Finds suppliers and origins that match the specification",
+    handoffOutcome: "Qualified source and product match prepared",
+    receivingActor: "Documentation specialist",
+    supportingDetail: "Suppliers provide availability and product information while field operators can support readiness checks when required.",
   },
   {
     id: "documentation",
@@ -115,20 +133,12 @@ export const EXECUTION_SERVICES: readonly ServiceChapter[] = [
     imagePosition: "center 40%",
     icon: FiFileText,
     accent: "#FFB162",
-  },
-  {
-    id: "procurement",
-    title: "Procurement",
-    role: "Procurement partners",
-    description:
-      "Procurement partners inspect availability, negotiate readiness, and prepare confirmed lots for execution.",
-    outcome: "Supply secured and purchase locked",
-    image: "/images/services/procurement-trade-art-v2.webp",
-    imageAlt:
-      "Expressive ink-and-watercolor artwork of a procurement operator and supplier verifying a weighed commodity lot at an organized collection facility",
-    imagePosition: "center 43%",
-    icon: FiShoppingBag,
-    accent: "#E98C50",
+    visualMode: "responsibility-flow",
+    responsibleActor: "Documentation specialist",
+    responsibility: "Prepares compliance records and the execution plan",
+    handoffOutcome: "Complete trade file handed over for verification",
+    receivingActor: "Independent lab",
+    supportingDetail: "The trade file keeps requirements, supplier records, test needs, and execution documents visible to the relevant participants.",
   },
   {
     id: "quality",
@@ -143,6 +153,32 @@ export const EXECUTION_SERVICES: readonly ServiceChapter[] = [
     imagePosition: "center 42%",
     icon: FiCheckCircle,
     accent: "#FFB162",
+    visualMode: "responsibility-flow",
+    responsibleActor: "Independent lab",
+    responsibility: "Tests the sample against the agreed specification",
+    handoffOutcome: "Verified result released for the buying decision",
+    receivingActor: "Procurement partner",
+    supportingDetail: "The supplier or field operator provides the sample. The independent lab records the result without becoming the buyer, seller, or owner of the goods.",
+  },
+  {
+    id: "procurement",
+    title: "Procurement",
+    role: "Procurement partners",
+    description:
+      "Procurement partners inspect availability, negotiate readiness, and prepare confirmed lots for execution.",
+    outcome: "Supply secured and purchase locked",
+    image: "/images/services/procurement-trade-art-v2.webp",
+    imageAlt:
+      "Expressive ink-and-watercolor artwork of a procurement operator and supplier verifying a weighed commodity lot at an organized collection facility",
+    imagePosition: "center 43%",
+    icon: FiShoppingBag,
+    accent: "#E98C50",
+    visualMode: "responsibility-flow",
+    responsibleActor: "Procurement partner",
+    responsibility: "Confirms availability, commercial readiness, and the selected lot",
+    handoffOutcome: "Verified supply secured for preparation",
+    receivingActor: "Packaging provider",
+    supportingDetail: "The supplier provides the confirmed lot and the procurement partner coordinates the commercial handoff after quality verification.",
   },
   {
     id: "packaging",
@@ -157,6 +193,12 @@ export const EXECUTION_SERVICES: readonly ServiceChapter[] = [
     imagePosition: "center 43%",
     icon: FiPackage,
     accent: "#E98C50",
+    visualMode: "responsibility-flow",
+    responsibleActor: "Packaging provider",
+    responsibility: "Grades, packs, seals, and labels the verified lot",
+    handoffOutcome: "Load-ready cargo released for pickup",
+    receivingActor: "Transport partner",
+    supportingDetail: "Packaging requirements follow the commodity, buyer specification, and destination rules; independent labs or operators may confirm the prepared lot when needed.",
   },
   {
     id: "logistics",
@@ -171,6 +213,12 @@ export const EXECUTION_SERVICES: readonly ServiceChapter[] = [
     imagePosition: "center 43%",
     icon: FiTruck,
     accent: "#FFB162",
+    visualMode: "geographic-map",
+    responsibleActor: "Transport partner",
+    responsibility: "Collects the load and coordinates inland movement",
+    handoffOutcome: "Cargo delivered to the assigned storage or port facility",
+    receivingActor: "Warehouse or port operator",
+    supportingDetail: "The active route shows an illustrative movement corridor. Actual origin, facility, and port depend on the confirmed trade.",
   },
   {
     id: "warehouse",
@@ -185,6 +233,12 @@ export const EXECUTION_SERVICES: readonly ServiceChapter[] = [
     imagePosition: "center 41%",
     icon: FaWarehouse,
     accent: "#E98C50",
+    visualMode: "geographic-map",
+    responsibleActor: "Warehouse operator",
+    responsibility: "Receives, stores, stages, and releases the cargo",
+    handoffOutcome: "Inventory made visible and dispatch-ready",
+    receivingActor: "Freight forwarder",
+    supportingDetail: "Warehouse providers coordinate capacity and release windows while operators maintain stock and handoff visibility.",
   },
   {
     id: "freight",
@@ -199,6 +253,12 @@ export const EXECUTION_SERVICES: readonly ServiceChapter[] = [
     imagePosition: "center 42%",
     icon: FaShip,
     accent: "#FFB162",
+    visualMode: "geographic-map",
+    responsibleActor: "Freight forwarder",
+    responsibility: "Coordinates customs, port documents, vessel planning, and milestones",
+    handoffOutcome: "Cleared cargo dispatched toward the buyer",
+    receivingActor: "Buyer or destination partner",
+    supportingDetail: "The world routes are illustrative corridors, not a fixed or exhaustive list of destinations available through the network.",
   },
 ] as const;
 
@@ -318,18 +378,14 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
   logistics: {
     chapterId: "logistics",
     camera: MAP_CAMERAS.indiaWide,
-    activeNodeIds: ["central-transport", "central-procurement", "south-packaging", "west-port", "west-docs", "east-port"],
-    primaryLabelNodeIds: ["central-transport", "west-port", "east-port"],
-    secondaryNodeIds: ["south-warehouse", "east-warehouse"],
+    activeNodeIds: ["central-transport", "east-port"],
+    primaryLabelNodeIds: ["central-transport", "east-port"],
+    secondaryNodeIds: [],
     hotspots: [
       { nodeId: "central-transport", radius: 24 },
-      { nodeId: "west-port", radius: 20 },
       { nodeId: "east-port", radius: 20 },
     ],
     connections: [
-      { id: "log-1", from: "central-procurement", to: "west-port", curveOffset: -14, packetKind: "cargo" },
-      { id: "log-2", from: "central-transport", to: "west-docs", curveOffset: -14, packetKind: "cargo" },
-      { id: "log-3", from: "south-packaging", to: "south-warehouse", curveOffset: 12, packetKind: "cargo" },
       { id: "log-4", from: "central-transport", to: "east-port", curveOffset: 14, packetKind: "cargo" },
     ],
     activeRoles: ["transport", "associate", "operator"],
@@ -338,18 +394,14 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
   warehouse: {
     chapterId: "warehouse",
     camera: MAP_CAMERAS.storageCorridors,
-    activeNodeIds: ["south-warehouse", "east-warehouse", "west-docs", "west-port"],
-    primaryLabelNodeIds: ["south-warehouse", "east-warehouse", "west-port"],
-    secondaryNodeIds: ["central-transport", "east-port"],
+    activeNodeIds: ["central-transport", "east-warehouse"],
+    primaryLabelNodeIds: ["central-transport", "east-warehouse"],
+    secondaryNodeIds: [],
     hotspots: [
-      { nodeId: "south-warehouse", radius: 24 },
       { nodeId: "east-warehouse", radius: 22 },
-      { nodeId: "west-port", radius: 20 },
     ],
     connections: [
       { id: "wh-1", from: "central-transport", to: "east-warehouse", curveOffset: -16, packetKind: "cargo" },
-      { id: "wh-2", from: "south-warehouse", to: "east-port", curveOffset: 12, packetKind: "cargo" },
-      { id: "wh-3", from: "west-docs", to: "west-port", curveOffset: -12, packetKind: "cargo" },
     ],
     activeRoles: ["warehouse", "associate", "operator"],
     obaolLayerNote: "Independent warehouse providers coordinate storage capacity, staging, and dispatch windows.",
@@ -361,13 +413,10 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
       "world-india-hub",
       "world-gulf",
       "world-europe",
-      "world-americas",
-      "world-africa",
       "world-sea",
       "world-east-asia",
-      "world-oceania",
     ],
-    primaryLabelNodeIds: ["world-india-hub", "world-gulf", "world-europe", "world-east-asia"],
+    primaryLabelNodeIds: ["world-india-hub", "world-europe", "world-east-asia"],
     secondaryNodeIds: [],
     hotspots: [
       { nodeId: "world-india-hub", radius: 135 },
@@ -375,12 +424,8 @@ export const CHAPTER_NETWORK_CONFIG: Record<string, ChapterNetworkConfig> = {
     connections: [
       { id: "fr-out-1", from: "world-india-hub", to: "world-gulf", curveOffset: -55, packetKind: "maritime-outbound" },
       { id: "fr-out-2", from: "world-gulf", to: "world-europe", curveOffset: -70, packetKind: "maritime-outbound" },
-      { id: "fr-out-3", from: "world-india-hub", to: "world-americas", curveOffset: -240, packetKind: "maritime-outbound" },
       { id: "fr-out-4", from: "world-india-hub", to: "world-sea", curveOffset: 45, packetKind: "maritime-outbound" },
       { id: "fr-out-5", from: "world-sea", to: "world-east-asia", curveOffset: 50, packetKind: "maritime-outbound" },
-      { id: "fr-in-1", from: "world-africa", to: "world-india-hub", curveOffset: 55, packetKind: "maritime-inbound" },
-      { id: "fr-in-2", from: "world-oceania", to: "world-sea", curveOffset: -65, packetKind: "maritime-inbound" },
-      { id: "fr-in-3", from: "world-sea", to: "world-india-hub", curveOffset: -40, packetKind: "maritime-inbound" },
     ],
     activeRoles: ["freight", "warehouse", "documentation", "associate", "buyer"],
     obaolLayerNote: "Illustrative outbound export and inbound import connectivity coordinated via India-first freight partners.",

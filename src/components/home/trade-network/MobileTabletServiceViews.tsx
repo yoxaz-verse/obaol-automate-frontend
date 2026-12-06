@@ -3,6 +3,7 @@
 import type { RefObject } from "react";
 import { CHAPTER_NETWORK_CONFIG, EXECUTION_SERVICES, ROLE_TAXONOMY, type ServiceChapter } from "@/components/home/trade-network/executionChapters";
 import IndiaTradeNetworkMap from "@/components/home/trade-network/IndiaTradeNetworkMap";
+import ResponsibilityFlow from "@/components/home/trade-network/ResponsibilityFlow";
 
 const ROLE_LABELS_BY_ID = Object.fromEntries(ROLE_TAXONOMY.map((item) => [item.id, item]));
 
@@ -26,8 +27,8 @@ export function ActiveStepSummary({ active, activeIndex }: { active: ServiceChap
           <h3 className="text-lg font-black tracking-tight text-foreground sm:text-xl">{active.title}</h3>
         </div>
       </div>
-      <p className="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-foreground/75">{active.description}</p>
-      <p className="mt-2 text-xs font-extrabold text-obaol-700 dark:text-obaol-300">Outcome: {active.outcome}</p>
+      <p className="mt-2 max-w-2xl text-sm font-semibold leading-relaxed text-foreground/80"><span className="font-black">{active.responsibleActor}</span> — {active.responsibility}</p>
+      <p className="mt-2 text-xs font-extrabold text-obaol-700 dark:text-obaol-300">Handoff: {active.handoffOutcome}</p>
     </div>
     <ServiceRoleBadges chapterId={active.id} />
   </article>;
@@ -51,7 +52,9 @@ export function MobileTabletServiceViews({ active, activeIndex, prefersReducedMo
   return <div data-service-mobile-network="true" data-service-tablet-network="true" className="space-y-3 lg:hidden">
     <ResponsiveStageSelector activeIndex={activeIndex} railRef={mobileRailRef} onSelectChapter={onSelectChapter} />
     <div id="responsive-network-panel" className="rounded-[1.5rem] border border-default-200/80 bg-content1/95 p-3.5 shadow-sm dark:border-default-400/20 dark:bg-brand-abyssal/95 sm:p-4">
-      <IndiaTradeNetworkMap activeIndex={activeIndex} prefersReducedMotion={prefersReducedMotion} compact />
+      {active.visualMode === "responsibility-flow"
+        ? <ResponsibilityFlow service={active} compact />
+        : <IndiaTradeNetworkMap activeIndex={activeIndex} prefersReducedMotion={prefersReducedMotion} compact />}
       <div className="mt-4"><ActiveStepSummary active={active} activeIndex={activeIndex} /></div>
     </div>
   </div>;

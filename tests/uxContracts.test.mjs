@@ -271,11 +271,12 @@ test("homepage hero is calm and the complete ten-stage map appears later", () =>
   assert.equal(existsSync(fileURLToPath(new URL("../public/images/home-accents", import.meta.url))), false);
 });
 
-test("homepage services use an interactive India and world execution network with restored illustrations across desktop, tablet, and mobile", () => {
+test("homepage services explain responsibilities before geographic movement across desktop, tablet, and mobile", () => {
   const services = read("../src/components/home/ServiceShowcase.tsx");
   const mobileTablet = read("../src/components/home/trade-network/MobileTabletServiceViews.tsx");
   const chapters = read("../src/components/home/trade-network/executionChapters.ts");
   const networkMap = read("../src/components/home/trade-network/IndiaTradeNetworkMap.tsx");
+  const responsibilityFlow = read("../src/components/home/trade-network/ResponsibilityFlow.tsx");
   const geoData = read("../src/components/home/trade-network/indiaGeoData.ts");
   const nodesData = read("../src/components/home/trade-network/tradeNodesData.ts");
   const illustrationFrame = read("../src/components/home/trade-network/ServiceIllustrationFrame.tsx");
@@ -286,7 +287,7 @@ test("homepage services use an interactive India and world execution network wit
   const imagePaths = [...chapters.matchAll(/image:\s*"([^"]+\.webp)"/g)].map((match) => match[1]);
 
   assert.deepEqual(chapterIds, [
-    "discovery", "sourcing", "documentation", "procurement", "quality",
+    "discovery", "sourcing", "documentation", "quality", "procurement",
     "packaging", "logistics", "warehouse", "freight",
   ]);
   assert.equal(imagePaths.length, 9);
@@ -304,6 +305,13 @@ test("homepage services use an interactive India and world execution network wit
   assert.equal(mobileTablet.includes('aria-label="Execution stages"'), true);
   assert.equal(mobileTablet.includes("snap-mandatory"), true);
   assert.equal(services.includes("sticky top-24"), true);
+  assert.equal(services.includes('active.visualMode === "responsibility-flow"'), true);
+  assert.equal(mobileTablet.includes('active.visualMode === "responsibility-flow"'), true);
+  assert.equal(responsibilityFlow.includes('data-responsibility-flow={service.id}'), true);
+  assert.equal(responsibilityFlow.includes("Responsible actor"), true);
+  assert.equal(responsibilityFlow.includes("Responsibility"), true);
+  assert.equal(responsibilityFlow.includes("Handoff outcome"), true);
+  assert.equal(responsibilityFlow.includes('aria-expanded={expanded}'), true);
   assert.equal(services.includes("IntersectionObserver"), false);
   assert.equal(mobileTablet.includes('data-active-step-summary="true"'), true);
   assert.equal(networkMap.includes('data-india-network-map="true"'), true);

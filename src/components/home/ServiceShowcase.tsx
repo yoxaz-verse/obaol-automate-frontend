@@ -5,6 +5,7 @@ import { homeTitleStyles } from "@/components/home/homeTitleStyles";
 import { useAdaptiveMotion } from "@/hooks/useAdaptiveMotion";
 import { EXECUTION_SERVICES, type ServiceChapter } from "@/components/home/trade-network/executionChapters";
 import IndiaTradeNetworkMap from "@/components/home/trade-network/IndiaTradeNetworkMap";
+import ResponsibilityFlow from "@/components/home/trade-network/ResponsibilityFlow";
 import { ActiveStepSummary, MobileTabletServiceViews } from "@/components/home/trade-network/MobileTabletServiceViews";
 
 export type { ServiceChapter };
@@ -58,7 +59,9 @@ export default function ServiceShowcase() {
           {EXECUTION_SERVICES.map((service, index) => <DesktopChapter key={service.id} service={service} index={index} active={index === activeIndex} onSelect={() => selectStage(index)} />)}
         </nav>
         <div className="sticky top-24 rounded-[1.75rem] border border-default-200/80 bg-content1/95 p-4 shadow-sm dark:border-default-400/20 dark:bg-brand-abyssal/95 xl:p-5">
-          <IndiaTradeNetworkMap activeIndex={activeIndex} prefersReducedMotion={adaptiveMotion.prefersReducedMotion} />
+          {active.visualMode === "responsibility-flow"
+            ? <ResponsibilityFlow service={active} />
+            : <IndiaTradeNetworkMap activeIndex={activeIndex} prefersReducedMotion={adaptiveMotion.prefersReducedMotion} />}
           <div className="mt-4"><ActiveStepSummary active={active} activeIndex={activeIndex} /></div>
         </div>
       </div>

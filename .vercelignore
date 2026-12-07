@@ -10,7 +10,7 @@ build/
 coverage/
 playwright-report/
 test-results/
-reports/
+/reports/
 .cursor/
 .vscode/
 

@@ -80,6 +80,7 @@ const DASHBOARD_ROUTE_INPUTS: DashboardRouteInput[] = [
   { path: "/dashboard/documentation/new", label: "Create document", section: "Trade", roles: ["associate"], breadcrumbParent: "/dashboard/documentation", journeyStage: "execute", requiredApprovalStates: ["APPROVED"] },
   { path: "/dashboard/commercial-documents/:id", label: "Document", section: "Documentation", roles: ["associate"], breadcrumbParent: "/dashboard/documentation", journeyStage: "execute", requiredApprovalStates: ["APPROVED"] },
   { path: "/dashboard/documentation", label: "Documentation", section: "Documentation", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, journeyStage: "execute", description: "Create, upload, verify, organize, and securely share trade documents." },
+  { path: "/dashboard/documentation/guides/whatsapp", label: "WhatsApp Setup Guide", section: "Documentation", roles: ["admin"], searchable: true, breadcrumbParent: "/dashboard/documentation", description: "Configure, validate, recover, and monitor WhatsApp Business senders." },
   { path: "/dashboard/documentation/:id", label: "Document", section: "Documentation", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/documentation", journeyStage: "execute" },
   { path: "/dashboard/gst", label: "GST Returns", section: "Documentation", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, journeyStage: "organize", description: "Prepare, validate, download, and file GSTR-1 and GSTR-3B returns." },
 

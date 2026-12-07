@@ -78,6 +78,23 @@
 .obaol-public .public-decoration { display: none; }
 .obaol-public .public-header-shell { background: var(--public-surface); border-color: var(--public-border); box-shadow: 0 4px 20px #00000005; }
 .obaol-public .public-site-header { background: linear-gradient(to bottom, var(--public-bg) 0%, color-mix(in srgb, var(--public-bg) 88%, transparent) 72%, transparent 100%); }
+.obaol-public .execution-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--public-border) 42%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--public-border) 42%, transparent) 1px, transparent 1px),
+    radial-gradient(circle, color-mix(in srgb, var(--public-accent) 38%, transparent) 1px, transparent 1.5px);
+  background-size: 32px 32px, 32px 32px, 8px 8px;
+  mask-image: linear-gradient(to bottom, black, rgba(0,0,0,.5) 70%, transparent);
+}
+.obaol-public .execution-system-map { isolation: isolate; }
+.obaol-public .execution-system-map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 0 70%, color-mix(in srgb, var(--public-accent-fill) 8%, transparent));
+}
 .obaol-public header nav a { min-height: 44px; display: inline-flex; align-items: center; }
 .obaol-public footer { border-color: var(--public-border); padding-block: 56px 32px; }
 .obaol-public footer a { display: inline-flex; align-items: center; min-height: 44px; }

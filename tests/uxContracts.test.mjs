@@ -106,7 +106,8 @@ test("homepage hero leads with one coordinated platform while preserving registr
   for (const phrase of ["Open Agro Execution Platform", "Open registration—", "10 verified stages"]) {
     assert.equal(hero.includes(phrase), false);
   }
-  assert.equal(heroCta.includes('isAuthenticated ? "Open Workspace" : "Join the Open Platform"'), true);
+  assert.equal(heroCta.includes("Open Workspace"), true);
+  assert.equal(heroCta.includes('href="#execution-lifecycle"'), true);
   assert.equal(heroCta.includes('const href = !loading && isAuthenticated ? "/dashboard" : "/auth"'), true);
   assert.equal(header.includes('signedIn ? "Open workspace" : "Join Platform"'), true);
   assert.equal(header.includes('href={signedIn ? "/dashboard" : "/auth"}'), true);
@@ -114,7 +115,7 @@ test("homepage hero leads with one coordinated platform while preserving registr
   assert.equal(homepage.includes("domestic and international agricultural commodity trade"), true);
 });
 
-test("homepage hero is calm and the complete ten-stage map appears later", () => {
+test("homepage hero uses a semantic execution diagram and a visible ten-stage lifecycle", () => {
   const hero = read("../src/components/home/HeroSectionServer.tsx");
   const explorer = read("../src/components/home/HeroStageExplorer.tsx");
   const heroCta = read("../src/components/home/HeroCTA.tsx");
@@ -153,16 +154,19 @@ test("homepage hero is calm and the complete ten-stage map appears later", () =>
   assert.equal(heroCta.includes("pt-5 lg:pt-6"), true);
   assert.equal(explorer.includes('data-hero-panel="execution-map"'), true);
   assert.equal(explorer.includes("lg:px-0 lg:py-0"), true);
-  assert.equal(explorer.includes("xl:w-[calc(100%+clamp(3rem,8vw,10rem))]"), true);
+  assert.equal(explorer.includes("xl:w-[calc(100%+clamp(3rem,8vw,10rem))]"), false);
   assert.equal(explorer.includes("data-execution-stage={stage.id}"), true);
   assert.equal(explorer.includes('data-execution-stage-band="true"'), true);
-  assert.equal(explorer.includes('className="hidden border-y border-default-200/70 bg-default-50/55 py-7 dark:bg-default-50/[0.025] md:block lg:py-8"'), true);
+  assert.equal(explorer.includes('id="execution-lifecycle"'), true);
+  assert.equal(explorer.includes('className="hidden border-y'), false);
   assert.equal(explorer.includes('data-execution-stage-band="true" aria-labelledby="execution-stage-band-title" className="mt-'), false);
   assert.equal(explorer.includes("data-execution-stage-group={phase.slug}"), true);
   assert.equal(explorer.includes('/images/hero-agro-execution-art-v2.webp'), false);
   assert.equal(explorer.includes('/images/hero-operations/port-operations-stock.webp'), false);
   assert.equal(explorer.includes('data-hero-bulk-artwork="true"'), true);
-  assert.equal(explorer.includes('/images/hero-bulk-execution-v7.webp'), true);
+  assert.equal(explorer.includes('from "next/image"'), false);
+  assert.equal(explorer.includes('execution-system-map'), true);
+  assert.equal(explorer.includes('Trade file / OBL-EX-042'), true);
   assert.equal(explorer.includes('data-active-phase={activePhaseGroup?.slug ?? "none"}'), true);
   assert.equal(explorer.includes('data-hero-phase-region={phase.slug}'), true);
   assert.equal(explorer.includes('data-hero-phase-highlight={phase.slug}'), true);
@@ -192,7 +196,7 @@ test("homepage hero is calm and the complete ten-stage map appears later", () =>
   assert.equal(explorer.includes('reducedMotion ? "" : "transition-'), true);
   assert.equal(explorer.includes("independent bulk suppliers, warehouse inspectors, quality specialists, logistics providers, and an overseas buyer"), true);
   assert.equal(explorer.includes("inkArtworkMaskStyle"), false);
-  assert.equal(explorer.includes("A shared path for every trade role"), true);
+  assert.equal(explorer.includes("[02] Execution lifecycle"), true);
   assert.equal(explorer.includes("10 connected stages"), true);
   assert.equal(explorer.includes("Complete trade execution"), false);
   assert.equal(explorer.includes("From origin to delivery"), false);
@@ -238,20 +242,21 @@ test("homepage hero is calm and the complete ten-stage map appears later", () =>
   assert.equal(explorer.includes("animate-ping"), false);
   assert.equal(explorer.includes("group-hover:scale"), false);
   assert.equal(explorer.includes("<svg"), false);
-  assert.equal(explorer.includes("xl:w-[calc"), true);
+  assert.equal(explorer.includes("xl:w-[calc"), false);
   assert.equal(explorer.includes('aria-label="All ten execution stages grouped by phase"'), true);
   assert.equal(explorer.includes('role="tablist"'), false);
   assert.equal(explorer.includes("setActiveIndex"), false);
   assert.equal(explorer.includes("setInterval"), false);
   assert.equal(explorer.includes("setTimeout"), false);
-  assert.equal(heroCta.match(/<Link/g)?.length, 1);
+  assert.equal(heroCta.includes('<NavigationActionLink'), true);
+  assert.equal(heroCta.includes('<a href="#execution-lifecycle"'), true);
   assert.equal(heroCta.includes("Start Buying"), false);
   assert.equal(heroCta.includes("Start Selling"), false);
   assert.equal(heroCta.includes("Work in Operations"), false);
   assert.equal(hero.includes("animate-ping"), false);
   assert.equal(hero.includes("<HeroStageBand"), false);
   assert.equal(homeContent.includes("<HeroStageBand stages={HERO_STAGES} />"), true);
-  assert.equal(homeContent.indexOf('<section id="capability-explorer"') < homeContent.indexOf("<HeroStageBand stages={HERO_STAGES} />"), true);
+  assert.equal(homeContent.indexOf("<HeroStageBand stages={HERO_STAGES} />") < homeContent.indexOf("<DesktopDownloadSection />"), true);
   assert.equal(homeContent.indexOf("<HeroStageBand stages={HERO_STAGES} />") < homeContent.indexOf("<PerspectiveGateway />"), true);
   assert.equal(hero.includes('data-natural-scroll-hero="true"'), true);
   assert.equal(hero.includes('lg:sticky lg:top-28'), false);
@@ -342,7 +347,7 @@ test("homepage services explain responsibilities before geographic movement acro
   assert.equal(homeContent.includes("Independent trade participants do the specialist work."), true);
   assert.equal(homepage.includes("B2B Bulk Trade Execution Platform"), true);
   assert.equal(homeContent.indexOf("<DeferredServiceShowcase />") < homeContent.indexOf('<section id="capability-explorer"'), true);
-  assert.equal(homeContent.indexOf('<section id="capability-explorer"') < homeContent.indexOf("<HeroStageBand stages={HERO_STAGES} />"), true);
+  assert.equal(homeContent.indexOf("<HeroStageBand stages={HERO_STAGES} />") < homeContent.indexOf("<DeferredServiceShowcase />"), true);
   assert.equal(homeContent.indexOf("<HeroStageBand stages={HERO_STAGES} />") < homeContent.indexOf("<PerspectiveGateway />"), true);
 });
 

@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { useAdaptiveMotion } from "@/hooks/useAdaptiveMotion";
 
@@ -78,8 +77,6 @@ const railPosition = (index: number) => {
   return (200 / 3) + ((index - 8) / 7) * (100 / 3);
 };
 
-const HERO_ARTWORK = "/images/hero-bulk-execution-v7.webp";
-
 export default function HeroStageExplorer() {
   const adaptiveMotion = useAdaptiveMotion();
   const reducedMotion = adaptiveMotion.prefersReducedMotion;
@@ -109,38 +106,39 @@ export default function HeroStageExplorer() {
   const select = (item: HeroSelection) => setSelectedItem((current) => selectionKey(current) === selectionKey(item) ? null : item);
 
   return (
-    <div data-hero-panel="execution-map" data-active-phase={activePhaseGroup?.slug ?? "none"} className="relative min-w-0 px-1 py-5 sm:px-4 lg:px-0 lg:py-0 xl:w-[calc(100%+clamp(3rem,8vw,10rem))] xl:max-w-none">
+    <div data-hero-panel="execution-map" data-active-phase={activePhaseGroup?.slug ?? "none"} className="relative min-w-0 px-1 py-5 sm:px-4 lg:px-0 lg:py-0">
       <h2 className="sr-only">Connected bulk trade execution network</h2>
-      <div className="pointer-events-none absolute -inset-3 sm:-inset-6 rounded-3xl bg-gradient-to-tr from-obaol-500/15 via-amber-500/10 to-obaol-700/10 blur-2xl dark:from-obaol-500/10 dark:via-amber-500/[0.06] dark:to-transparent" />
-      <div className="pointer-events-none absolute inset-[16%_8%_10%] rounded-full bg-obaol-400/12 blur-3xl dark:bg-obaol-400/[0.08]" />
       <div
         data-hero-bulk-artwork="true"
         data-hero-lifecycle-visual="true"
-        aria-label="Interactive panorama of independent bulk suppliers, warehouse inspectors, quality specialists, logistics providers, and an overseas buyer coordinating one agricultural commodity trade"
-        className="relative aspect-[1983/793] w-full overflow-hidden rounded-xl bg-content2 ring-1 ring-obaol-900/10 shadow-[0_12px_36px_-10px_rgba(27,38,50,0.14)] dark:ring-obaol-300/15 dark:shadow-[0_16px_40px_-10px_rgba(0,0,0,0.55)] focus-within:ring-1 focus-within:ring-obaol-500/70 sm:rounded-2xl"
+        aria-label="Interactive system diagram of independent bulk suppliers, warehouse inspectors, quality specialists, logistics providers, and an overseas buyer coordinating one agricultural commodity trade"
+        className="execution-system-map relative min-h-[20rem] w-full overflow-hidden rounded-xl border border-[var(--public-border)] bg-[var(--public-surface)] shadow-[0_16px_42px_-34px_rgba(27,38,50,0.45)] focus-within:ring-2 focus-within:ring-obaol-500/70 sm:min-h-[22rem] sm:rounded-2xl"
       >
-        <Image src={HERO_ARTWORK} alt="" aria-hidden="true" fill priority fetchPriority="high" quality={75} sizes="(max-width: 1279px) 100vw, 68vw" className={`object-cover ${transitionClass} ${activePhase ? "opacity-55 saturate-[0.65] brightness-[0.82]" : "opacity-100"}`} />
+        <div aria-hidden="true" className="execution-grid absolute inset-0 opacity-70" />
+        <div className="absolute inset-x-0 top-0 z-20 flex h-11 items-center justify-between border-b border-[var(--public-border)] bg-[var(--public-surface)]/95 px-4 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--public-muted)] sm:text-[10px]">
+          <span>Trade file / OBL-EX-042</span>
+          <span className="text-[var(--public-accent)]">Black pepper · 18 MT</span>
+          <span className="hidden sm:inline">IN → INTL</span>
+        </div>
         {phaseGroups.map((phase) => (
           <div
             key={`highlight-${phase.phase}`}
             data-hero-phase-highlight={phase.slug}
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 z-10 overflow-hidden ${transitionClass} ${activePhase === phase.phase ? "opacity-100" : "opacity-0"}`}
-            style={{ clipPath: `inset(0 ${100 - phase.left - phase.width}% 0 ${phase.left}%)` }}
-          >
-            <Image src={HERO_ARTWORK} alt="" fill quality={75} sizes="(max-width: 1023px) 100vw, 68vw" className={`object-cover ${transitionClass}`} />
-            <div className="absolute inset-y-0 bg-gradient-to-t from-obaol-500/[0.07] via-transparent to-white/[0.04]" style={{ left: `${phase.left}%`, width: `${phase.width}%` }} />
-            <div className="absolute inset-y-0 bg-gradient-to-t from-obaol-950/25 via-transparent to-amber-400/[0.12]" style={{ left: `${phase.left}%`, width: `${phase.width}%` }} />
-            <div className="absolute top-0 h-[2.5px] bg-gradient-to-r from-obaol-400 via-amber-300 to-obaol-400 shadow-[0_1px_8px_rgba(233,140,80,0.7)]" style={{ left: `${phase.left}%`, width: `${phase.width}%` }} />
-          </div>
+            className={`pointer-events-none absolute bottom-0 top-11 z-10 border-t-2 border-obaol-500 bg-obaol-500/[0.08] ${transitionClass} ${activePhase === phase.phase ? "opacity-100" : "opacity-0"}`}
+            style={{ left: `${phase.left}%`, width: `${phase.width}%` }}
+          />
         ))}
         <div data-hero-phase-dividers="true" aria-hidden="true" className="pointer-events-none absolute inset-0 z-[15]">
           {[25, 50, 75].map((position) => (
-            <span key={position} data-hero-phase-divider="true" className="absolute inset-y-[5%] w-px bg-white/25 shadow-[1px_0_0_rgba(20,35,45,0.12)]" style={{ left: `${position}%` }} />
+            <span key={position} data-hero-phase-divider="true" className="absolute bottom-0 top-11 w-px bg-[var(--public-border)]" style={{ left: `${position}%` }} />
           ))}
         </div>
-        <div role="group" aria-label="Explore the four bulk trade execution phases" className="absolute inset-0 z-20 grid grid-cols-4">
-          {phaseGroups.map((phase) => (
+        <div aria-hidden="true" className="absolute left-[8%] right-[8%] top-[47%] z-[16] h-px bg-[var(--public-accent)]/70">
+          <span className="absolute -right-1 -top-[3px] h-0 w-0 border-y-[3px] border-l-[6px] border-y-transparent border-l-[var(--public-accent)]" />
+        </div>
+        <div role="group" aria-label="Explore the four bulk trade execution phases" className="absolute inset-x-0 bottom-0 top-11 z-20 grid grid-cols-4">
+          {phaseGroups.map((phase, index) => (
             <button
               key={`region-${phase.phase}`}
               type="button"
@@ -152,9 +150,13 @@ export default function HeroStageExplorer() {
               onFocus={() => preview({ kind: "phase", id: phase.phase })}
               onBlur={stopPreview}
               onClick={() => select({ kind: "phase", id: phase.phase })}
-              className="group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-obaol-300"
+              className="group relative min-w-0 px-2 py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-obaol-500 sm:px-4"
             >
-              <span className={`absolute inset-x-2 bottom-2 rounded-full px-2 py-1 text-center text-[8px] font-bold uppercase tracking-[0.16em] backdrop-blur-sm sm:bottom-3 sm:text-[9px] ${transitionClass} ${activePhase === phase.phase ? "opacity-100 bg-[#1B2632]/85 text-obaol-200 border border-obaol-400/40 shadow-sm" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 bg-black/65 text-white"}`}>{phase.name}</span>
+              <span className="block font-mono text-[9px] font-bold tracking-[0.16em] text-[var(--public-accent)]">0{index + 1} / {phase.range}</span>
+              <span className="mt-2 block text-xs font-black uppercase tracking-[0.12em] text-foreground sm:text-sm">{phase.name}</span>
+              <span className={`mt-3 hidden text-[10px] leading-4 text-[var(--public-muted)] sm:block ${transitionClass} ${activePhase && activePhase !== phase.phase ? "opacity-35" : "opacity-100"}`}>{phase.status}</span>
+              <span aria-hidden="true" className={`absolute left-1/2 top-[calc(47%_-_5px)] block size-2.5 -translate-x-1/2 rounded-full border-2 border-[var(--public-surface)] bg-[var(--public-accent)] shadow-[0_0_0_1px_var(--public-accent)] ${transitionClass} ${activePhase === phase.phase ? "scale-150" : ""}`} />
+              <span className="absolute inset-x-2 bottom-4 hidden border-t border-[var(--public-border)] pt-2 font-mono text-[8px] uppercase tracking-[0.12em] text-[var(--public-muted)] lg:block">{phase.evidence}</span>
             </button>
           ))}
         </div>
@@ -255,15 +257,16 @@ export default function HeroStageExplorer() {
 
 export function HeroStageBand({ stages }: { stages: readonly HeroStage[] }) {
   return (
-    <section data-execution-stage-band="true" aria-labelledby="execution-stage-band-title" className="hidden border-y border-default-200/70 bg-default-50/55 py-7 dark:bg-default-50/[0.025] md:block lg:py-8">
+    <section id="execution-lifecycle" data-execution-stage-band="true" aria-labelledby="execution-stage-band-title" className="relative scroll-mt-28 overflow-hidden border-y border-[var(--public-border)] bg-[var(--public-surface)] py-10 lg:py-12">
+      <div aria-hidden="true" className="execution-grid pointer-events-none absolute inset-0 opacity-35" />
       <div className="public-layout-container container mx-auto px-6 sm:px-12">
-        <div className="mx-auto w-full max-w-7xl">
+        <div className="relative mx-auto w-full max-w-7xl">
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-obaol-700 dark:text-obaol-300">A shared path for every trade role</p>
-              <h2 id="execution-stage-band-title" className="mt-1 text-lg font-bold tracking-tight text-foreground sm:text-xl">From requirement to delivery</h2>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-obaol-700 dark:text-obaol-300">[02] Execution lifecycle</p>
+              <h2 id="execution-stage-band-title" className="mt-2 text-2xl font-black tracking-[-0.03em] text-foreground sm:text-3xl">From requirement to verified receipt</h2>
             </div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">10 connected stages</p>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">10 connected stages / one trade file</p>
           </div>
 
           <div data-execution-stage-grid="true" aria-label="All ten execution stages grouped by phase" className="grid grid-cols-1 gap-x-10 gap-y-7 md:grid-cols-2 xl:grid-cols-[3fr_3fr_3fr_1.2fr]">

@@ -108,7 +108,7 @@ export default function Header() {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false);
       }} className="public-site-header sticky top-0 z-[100] safe-pt py-2.5">
         <PublicContainer className="relative">
-          <div className={`public-header-shell calm-interaction flex h-16 items-center justify-between gap-3 rounded-2xl border bg-background/85 px-4 shadow-[0_12px_40px_-20px_rgba(27,38,50,0.25)] backdrop-blur-xl md:px-6 ${scrolled ? "border-obaol-500/40 shadow-[0_12px_30px_-15px_rgba(207,152,60,0.2)]" : "border-obaol-500/20"}`}>
+          <div className={`public-header-shell calm-interaction flex h-16 items-center justify-between gap-3 rounded-2xl border bg-background/92 px-4 backdrop-blur-xl md:px-6 ${scrolled ? "border-obaol-500/45 shadow-[0_10px_24px_-20px_rgba(27,38,50,0.35)]" : "border-foreground/15"}`}>
             <Link href="/" aria-label="OBAOL home" onClick={() => closeMenu()} className="relative flex-shrink-0 flex items-center">
               <Image
                 src="/logo-dark.png"
@@ -148,7 +148,7 @@ export default function Header() {
                   Sign In
                 </Link>
               )}
-              <NavigationActionLink href={signedIn ? "/dashboard" : "/auth"} loadingText={signedIn ? "Opening workspace…" : "Opening registration…"} className="calm-interaction inline-flex min-w-[9.5rem] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-obaol-500 to-amber-500 px-4 py-2.5 text-sm font-extrabold text-obaol-950 shadow-[0_4px_16px_rgba(207,152,60,0.35)] hover:shadow-[0_6px_22px_rgba(207,152,60,0.5)]">
+              <NavigationActionLink href={signedIn ? "/dashboard" : "/auth"} loadingText={signedIn ? "Opening workspace…" : "Opening registration…"} className="calm-interaction inline-flex min-w-[9.5rem] items-center justify-center gap-2 rounded-xl border border-obaol-700/20 bg-obaol-500 px-4 py-2.5 text-sm font-extrabold text-obaol-950 transition-colors hover:bg-obaol-400">
                 {signedIn ? "Open workspace" : "Join Platform"}
               </NavigationActionLink>
               <button ref={mobileTrigger} type="button" onClick={() => setOpen((value) => !value)}

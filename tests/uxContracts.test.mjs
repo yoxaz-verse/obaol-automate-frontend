@@ -119,6 +119,7 @@ test("homepage hero uses a semantic execution diagram and a visible ten-stage li
   const hero = read("../src/components/home/HeroSectionServer.tsx");
   const explorer = read("../src/components/home/HeroStageExplorer.tsx");
   const asciiScenes = read("../src/components/home/hero-ascii/HeroAsciiScenes.tsx");
+  const particleScenes = JSON.parse(read("../public/hero-particles/scenes.json"));
   const publicUi = read("../src/app/public-ui.css");
   const heroCta = read("../src/components/home/HeroCTA.tsx");
   const homeContent = read("../src/components/home/HomeContent.tsx");
@@ -173,14 +174,23 @@ test("homepage hero uses a semantic execution diagram and a visible ten-stage li
   assert.equal(explorer.includes('data-hero-phase-region={phase.slug}'), true);
   assert.equal(explorer.includes("<HeroAsciiScenes"), true);
   assert.equal(asciiScenes.includes('data-hero-ascii-canvas="true"'), true);
-  assert.equal(asciiScenes.includes('data-ascii-scene={sceneMeta[phase].slug}'), true);
-  for (const scene of ["PlanScene", "VerifyScene", "MoveScene", "ReceiveScene"]) {
-    assert.equal(asciiScenes.includes(`function ${scene}`), true);
-  }
-  assert.equal(asciiScenes.includes('viewBox="0 0 800 300"'), true);
-  assert.equal(asciiScenes.includes('preserveAspectRatio="xMidYMid meet"'), true);
-  assert.equal(asciiScenes.includes('url(#ascii-glyph-dense)'), false);
-  assert.equal(publicUi.includes('.hero-ascii-scene[data-active="true"]'), true);
+  assert.equal(asciiScenes.includes('data-particle-renderer="three-shader"'), true);
+  assert.equal(asciiScenes.includes('import("three")'), true);
+  assert.equal(asciiScenes.includes('fetch("/hero-particles/scenes.json")'), true);
+  assert.equal(asciiScenes.includes("new THREE.ShaderMaterial"), true);
+  assert.equal(asciiScenes.includes("new THREE.Points"), true);
+  assert.equal(asciiScenes.includes("uProgress"), true);
+  assert.equal(asciiScenes.includes("/images/execution-flow/08-procurement.webp"), true);
+  assert.equal(asciiScenes.includes("/images/execution-flow/05-inspection-visit.webp"), true);
+  assert.equal(asciiScenes.includes("/images/execution-flow/09-inland-transportation.webp"), true);
+  assert.equal(asciiScenes.includes("/images/hero-bulk-execution-v7.webp"), true);
+  assert.equal(asciiScenes.includes("PlanScene"), false);
+  assert.equal(asciiScenes.includes("<svg"), false);
+  assert.equal(particleScenes.particleCount, 6200);
+  assert.deepEqual(particleScenes.scenes.map((scene) => scene.id), ["plan", "verify", "move", "receive-and-approve"]);
+  assert.equal(particleScenes.scenes.every((scene) => scene.points.length === particleScenes.particleCount), true);
+  assert.equal(publicUi.includes('.hero-particle-webgl'), true);
+  assert.equal(publicUi.includes('.hero-particle-fallback.is-visible'), true);
   assert.equal(publicUi.includes('@media (prefers-reduced-motion: reduce)'), true);
   assert.equal(explorer.includes('data-hero-phase-outcome-overlay="true"'), false);
   assert.equal(explorer.includes('min-h-[5.75rem]'), false);
@@ -188,8 +198,10 @@ test("homepage hero uses a semantic execution diagram and a visible ten-stage li
   assert.equal(explorer.includes('const activeItem = previewItem ?? selectedItem'), true);
   assert.equal(explorer.includes('window.setInterval'), true);
   assert.equal(explorer.includes('}, 5_500)'), true);
-  assert.equal(explorer.includes('document.hidden || interactionPaused'), true);
-  assert.equal(explorer.includes('manualPauseUntil.current = Date.now() + 12_000'), true);
+  assert.equal(explorer.includes('document.hidden || interactionPaused || autoPaused || !heroInView'), true);
+  assert.equal(explorer.includes('setAutoPaused(true)'), true);
+  assert.equal(explorer.includes('Resume automatic trade-stage animation'), true);
+  assert.equal(explorer.includes('new IntersectionObserver'), true);
   assert.equal(explorer.includes('return () => window.clearInterval(timer)'), true);
   assert.equal(explorer.includes('scale-[1.015]'), false);
   assert.equal(explorer.includes('opacity-55 grayscale-[70%] brightness-[0.55]'), false);
@@ -209,10 +221,10 @@ test("homepage hero uses a semantic execution diagram and a visible ten-stage li
   assert.equal(explorer.includes("border border-white"), false);
   assert.equal(explorer.includes('const reducedMotion = adaptiveMotion.prefersReducedMotion'), true);
   assert.equal(explorer.includes('reducedMotion ? "" : "transition-'), true);
-  assert.equal(asciiScenes.includes("Buyer and supplier review the commodity requirement"), true);
-  assert.equal(asciiScenes.includes("independent inspector samples warehouse stock"), true);
-  assert.equal(asciiScenes.includes("loaded into a container"), true);
-  assert.equal(asciiScenes.includes("records acceptance"), true);
+  assert.equal(asciiScenes.includes("procurement operator records the commodity requirement"), true);
+  assert.equal(asciiScenes.includes("warehouse inspector scans stock"), true);
+  assert.equal(asciiScenes.includes("loading handoff"), true);
+  assert.equal(asciiScenes.includes("records buyer approval"), true);
   assert.equal(explorer.includes("inkArtworkMaskStyle"), false);
   assert.equal(explorer.includes("[02] Execution lifecycle"), true);
   assert.equal(explorer.includes("10 connected stages"), true);

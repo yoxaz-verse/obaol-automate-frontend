@@ -1,232 +1,141 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+
 export type HeroAsciiPhase = "Plan" | "Verify" | "Move" | "Receive & Approve";
+type Props = { activePhase: HeroAsciiPhase; reducedMotion: boolean };
+type Point = { x: number; y: number; tone: number; size: number; accent: 0 | 1 };
+type ParticleScene = { id: string; source: string; points: Point[] };
+type Payload = { particleCount: number; scenes: ParticleScene[] };
 
-type HeroAsciiScenesProps = {
-  activePhase: HeroAsciiPhase;
-  reducedMotion: boolean;
+const sceneMeta: Record<HeroAsciiPhase, { slug: string; label: string; description: string; source: string; action: string }> = {
+  Plan: { slug: "plan", label: "Procurement", description: "A procurement operator records the commodity requirement beside verified warehouse stock.", source: "/images/execution-flow/08-procurement.webp", action: "REQUIREMENT → SOURCE" },
+  Verify: { slug: "verify", label: "Verification", description: "A warehouse inspector scans stock and verifies the sample, checklist, audit, and certificate record.", source: "/images/execution-flow/05-inspection-visit.webp", action: "INSPECT → TEST" },
+  Move: { slug: "move", label: "Logistics", description: "A logistics operator checks the loading handoff as packed cargo moves into inland transport.", source: "/images/execution-flow/09-inland-transportation.webp", action: "LOAD → TRACK" },
+  "Receive & Approve": { slug: "receive-and-approve", label: "Receipt and approval", description: "The destination team checks the delivered commodity and records buyer approval.", source: "/images/hero-bulk-execution-v7.webp", action: "RECEIVE → APPROVE" },
 };
 
-const sceneMeta: Record<HeroAsciiPhase, { slug: string; label: string; description: string }> = {
-  Plan: {
-    slug: "plan",
-    label: "Plan",
-    description: "Buyer and supplier review the commodity requirement, origins, quantity, specification, and sample plan.",
-  },
-  Verify: {
-    slug: "verify",
-    label: "Verify",
-    description: "An independent inspector samples warehouse stock while quality evidence and the certificate of analysis are checked.",
-  },
-  Move: {
-    slug: "move",
-    label: "Move",
-    description: "Export-ready commodity bags are loaded into a container while clearance, tracking, and shipping documents progress.",
-  },
-  "Receive & Approve": {
-    slug: "receive-and-approve",
-    label: "Receive & approve",
-    description: "The destination buyer checks delivered cargo, confirms quantity and condition, and records acceptance.",
-  },
-};
+const vertexShader = `
+attribute vec3 aFrom; attribute vec3 aTo;
+attribute float aFromTone; attribute float aToTone; attribute float aFromSize; attribute float aToSize;
+attribute float aFromAccent; attribute float aToAccent; attribute float aSeed;
+uniform float uProgress; uniform float uPixelRatio; uniform float uPointScale;
+varying float vTone; varying float vAccent; varying float vGlyph;
+float ease(float t) { return t * t * (3.0 - 2.0 * t); }
+void main() {
+  float t = ease(uProgress);
+  vec3 base = mix(aFrom, aTo, t);
+  vec2 direction = aTo.xy - aFrom.xy;
+  vec2 normal = normalize(vec2(-direction.y, direction.x) + vec2(0.0001));
+  float travel = sin(3.14159265 * t);
+  float spread = (fract(sin(aSeed * 91.73) * 43758.5453) - 0.5) * 0.13;
+  base.xy += normal * spread * travel;
+  base.z += travel * (0.025 + fract(aSeed * 7.17) * 0.055);
+  gl_Position = vec4(base, 1.0);
+  gl_PointSize = max(1.15, mix(aFromSize, aToSize, t) * uPointScale * uPixelRatio * (1.0 + travel * 0.2));
+  vTone = mix(aFromTone, aToTone, t); vAccent = mix(aFromAccent, aToAccent, t); vGlyph = fract(aSeed * 13.91);
+}`;
 
-function Person({ x, y, flip = false, accent = false }: { x: number; y: number; flip?: boolean; accent?: boolean }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`}>
-      <circle cx="0" cy="-38" r="11" className={accent ? "ascii-fill-accent" : "ascii-fill-ink"} />
-      <path d="M-13-23 Q0-31 13-23 L17 17 L-16 17 Z" className="ascii-fill-glyph" />
-      <path d="M-8 17 L-11 53 M9 17 L14 53 M-12-12 L-38 8 M13-10 L37 2" className="ascii-stroke-ink" />
-      <path d="M-8-44 Q0-52 9-44" className="ascii-stroke-accent" />
-    </g>
-  );
+const fragmentShader = `
+precision mediump float; uniform vec3 uInk; uniform vec3 uAccent;
+varying float vTone; varying float vAccent; varying float vGlyph;
+void main() {
+  vec2 p = gl_PointCoord - 0.5;
+  float square = step(max(abs(p.x), abs(p.y)), 0.43);
+  float plusShape = max(step(abs(p.x), 0.12) * step(abs(p.y), 0.44), step(abs(p.y), 0.12) * step(abs(p.x), 0.44));
+  float dotShape = 1.0 - smoothstep(0.28, 0.47, length(p));
+  float shape = vGlyph < 0.55 ? square : (vGlyph < 0.82 ? plusShape : dotShape);
+  if (shape < 0.5) discard;
+  gl_FragColor = vec4(mix(uInk, uAccent, step(0.52, vAccent)), 0.30 + vTone * 0.70);
+}`;
+
+function values(points: Point[], key: "position" | "tone" | "size" | "accent", count: number) {
+  if (key === "position") {
+    const output = new Float32Array(count * 3);
+    for (let index = 0; index < count; index += 1) {
+      output[index * 3] = points[index].x; output[index * 3 + 1] = points[index].y; output[index * 3 + 2] = 0;
+    }
+    return output;
+  }
+  return Float32Array.from(points.slice(0, count), (point) => point[key]);
 }
 
-function CommodityBags({ x, y, count = 4 }: { x: number; y: number; count?: number }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      {Array.from({ length: count }).map((_, index) => {
-        const row = index > 2 ? 1 : 0;
-        const column = row ? index - 3 : index;
-        return (
-          <g key={index} transform={`translate(${column * 45 + row * 22} ${row * -43})`}>
-            <path d="M4 0 Q20-8 36 0 L41 33 Q38 45 20 47 Q2 45-1 33 Z" className="ascii-fill-glyph-light ascii-stroke-ink" />
-            <path d="M7 7 Q20 12 34 7 M6 31 Q20 36 35 31" className="ascii-stroke-muted" />
-            <text x="20" y="25" textAnchor="middle" className="ascii-tiny-label">•••</text>
-          </g>
-        );
-      })}
-    </g>
-  );
-}
+export default function HeroAsciiScenes({ activePhase, reducedMotion }: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef(activePhase);
+  const reducedRef = useRef(reducedMotion);
+  const setSceneRef = useRef<null | ((phase: HeroAsciiPhase, immediate: boolean) => void)>(null);
+  const [fallback, setFallback] = useState(true);
+  const meta = sceneMeta[activePhase];
 
-function DocumentCard({ x, y, title, lines, stamp }: { x: number; y: number; title: string; lines: string[]; stamp?: string }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect width="170" height="116" rx="8" className="ascii-paper" />
-      <path d="M0 27 H170" className="ascii-stroke-muted" />
-      <text x="12" y="18" className="ascii-doc-title">{title}</text>
-      {lines.map((line, index) => (
-        <g key={line} transform={`translate(12 ${43 + index * 18})`}>
-          <rect width="7" height="7" rx="1" className={index < 2 ? "ascii-fill-accent" : "ascii-fill-muted"} />
-          <text x="14" y="7" className="ascii-doc-line">{line}</text>
-        </g>
-      ))}
-      {stamp && (
-        <g transform="translate(124 85) rotate(-8)">
-          <rect width="34" height="18" rx="3" className="ascii-stamp" />
-          <text x="17" y="12" textAnchor="middle" className="ascii-stamp-text">{stamp}</text>
-        </g>
-      )}
-    </g>
-  );
-}
+  useEffect(() => { activeRef.current = activePhase; setSceneRef.current?.(activePhase, reducedMotion); }, [activePhase, reducedMotion]);
+  useEffect(() => { reducedRef.current = reducedMotion; }, [reducedMotion]);
 
-function PlanScene() {
-  return (
-    <g>
-      <path d="M35 270 H765" className="ascii-stroke-ground" />
-      <path d="M58 244 V92 H346 V244 M58 122 H346 M89 92 V244 M315 92 V244" className="ascii-stroke-muted" />
-      <text x="76" y="111" className="ascii-location-label">ORIGIN DESK / INDIA</text>
-      <CommodityBags x={74} y={221} count={5} />
-      <Person x={334} y={211} accent />
-      <Person x={442} y={211} flip />
-      <path d="M365 199 H413 L428 226 H350 Z" className="ascii-fill-surface ascii-stroke-ink" />
-      <text x="388" y="214" textAnchor="middle" className="ascii-tiny-label">TRADE FILE</text>
-      <DocumentCard x={566} y={91} title="REQUIREMENT / 01" lines={["BLACK PEPPER", "18 MT / FAQ", "ORIGIN SHORTLIST"]} stamp="PLAN" />
-      <path d="M494 155 C525 139 539 138 565 143" className="ascii-stroke-accent ascii-dash" />
-      <circle cx="494" cy="155" r="5" className="ascii-fill-accent" />
-      <text x="366" y="78" className="ascii-scene-kicker">BUYER + SUPPLIER ALIGNMENT</text>
-      <text x="366" y="101" className="ascii-scene-title">REQUIREMENT → SOURCING → SAMPLE</text>
-    </g>
-  );
-}
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let disposed = false;
+    let cleanup = () => {};
+    Promise.all([
+      import("three"),
+      fetch("/hero-particles/scenes.json").then((response) => { if (!response.ok) throw new Error("Particle data unavailable"); return response.json() as Promise<Payload>; }),
+    ]).then(([THREE, payload]) => {
+      if (disposed) return;
+      const compact = window.matchMedia("(max-width: 720px)").matches;
+      const lowPower = (navigator.hardwareConcurrency || 4) <= 4;
+      const count = Math.min(payload.particleCount, compact || lowPower ? 3400 : 6200);
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "high-performance" });
+      renderer.setClearColor(0x000000, 0); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.35 : 1.75));
+      renderer.domElement.className = "hero-particle-webgl"; renderer.domElement.setAttribute("aria-hidden", "true"); host.appendChild(renderer.domElement);
+      const geometry = new THREE.BufferGeometry();
+      const seeds = Float32Array.from({ length: count }, (_, index) => index / count + ((index * 17) % 13) / 97);
+      let currentIndex = Math.max(0, payload.scenes.findIndex((scene) => scene.id === sceneMeta[activeRef.current].slug));
+      let startedAt = 0; let morphing = false; let frame = 0;
+      const pair = (from: ParticleScene, to: ParticleScene) => {
+        geometry.setAttribute("position", new THREE.BufferAttribute(values(from.points, "position", count), 3));
+        geometry.setAttribute("aFrom", new THREE.BufferAttribute(values(from.points, "position", count), 3));
+        geometry.setAttribute("aTo", new THREE.BufferAttribute(values(to.points, "position", count), 3));
+        geometry.setAttribute("aFromTone", new THREE.BufferAttribute(values(from.points, "tone", count), 1));
+        geometry.setAttribute("aToTone", new THREE.BufferAttribute(values(to.points, "tone", count), 1));
+        geometry.setAttribute("aFromSize", new THREE.BufferAttribute(values(from.points, "size", count), 1));
+        geometry.setAttribute("aToSize", new THREE.BufferAttribute(values(to.points, "size", count), 1));
+        geometry.setAttribute("aFromAccent", new THREE.BufferAttribute(values(from.points, "accent", count), 1));
+        geometry.setAttribute("aToAccent", new THREE.BufferAttribute(values(to.points, "accent", count), 1));
+        geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+      };
+      pair(payload.scenes[currentIndex], payload.scenes[currentIndex]);
+      const material = new THREE.ShaderMaterial({ transparent: true, depthTest: false, uniforms: {
+        uProgress: { value: 1 }, uPixelRatio: { value: renderer.getPixelRatio() }, uPointScale: { value: compact ? 2.0 : 2.25 },
+        uInk: { value: new THREE.Color("#172432") }, uAccent: { value: new THREE.Color("#e47e3d") },
+      }, vertexShader, fragmentShader });
+      const points = new THREE.Points(geometry, material); const scene = new THREE.Scene(); scene.add(points);
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10); camera.position.z = 2;
+      const render = () => renderer.render(scene, camera);
+      const resize = () => { const rect = host.getBoundingClientRect(); renderer.setSize(Math.max(1, rect.width), Math.max(1, rect.height), false); render(); };
+      const observer = new ResizeObserver(resize); observer.observe(host);
+      const animate = (time: number) => {
+        if (disposed) return;
+        if (morphing) { const progress = Math.min(1, (time - startedAt) / 1000); material.uniforms.uProgress.value = progress; render(); if (progress >= 1) morphing = false; }
+        frame = requestAnimationFrame(animate);
+      };
+      setSceneRef.current = (phase, immediate) => {
+        const nextIndex = payload.scenes.findIndex((item) => item.id === sceneMeta[phase].slug);
+        if (nextIndex < 0 || nextIndex === currentIndex) return;
+        pair(payload.scenes[currentIndex], payload.scenes[nextIndex]); currentIndex = nextIndex;
+        material.uniforms.uProgress.value = immediate ? 1 : 0; morphing = !immediate; startedAt = performance.now(); render();
+      };
+      renderer.domElement.addEventListener("webglcontextlost", (event) => { event.preventDefault(); setFallback(true); });
+      resize(); frame = requestAnimationFrame(animate); setFallback(false); setSceneRef.current(activeRef.current, reducedRef.current);
+      cleanup = () => { cancelAnimationFrame(frame); observer.disconnect(); setSceneRef.current = null; geometry.dispose(); material.dispose(); renderer.dispose(); renderer.domElement.remove(); };
+    }).catch(() => setFallback(true));
+    return () => { disposed = true; cleanup(); };
+  }, []);
 
-function VerifyScene() {
   return (
-    <g>
-      <path d="M35 270 H765" className="ascii-stroke-ground" />
-      <path d="M54 232 V76 H430 V232 M54 108 H430 M88 76 V232 M397 76 V232" className="ascii-stroke-muted" />
-      <text x="73" y="96" className="ascii-location-label">WAREHOUSE / STOCK LOT 04</text>
-      <CommodityBags x={78} y={226} count={6} />
-      <Person x={355} y={215} flip accent />
-      <path d="M322 190 L294 211" className="ascii-stroke-accent" />
-      <path d="M288 211 l8 14 l8-14 z" className="ascii-fill-accent" />
-      <g transform="translate(446 178)">
-        <path d="M0 47 H112 L96 0 H18 Z" className="ascii-fill-surface ascii-stroke-ink" />
-        <path d="M28 17 H84 M25 27 H88" className="ascii-stroke-muted" />
-        <circle cx="57" cy="37" r="6" className="ascii-fill-accent" />
-        <text x="56" y="66" textAnchor="middle" className="ascii-tiny-label">SAMPLE / BP-042</text>
-      </g>
-      <DocumentCard x={594} y={86} title="QUALITY / 04—06" lines={["STOCK AUDIT", "LAB RESULT", "COA MATCH"]} stamp="PASS" />
-      <path d="M552 156 C571 140 580 138 593 140" className="ascii-stroke-accent ascii-dash" />
-      <text x="455" y="72" className="ascii-scene-kicker">INDEPENDENT VERIFICATION</text>
-      <text x="455" y="95" className="ascii-scene-title">INSPECT → TEST → CONFIRM</text>
-    </g>
-  );
-}
-
-function MoveScene() {
-  return (
-    <g>
-      <path d="M32 270 H768" className="ascii-stroke-ground" />
-      <g transform="translate(388 126)">
-        <rect width="330" height="128" rx="4" className="ascii-fill-glyph-light ascii-stroke-ink" />
-        <path d="M14 0 V128 M44 0 V128 M300 0 V128 M316 0 V128 M58 17 H286 M58 33 H286" className="ascii-stroke-muted" />
-        <text x="178" y="69" textAnchor="middle" className="ascii-container-label">OBAOL / EXPORT LOT 042</text>
-        <text x="178" y="90" textAnchor="middle" className="ascii-tiny-label">PACKED · CLEARED · TRACKED</text>
-      </g>
-      <g transform="translate(242 192)">
-        <path d="M0 33 H139 V83 H0 Z M92 0 H139 V33 H92 Z" className="ascii-fill-surface ascii-stroke-ink" />
-        <circle cx="28" cy="86" r="14" className="ascii-fill-ink" />
-        <circle cx="112" cy="86" r="14" className="ascii-fill-ink" />
-        <path d="M139 23 H185 M170 23 V62 M147 62 H194" className="ascii-stroke-ink" />
-        <path d="M181 57 V-13 H205" className="ascii-stroke-accent" />
-      </g>
-      <CommodityBags x={430} y={247} count={5} />
-      <Person x={185} y={222} accent />
-      <DocumentCard x={42} y={83} title="SHIPMENT / 07—11" lines={["PACKING READY", "CUSTOMS CLEAR", "B/L ISSUED"]} stamp="MOVE" />
-      <path d="M214 154 C250 130 286 119 329 116" className="ascii-stroke-accent ascii-dash" />
-      <path d="M321 110 l14 5 l-12 8 z" className="ascii-fill-accent" />
-      <text x="252" y="77" className="ascii-scene-kicker">ORIGIN → PORT → DESTINATION</text>
-      <text x="252" y="100" className="ascii-scene-title">PACK → CLEAR → SHIP</text>
-    </g>
-  );
-}
-
-function ReceiveScene() {
-  return (
-    <g>
-      <path d="M32 270 H768" className="ascii-stroke-ground" />
-      <path d="M48 238 V84 H376 V238 M48 116 H376 M82 84 V238 M343 84 V238" className="ascii-stroke-muted" />
-      <text x="68" y="104" className="ascii-location-label">DESTINATION RECEIVING BAY</text>
-      <CommodityBags x={69} y={230} count={6} />
-      <g transform="translate(300 203)">
-        <rect x="0" y="0" width="116" height="48" rx="4" className="ascii-fill-surface ascii-stroke-ink" />
-        <path d="M15 0 L25-26 H91 L101 0" className="ascii-stroke-ink" />
-        <text x="58" y="20" textAnchor="middle" className="ascii-tiny-label">18,020 KG</text>
-        <text x="58" y="36" textAnchor="middle" className="ascii-doc-line">WEIGHT CONFIRMED</text>
-      </g>
-      <Person x={470} y={217} accent />
-      <Person x={558} y={217} flip />
-      <path d="M496 198 H530 L541 224 H485 Z" className="ascii-fill-surface ascii-stroke-ink" />
-      <DocumentCard x={594} y={82} title="RECEIPT / 12" lines={["QUANTITY OK", "CONDITION OK", "BUYER ACCEPTED"]} stamp="APPROVED" />
-      <path d="M550 151 C567 138 578 136 593 139" className="ascii-stroke-accent ascii-dash" />
-      <circle cx="550" cy="151" r="5" className="ascii-fill-accent" />
-      <text x="404" y="75" className="ascii-scene-kicker">DESTINATION HANDOFF</text>
-      <text x="404" y="98" className="ascii-scene-title">CHECK → RECEIVE → APPROVE</text>
-    </g>
-  );
-}
-
-const scenes: Array<{ phase: HeroAsciiPhase; Scene: () => JSX.Element }> = [
-  { phase: "Plan", Scene: PlanScene },
-  { phase: "Verify", Scene: VerifyScene },
-  { phase: "Move", Scene: MoveScene },
-  { phase: "Receive & Approve", Scene: ReceiveScene },
-];
-
-export default function HeroAsciiScenes({ activePhase, reducedMotion }: HeroAsciiScenesProps) {
-  return (
-    <div className="hero-ascii-canvas" data-hero-ascii-canvas="true" data-reduced-motion={reducedMotion ? "true" : "false"}>
-      <p className="sr-only" aria-live="polite">{sceneMeta[activePhase].description}</p>
-      <svg
-        viewBox="0 0 800 300"
-        preserveAspectRatio="xMidYMid meet"
-        role="img"
-        aria-label={`${sceneMeta[activePhase].label}: ${sceneMeta[activePhase].description}`}
-        className="hero-ascii-svg"
-      >
-        <defs>
-          <pattern id="ascii-glyph-dense" width="10" height="10" patternUnits="userSpaceOnUse">
-            <text x="1" y="8" className="ascii-pattern-text">#</text>
-          </pattern>
-          <pattern id="ascii-glyph-light" width="13" height="13" patternUnits="userSpaceOnUse">
-            <text x="1" y="10" className="ascii-pattern-text-light">·</text>
-          </pattern>
-          <linearGradient id="ascii-ground-fade" x1="0" x2="1">
-            <stop offset="0" stopColor="var(--public-border)" stopOpacity="0" />
-            <stop offset=".15" stopColor="var(--public-border)" stopOpacity="1" />
-            <stop offset=".85" stopColor="var(--public-border)" stopOpacity="1" />
-            <stop offset="1" stopColor="var(--public-border)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="800" height="300" rx="12" className="ascii-scene-background" />
-        <g aria-hidden="true" opacity=".5">
-          {Array.from({ length: 9 }).map((_, index) => <path key={`v-${index}`} d={`M${index * 100} 0 V300`} className="ascii-grid-line" />)}
-          {Array.from({ length: 4 }).map((_, index) => <path key={`h-${index}`} d={`M0 ${index * 100} H800`} className="ascii-grid-line" />)}
-        </g>
-        {scenes.map(({ phase, Scene }) => (
-          <g
-            key={phase}
-            data-ascii-scene={sceneMeta[phase].slug}
-            data-active={activePhase === phase ? "true" : "false"}
-            aria-hidden={activePhase !== phase}
-            className="hero-ascii-scene"
-          >
-            <Scene />
-          </g>
-        ))}
-      </svg>
+    <div ref={hostRef} className="hero-ascii-canvas" data-hero-ascii-canvas="true" data-particle-renderer="three-shader" data-active-scene={meta.slug} data-reduced-motion={reducedMotion ? "true" : "false"}>
+      <p className="sr-only" aria-live="polite">{meta.label}: {meta.description}</p>
+      <img src={meta.source} alt="" aria-hidden="true" className={`hero-particle-fallback ${fallback ? "is-visible" : ""}`} />
+      <div aria-hidden="true" className="hero-particle-caption"><span>{meta.label}</span><strong>{meta.action}</strong></div>
     </div>
   );
 }

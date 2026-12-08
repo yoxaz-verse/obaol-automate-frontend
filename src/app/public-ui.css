@@ -95,65 +95,64 @@
   pointer-events: none;
   background: linear-gradient(115deg, transparent 0 70%, color-mix(in srgb, var(--public-accent-fill) 8%, transparent));
 }
-.obaol-public .hero-ascii-canvas { position: relative; z-index: 2; width: 100%; background: var(--public-surface); }
-.obaol-public .hero-ascii-svg { display: block; width: 100%; height: auto; min-height: 228px; overflow: visible; }
-.obaol-public .hero-ascii-scene {
-  opacity: 0;
-  transform: translateY(8px);
-  transform-origin: 50% 55%;
-  filter: blur(2px);
-  clip-path: inset(0 0 100% 0);
-  pointer-events: none;
-  transition: opacity 260ms ease, transform 520ms cubic-bezier(.2,.8,.2,1), filter 420ms ease, clip-path 560ms steps(12, end);
+.obaol-public .hero-ascii-canvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: clamp(15rem, 29vw, 19rem);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 72% 18%, color-mix(in srgb, var(--public-accent-fill) 24%, transparent), transparent 32%),
+    linear-gradient(145deg, color-mix(in srgb, var(--public-surface) 95%, white), var(--public-surface));
 }
-.obaol-public .hero-ascii-scene[data-active="true"] { opacity: 1; transform: translateY(0); filter: blur(0); clip-path: inset(0 0 0 0); }
-.obaol-public .ascii-scene-background { fill: color-mix(in srgb, var(--public-surface) 94%, var(--public-accent-fill)); }
-.obaol-public .ascii-grid-line { stroke: color-mix(in srgb, var(--public-border) 48%, transparent); stroke-width: .6; stroke-dasharray: 1 7; }
-.obaol-public .ascii-fill-glyph { fill: url(#ascii-glyph-dense); stroke: var(--public-text); stroke-width: 1.5; }
-.obaol-public .ascii-fill-glyph-light { fill: url(#ascii-glyph-light); }
-.obaol-public .ascii-fill-ink { fill: var(--public-text); }
-.obaol-public .ascii-fill-muted { fill: var(--public-muted); }
-.obaol-public .ascii-fill-accent { fill: var(--public-accent); }
-.obaol-public .ascii-fill-surface { fill: var(--public-surface); }
-.obaol-public .ascii-stroke-ink,
-.obaol-public .ascii-stroke-muted,
-.obaol-public .ascii-stroke-accent,
-.obaol-public .ascii-stroke-ground { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.obaol-public .ascii-stroke-ink { stroke: var(--public-text); stroke-width: 2.5; }
-.obaol-public .ascii-stroke-muted { stroke: color-mix(in srgb, var(--public-muted) 64%, transparent); stroke-width: 1.25; }
-.obaol-public .ascii-stroke-accent { stroke: var(--public-accent); stroke-width: 2; }
-.obaol-public .ascii-stroke-ground { stroke: url(#ascii-ground-fade); stroke-width: 1.5; }
-.obaol-public .ascii-dash { stroke-dasharray: 5 7; }
-.obaol-public .ascii-paper { fill: color-mix(in srgb, var(--public-surface) 92%, white); stroke: var(--public-text); stroke-width: 1.25; }
-.dark .obaol-public .ascii-paper { fill: color-mix(in srgb, var(--public-surface) 92%, black); }
-.obaol-public .ascii-pattern-text { fill: var(--public-text); font: 700 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
-.obaol-public .ascii-pattern-text-light { fill: color-mix(in srgb, var(--public-muted) 68%, transparent); font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
-.obaol-public .ascii-scene-kicker,
-.obaol-public .ascii-scene-title,
-.obaol-public .ascii-location-label,
-.obaol-public .ascii-doc-title,
-.obaol-public .ascii-doc-line,
-.obaol-public .ascii-tiny-label,
-.obaol-public .ascii-container-label,
-.obaol-public .ascii-stamp-text { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-.obaol-public .ascii-scene-kicker { fill: var(--public-accent); font-size: 9px; font-weight: 800; letter-spacing: 1.7px; }
-.obaol-public .ascii-scene-title { fill: var(--public-text); font-size: 13px; font-weight: 900; letter-spacing: .8px; }
-.obaol-public .ascii-location-label { fill: var(--public-muted); font-size: 8px; font-weight: 800; letter-spacing: 1px; }
-.obaol-public .ascii-doc-title { fill: var(--public-text); font-size: 8px; font-weight: 900; letter-spacing: 1px; }
-.obaol-public .ascii-doc-line { fill: var(--public-muted); font-size: 7px; font-weight: 700; letter-spacing: .35px; }
-.obaol-public .ascii-tiny-label { fill: var(--public-muted); font-size: 7px; font-weight: 700; letter-spacing: .5px; }
-.obaol-public .ascii-container-label { fill: var(--public-text); font-size: 11px; font-weight: 900; letter-spacing: 1.2px; }
-.obaol-public .ascii-stamp { fill: color-mix(in srgb, var(--public-accent) 12%, transparent); stroke: var(--public-accent); stroke-width: 1; }
-.obaol-public .ascii-stamp-text { fill: var(--public-accent); font-size: 5px; font-weight: 900; letter-spacing: .3px; }
+.obaol-public .hero-ascii-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--public-accent) 22%, transparent) .7px, transparent .9px);
+  background-size: 9px 9px;
+  mask-image: linear-gradient(90deg, transparent, black 22% 78%, transparent);
+  opacity: .45;
+}
+.obaol-public .hero-particle-webgl { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; }
+.obaol-public .hero-particle-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.32) brightness(1.12);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.dark .obaol-public .hero-particle-fallback { mix-blend-mode: screen; filter: grayscale(1) contrast(1.4) brightness(.72); }
+.obaol-public .hero-particle-fallback.is-visible { opacity: .72; }
+.obaol-public .hero-particle-caption {
+  position: absolute;
+  z-index: 4;
+  left: 1rem;
+  bottom: .85rem;
+  display: grid;
+  gap: .2rem;
+  padding: .55rem .7rem;
+  border-left: 2px solid var(--public-accent);
+  background: color-mix(in srgb, var(--public-surface) 84%, transparent);
+  backdrop-filter: blur(8px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  text-transform: uppercase;
+}
+.obaol-public .hero-particle-caption span { color: var(--public-accent); font-size: .57rem; font-weight: 900; letter-spacing: .18em; }
+.obaol-public .hero-particle-caption strong { color: var(--public-text); font-size: .68rem; letter-spacing: .1em; }
 @media (max-width: 639px) {
-  .obaol-public .hero-ascii-svg { min-height: 196px; transform: scale(1.13); transform-origin: 50% 50%; }
-  .obaol-public .hero-ascii-canvas { overflow: hidden; }
-  .obaol-public .ascii-doc-line, .obaol-public .ascii-tiny-label { font-size: 8px; }
+  .obaol-public .hero-ascii-canvas { height: 13.5rem; }
+  .obaol-public .hero-particle-caption { left: .7rem; bottom: .65rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .obaol-public .hero-ascii-scene { transition: none; transform: none; filter: none; }
+  .obaol-public .hero-particle-fallback { transition: none; }
 }
-.obaol-public .hero-ascii-canvas[data-reduced-motion="true"] .hero-ascii-scene { transition: none; transform: none; filter: none; }
 .obaol-public header nav a { min-height: 44px; display: inline-flex; align-items: center; }
 .obaol-public footer { border-color: var(--public-border); padding-block: 56px 32px; }
 .obaol-public footer a { display: inline-flex; align-items: center; min-height: 44px; }

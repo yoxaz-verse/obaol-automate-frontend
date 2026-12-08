@@ -85,8 +85,9 @@ export default function HeroStageExplorer() {
   const [selectedItem, setSelectedItem] = useState<HeroSelection | null>(null);
   const [previewItem, setPreviewItem] = useState<HeroSelection | null>(null);
   const [interactionPaused, setInteractionPaused] = useState(false);
+  const [autoPaused, setAutoPaused] = useState(false);
+  const [heroInView, setHeroInView] = useState(true);
   const heroRef = useRef<HTMLDivElement>(null);
-  const manualPauseUntil = useRef(0);
   const activeItem = previewItem ?? selectedItem;
   const panelVisible = true;
   const activeResponsibility = activeItem?.kind === "responsibility" ? responsibilities.find((item) => item.id === activeItem.id) : undefined;
@@ -111,19 +112,33 @@ export default function HeroStageExplorer() {
     const selectedPhase = item.kind === "phase" ? item.id : responsibilities.find((responsibility) => responsibility.id === item.id)?.phase;
     const selectedPhaseIndex = phaseGroups.findIndex((phase) => phase.phase === selectedPhase);
     if (selectedPhaseIndex >= 0) setAutoPhaseIndex(selectedPhaseIndex);
-    manualPauseUntil.current = Date.now() + 12_000;
+    setAutoPaused(true);
     setSelectedItem(item);
   };
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      if (document.hidden || interactionPaused || Date.now() < manualPauseUntil.current) return;
+      if (document.hidden || interactionPaused || autoPaused || !heroInView) return;
       setSelectedItem(null);
       setPreviewItem(null);
       setAutoPhaseIndex((current) => (current + 1) % phaseGroups.length);
     }, 5_500);
     return () => window.clearInterval(timer);
-  }, [interactionPaused]);
+  }, [autoPaused, heroInView, interactionPaused]);
+
+  useEffect(() => {
+    const element = heroRef.current;
+    if (!element || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => setHeroInView(entry.isIntersecting), { threshold: 0.08 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const resumeAutoCycle = () => {
+    setSelectedItem(null);
+    setPreviewItem(null);
+    setAutoPaused(false);
+  };
 
   const handleFocus = () => setInteractionPaused(true);
   const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
@@ -135,7 +150,7 @@ export default function HeroStageExplorer() {
       ref={heroRef}
       data-hero-panel="execution-map"
       data-active-phase={activePhaseGroup?.slug ?? "none"}
-      data-auto-cycle-paused={interactionPaused ? "true" : "false"}
+      data-auto-cycle-paused={interactionPaused || autoPaused || !heroInView ? "true" : "false"}
       onMouseEnter={() => setInteractionPaused(true)}
       onMouseLeave={() => setInteractionPaused(false)}
       onFocus={handleFocus}
@@ -152,7 +167,15 @@ export default function HeroStageExplorer() {
         <div className="relative z-20 flex h-11 items-center justify-between border-b border-[var(--public-border)] bg-[var(--public-surface)]/95 px-4 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--public-muted)] sm:text-[10px]">
           <span>Trade file / OBL-EX-042</span>
           <span className="text-[var(--public-accent)]">Black pepper · 18 MT</span>
-          <span className="hidden sm:inline">IN → INTL</span>
+          <button
+            type="button"
+            onClick={() => autoPaused ? resumeAutoCycle() : setAutoPaused(true)}
+            aria-label={autoPaused ? "Resume automatic trade-stage animation" : "Pause automatic trade-stage animation"}
+            aria-pressed={autoPaused}
+            className="rounded-full border border-[var(--public-border)] px-2 py-1 text-[8px] tracking-[0.12em] transition-colors hover:border-[var(--public-accent)] hover:text-[var(--public-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obaol-500 sm:text-[9px]"
+          >
+            {autoPaused ? "▶ Resume" : "Ⅱ Pause"}
+          </button>
         </div>
         <HeroAsciiScenes activePhase={activePhase} reducedMotion={adaptiveMotion.shouldReduceMotion} />
         <div role="group" aria-label="Choose a bulk trade execution scene" className="relative z-30 grid grid-cols-4 border-t border-[var(--public-border)] bg-[var(--public-surface)]/96">

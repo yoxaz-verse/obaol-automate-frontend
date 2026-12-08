@@ -118,6 +118,8 @@ test("homepage hero leads with one coordinated platform while preserving registr
 test("homepage hero uses a semantic execution diagram and a visible ten-stage lifecycle", () => {
   const hero = read("../src/components/home/HeroSectionServer.tsx");
   const explorer = read("../src/components/home/HeroStageExplorer.tsx");
+  const asciiScenes = read("../src/components/home/hero-ascii/HeroAsciiScenes.tsx");
+  const publicUi = read("../src/app/public-ui.css");
   const heroCta = read("../src/components/home/HeroCTA.tsx");
   const homeContent = read("../src/components/home/HomeContent.tsx");
   const homepage = read("../src/app/page.tsx");
@@ -169,18 +171,31 @@ test("homepage hero uses a semantic execution diagram and a visible ten-stage li
   assert.equal(explorer.includes('Trade file / OBL-EX-042'), true);
   assert.equal(explorer.includes('data-active-phase={activePhaseGroup?.slug ?? "none"}'), true);
   assert.equal(explorer.includes('data-hero-phase-region={phase.slug}'), true);
-  assert.equal(explorer.includes('data-hero-phase-highlight={phase.slug}'), true);
-  assert.equal(explorer.includes('data-hero-phase-dividers="true"'), true);
-  assert.equal(explorer.includes('data-hero-phase-divider="true"'), true);
+  assert.equal(explorer.includes("<HeroAsciiScenes"), true);
+  assert.equal(asciiScenes.includes('data-hero-ascii-canvas="true"'), true);
+  assert.equal(asciiScenes.includes('data-ascii-scene={sceneMeta[phase].slug}'), true);
+  for (const scene of ["PlanScene", "VerifyScene", "MoveScene", "ReceiveScene"]) {
+    assert.equal(asciiScenes.includes(`function ${scene}`), true);
+  }
+  assert.equal(asciiScenes.includes('viewBox="0 0 800 300"'), true);
+  assert.equal(asciiScenes.includes('preserveAspectRatio="xMidYMid meet"'), true);
+  assert.equal(asciiScenes.includes('url(#ascii-glyph-dense)'), false);
+  assert.equal(publicUi.includes('.hero-ascii-scene[data-active="true"]'), true);
+  assert.equal(publicUi.includes('@media (prefers-reduced-motion: reduce)'), true);
   assert.equal(explorer.includes('data-hero-phase-outcome-overlay="true"'), false);
   assert.equal(explorer.includes('min-h-[5.75rem]'), false);
-  assert.equal(explorer.includes('aria-pressed={selectedItem?.kind === "phase" && selectedItem.id === phase.phase}'), true);
+  assert.equal(explorer.includes('aria-pressed={activePhase === phase.phase}'), true);
   assert.equal(explorer.includes('const activeItem = previewItem ?? selectedItem'), true);
+  assert.equal(explorer.includes('window.setInterval'), true);
+  assert.equal(explorer.includes('}, 5_500)'), true);
+  assert.equal(explorer.includes('document.hidden || interactionPaused'), true);
+  assert.equal(explorer.includes('manualPauseUntil.current = Date.now() + 12_000'), true);
+  assert.equal(explorer.includes('return () => window.clearInterval(timer)'), true);
   assert.equal(explorer.includes('scale-[1.015]'), false);
   assert.equal(explorer.includes('opacity-55 grayscale-[70%] brightness-[0.55]'), false);
   assert.equal(explorer.includes('data-hero-trade-detail="true"'), true);
   assert.equal(explorer.includes('data-detail-kind={displayedResponsibility ? "responsibility" : "phase"}'), true);
-  assert.equal(explorer.includes('const panelVisible = Boolean(activeItem)'), true);
+  assert.equal(explorer.includes('const panelVisible = true'), true);
   assert.equal(explorer.includes('data-detail-visible={panelVisible ? "true" : "false"}'), true);
   assert.equal(explorer.includes('aria-hidden={!panelVisible}'), true);
   assert.equal(explorer.includes('panelVisible ? "opacity-100" : "pointer-events-none opacity-0"'), true);
@@ -194,7 +209,10 @@ test("homepage hero uses a semantic execution diagram and a visible ten-stage li
   assert.equal(explorer.includes("border border-white"), false);
   assert.equal(explorer.includes('const reducedMotion = adaptiveMotion.prefersReducedMotion'), true);
   assert.equal(explorer.includes('reducedMotion ? "" : "transition-'), true);
-  assert.equal(explorer.includes("independent bulk suppliers, warehouse inspectors, quality specialists, logistics providers, and an overseas buyer"), true);
+  assert.equal(asciiScenes.includes("Buyer and supplier review the commodity requirement"), true);
+  assert.equal(asciiScenes.includes("independent inspector samples warehouse stock"), true);
+  assert.equal(asciiScenes.includes("loaded into a container"), true);
+  assert.equal(asciiScenes.includes("records acceptance"), true);
   assert.equal(explorer.includes("inkArtworkMaskStyle"), false);
   assert.equal(explorer.includes("[02] Execution lifecycle"), true);
   assert.equal(explorer.includes("10 connected stages"), true);
@@ -246,7 +264,7 @@ test("homepage hero uses a semantic execution diagram and a visible ten-stage li
   assert.equal(explorer.includes('aria-label="All ten execution stages grouped by phase"'), true);
   assert.equal(explorer.includes('role="tablist"'), false);
   assert.equal(explorer.includes("setActiveIndex"), false);
-  assert.equal(explorer.includes("setInterval"), false);
+  assert.equal(explorer.includes("setInterval"), true);
   assert.equal(explorer.includes("setTimeout"), false);
   assert.equal(heroCta.includes('<NavigationActionLink'), true);
   assert.equal(heroCta.includes('<a href="#execution-lifecycle"'), true);

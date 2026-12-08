@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAdaptiveMotion } from "@/hooks/useAdaptiveMotion";
+import HeroAsciiScenes from "@/components/home/hero-ascii/HeroAsciiScenes";
 
 export type HeroStage = {
   id: string;
@@ -80,12 +81,16 @@ const railPosition = (index: number) => {
 export default function HeroStageExplorer() {
   const adaptiveMotion = useAdaptiveMotion();
   const reducedMotion = adaptiveMotion.prefersReducedMotion;
+  const [autoPhaseIndex, setAutoPhaseIndex] = useState(0);
   const [selectedItem, setSelectedItem] = useState<HeroSelection | null>(null);
   const [previewItem, setPreviewItem] = useState<HeroSelection | null>(null);
+  const [interactionPaused, setInteractionPaused] = useState(false);
+  const heroRef = useRef<HTMLDivElement>(null);
+  const manualPauseUntil = useRef(0);
   const activeItem = previewItem ?? selectedItem;
-  const panelVisible = Boolean(activeItem);
+  const panelVisible = true;
   const activeResponsibility = activeItem?.kind === "responsibility" ? responsibilities.find((item) => item.id === activeItem.id) : undefined;
-  const activePhase = activeItem?.kind === "phase" ? activeItem.id : activeResponsibility?.phase;
+  const activePhase = activeItem?.kind === "phase" ? activeItem.id : activeResponsibility?.phase ?? phaseGroups[autoPhaseIndex].phase;
   const activePhaseGroup = phaseGroups.find((phase) => phase.phase === activePhase);
   const displayedPhaseGroup = activePhaseGroup ?? phaseGroups[0];
   const displayedResponsibility = activeResponsibility;
@@ -100,13 +105,43 @@ export default function HeroStageExplorer() {
     : -1;
   const progressPercent = activeRailIndex >= 0 ? railPosition(activeRailIndex) : 0;
 
-  const selectionKey = (item: HeroSelection | null) => item ? `${item.kind}:${item.id}` : "none";
   const preview = (item: HeroSelection) => setPreviewItem(item);
   const stopPreview = () => setPreviewItem(null);
-  const select = (item: HeroSelection) => setSelectedItem((current) => selectionKey(current) === selectionKey(item) ? null : item);
+  const select = (item: HeroSelection) => {
+    const selectedPhase = item.kind === "phase" ? item.id : responsibilities.find((responsibility) => responsibility.id === item.id)?.phase;
+    const selectedPhaseIndex = phaseGroups.findIndex((phase) => phase.phase === selectedPhase);
+    if (selectedPhaseIndex >= 0) setAutoPhaseIndex(selectedPhaseIndex);
+    manualPauseUntil.current = Date.now() + 12_000;
+    setSelectedItem(item);
+  };
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.hidden || interactionPaused || Date.now() < manualPauseUntil.current) return;
+      setSelectedItem(null);
+      setPreviewItem(null);
+      setAutoPhaseIndex((current) => (current + 1) % phaseGroups.length);
+    }, 5_500);
+    return () => window.clearInterval(timer);
+  }, [interactionPaused]);
+
+  const handleFocus = () => setInteractionPaused(true);
+  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!heroRef.current?.contains(event.relatedTarget as Node | null)) setInteractionPaused(false);
+  };
 
   return (
-    <div data-hero-panel="execution-map" data-active-phase={activePhaseGroup?.slug ?? "none"} className="relative min-w-0 px-1 py-5 sm:px-4 lg:px-0 lg:py-0">
+    <div
+      ref={heroRef}
+      data-hero-panel="execution-map"
+      data-active-phase={activePhaseGroup?.slug ?? "none"}
+      data-auto-cycle-paused={interactionPaused ? "true" : "false"}
+      onMouseEnter={() => setInteractionPaused(true)}
+      onMouseLeave={() => setInteractionPaused(false)}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      className="relative min-w-0 px-1 py-5 sm:px-4 lg:px-0 lg:py-0"
+    >
       <h2 className="sr-only">Connected bulk trade execution network</h2>
       <div
         data-hero-bulk-artwork="true"
@@ -114,49 +149,30 @@ export default function HeroStageExplorer() {
         aria-label="Interactive system diagram of independent bulk suppliers, warehouse inspectors, quality specialists, logistics providers, and an overseas buyer coordinating one agricultural commodity trade"
         className="execution-system-map relative min-h-[20rem] w-full overflow-hidden rounded-xl border border-[var(--public-border)] bg-[var(--public-surface)] shadow-[0_16px_42px_-34px_rgba(27,38,50,0.45)] focus-within:ring-2 focus-within:ring-obaol-500/70 sm:min-h-[22rem] sm:rounded-2xl"
       >
-        <div aria-hidden="true" className="execution-grid absolute inset-0 opacity-70" />
-        <div className="absolute inset-x-0 top-0 z-20 flex h-11 items-center justify-between border-b border-[var(--public-border)] bg-[var(--public-surface)]/95 px-4 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--public-muted)] sm:text-[10px]">
+        <div className="relative z-20 flex h-11 items-center justify-between border-b border-[var(--public-border)] bg-[var(--public-surface)]/95 px-4 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--public-muted)] sm:text-[10px]">
           <span>Trade file / OBL-EX-042</span>
           <span className="text-[var(--public-accent)]">Black pepper · 18 MT</span>
           <span className="hidden sm:inline">IN → INTL</span>
         </div>
-        {phaseGroups.map((phase) => (
-          <div
-            key={`highlight-${phase.phase}`}
-            data-hero-phase-highlight={phase.slug}
-            aria-hidden="true"
-            className={`pointer-events-none absolute bottom-0 top-11 z-10 border-t-2 border-obaol-500 bg-obaol-500/[0.08] ${transitionClass} ${activePhase === phase.phase ? "opacity-100" : "opacity-0"}`}
-            style={{ left: `${phase.left}%`, width: `${phase.width}%` }}
-          />
-        ))}
-        <div data-hero-phase-dividers="true" aria-hidden="true" className="pointer-events-none absolute inset-0 z-[15]">
-          {[25, 50, 75].map((position) => (
-            <span key={position} data-hero-phase-divider="true" className="absolute bottom-0 top-11 w-px bg-[var(--public-border)]" style={{ left: `${position}%` }} />
-          ))}
-        </div>
-        <div aria-hidden="true" className="absolute left-[8%] right-[8%] top-[47%] z-[16] h-px bg-[var(--public-accent)]/70">
-          <span className="absolute -right-1 -top-[3px] h-0 w-0 border-y-[3px] border-l-[6px] border-y-transparent border-l-[var(--public-accent)]" />
-        </div>
-        <div role="group" aria-label="Explore the four bulk trade execution phases" className="absolute inset-x-0 bottom-0 top-11 z-20 grid grid-cols-4">
+        <HeroAsciiScenes activePhase={activePhase} reducedMotion={adaptiveMotion.shouldReduceMotion} />
+        <div role="group" aria-label="Choose a bulk trade execution scene" className="relative z-30 grid grid-cols-4 border-t border-[var(--public-border)] bg-[var(--public-surface)]/96">
           {phaseGroups.map((phase, index) => (
             <button
               key={`region-${phase.phase}`}
               type="button"
               data-hero-phase-region={phase.slug}
               aria-label={`${phase.name}: ${phase.summary}`}
-              aria-pressed={selectedItem?.kind === "phase" && selectedItem.id === phase.phase}
+              aria-pressed={activePhase === phase.phase}
               onMouseEnter={() => preview({ kind: "phase", id: phase.phase })}
               onMouseLeave={stopPreview}
               onFocus={() => preview({ kind: "phase", id: phase.phase })}
               onBlur={stopPreview}
               onClick={() => select({ kind: "phase", id: phase.phase })}
-              className="group relative min-w-0 px-2 py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-obaol-500 sm:px-4"
+              className={`group relative min-w-0 border-r border-[var(--public-border)] px-2 py-3 text-left last:border-r-0 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-obaol-500 sm:px-4 ${activePhase === phase.phase ? "bg-[var(--public-accent-fill)]/45" : "hover:bg-[var(--public-inset)]"}`}
             >
               <span className="block font-mono text-[9px] font-bold tracking-[0.16em] text-[var(--public-accent)]">0{index + 1} / {phase.range}</span>
-              <span className="mt-2 block text-xs font-black uppercase tracking-[0.12em] text-foreground sm:text-sm">{phase.name}</span>
-              <span className={`mt-3 hidden text-[10px] leading-4 text-[var(--public-muted)] sm:block ${transitionClass} ${activePhase && activePhase !== phase.phase ? "opacity-35" : "opacity-100"}`}>{phase.status}</span>
-              <span aria-hidden="true" className={`absolute left-1/2 top-[calc(47%_-_5px)] block size-2.5 -translate-x-1/2 rounded-full border-2 border-[var(--public-surface)] bg-[var(--public-accent)] shadow-[0_0_0_1px_var(--public-accent)] ${transitionClass} ${activePhase === phase.phase ? "scale-150" : ""}`} />
-              <span className="absolute inset-x-2 bottom-4 hidden border-t border-[var(--public-border)] pt-2 font-mono text-[8px] uppercase tracking-[0.12em] text-[var(--public-muted)] lg:block">{phase.evidence}</span>
+              <span className="mt-1 block text-[10px] font-black uppercase tracking-[0.1em] text-foreground sm:text-xs">{phase.name}</span>
+              <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-0.5 origin-left bg-[var(--public-accent)] ${transitionClass} ${activePhase === phase.phase ? "scale-x-100" : "scale-x-0"}`} />
             </button>
           ))}
         </div>

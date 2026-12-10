@@ -95,35 +95,24 @@
   pointer-events: none;
   background: linear-gradient(115deg, transparent 0 70%, color-mix(in srgb, var(--public-accent-fill) 8%, transparent));
 }
-.obaol-public .hero-halftone-panorama {
+.obaol-public .hero-original-panorama {
   position: relative;
   z-index: 2;
   width: 100%;
   aspect-ratio: 1983 / 793;
   overflow: hidden;
   margin: 0;
-  background: color-mix(in srgb, var(--public-surface) 92%, var(--public-accent-fill));
+  background: var(--public-surface);
 }
-.obaol-public .hero-halftone-panorama img { object-fit: contain; }
-.obaol-public .hero-halftone-photo { z-index: 1; opacity: .20; filter: saturate(.72) contrast(.96) brightness(1.06); }
-.dark .obaol-public .hero-halftone-photo { opacity: .17; filter: saturate(.58) contrast(1.04) brightness(.64); }
-.obaol-public .hero-halftone-base { z-index: 2; }
-.obaol-public .hero-halftone-overlay {
-  z-index: 3;
-  opacity: 0;
-  transition: opacity 650ms cubic-bezier(.2,.75,.2,1);
-}
-.obaol-public .hero-halftone-overlay[data-active="true"] { opacity: .92; }
-.obaol-public .hero-minimal-phase-rail { position: relative; height: 4.3rem; margin: .85rem 1rem 0; }
-.obaol-public .hero-phase-track { position: absolute; inset: 8px 0 auto; height: 1px; background: color-mix(in srgb, var(--public-accent) 66%, var(--public-border)); }
-.obaol-public .hero-phase-minor { position: absolute; top: 2px; width: 13px; height: 13px; transform: translateX(-50%); border: 1px solid var(--public-accent); border-radius: 999px; background: var(--public-bg); }
-.obaol-public .hero-phase-button { position: absolute; top: 0; display: flex; min-width: 84px; transform: translateX(-50%); flex-direction: column; align-items: center; gap: .55rem; color: var(--public-muted); text-align: center; }
+.obaol-public .hero-original-panorama img { object-fit: cover; }
+.obaol-public .hero-original-photo { z-index: 1; }
+.obaol-public .hero-minimal-phase-rail { position: relative; height: 3.3rem; margin: .75rem 0 0; }
+.obaol-public .hero-phase-track { position: absolute; inset: 0 0 auto; height: 1px; background: var(--public-border); }
+.obaol-public .hero-phase-button { position: absolute; top: 0; display: flex; min-width: 84px; transform: translateX(-50%); flex-direction: column; align-items: center; color: var(--public-muted); text-align: center; }
 .obaol-public .hero-phase-button.is-first { transform: none; align-items: flex-start; text-align: left; }
 .obaol-public .hero-phase-button.is-last { transform: translateX(-100%); align-items: flex-end; text-align: right; }
-.obaol-public .hero-phase-major { display: block; width: 18px; height: 18px; border: 3px solid var(--public-bg); border-radius: 999px; background: var(--public-accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--public-accent) 78%, transparent); transition: transform 250ms ease, box-shadow 250ms ease, background 250ms ease; }
-.obaol-public .hero-phase-button.is-active .hero-phase-major { transform: scale(1.2); background: #F5A044; box-shadow: 0 0 0 1px var(--public-accent), 0 0 16px color-mix(in srgb, var(--public-accent) 48%, transparent); }
-.obaol-public .hero-phase-label { max-width: 11rem; font-size: .65rem; font-weight: 850; letter-spacing: .16em; line-height: 1.25; text-transform: uppercase; white-space: nowrap; transition: color 250ms ease; }
-.obaol-public .hero-phase-button.is-active .hero-phase-label { color: var(--public-text); }
+.obaol-public .hero-phase-label { max-width: 11rem; border-top: 3px solid transparent; padding-top: .65rem; font-size: .65rem; font-weight: 850; letter-spacing: .16em; line-height: 1.25; text-transform: uppercase; white-space: nowrap; transition: color 250ms ease, border-color 250ms ease; }
+.obaol-public .hero-phase-button.is-active .hero-phase-label { border-top-color: var(--public-accent); color: var(--public-text); }
 .obaol-public .hero-phase-button:focus-visible { border-radius: .35rem; outline: 2px solid var(--public-accent); outline-offset: 4px; }
 .obaol-public .hero-phase-resume { display: block; margin: -.35rem auto 0; border-bottom: 1px solid color-mix(in srgb, var(--public-accent) 55%, transparent); color: var(--public-muted); font-size: .62rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
 .obaol-public .hero-phase-resume:hover, .obaol-public .hero-phase-resume:focus-visible { color: var(--public-accent); }
@@ -131,10 +120,9 @@
   .obaol-public .hero-minimal-phase-rail { margin-inline: .3rem; }
   .obaol-public .hero-phase-label { max-width: 5rem; font-size: .52rem; letter-spacing: .08em; white-space: normal; }
   .obaol-public .hero-phase-button { min-width: 58px; }
-  .obaol-public .hero-phase-minor { width: 10px; height: 10px; top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .obaol-public .hero-halftone-overlay, .obaol-public .hero-phase-major, .obaol-public .hero-phase-label { transition: none; }
+  .obaol-public .hero-phase-label { transition: none; }
 }
 .obaol-public header nav a { min-height: 44px; display: inline-flex; align-items: center; }
 .obaol-public footer { border-color: var(--public-border); padding-block: 56px 32px; }

@@ -20,8 +20,6 @@ const phaseGroups: Array<{ name: string; slug: string; range: string; phase: Her
   { name: "Receive & Approve", slug: "receive-and-approve", range: "12", phase: "Receive & Approve", summary: "Coordinate destination receipt and buyer approval.", left: 100 },
 ];
 
-const minorMilestones = [11.11, 22.22, 44.44, 55.55, 77.77, 88.88];
-
 export default function HeroStageExplorer() {
   const adaptiveMotion = useAdaptiveMotion();
   const reducedMotion = adaptiveMotion.prefersReducedMotion;
@@ -70,7 +68,7 @@ export default function HeroStageExplorer() {
       <div
         data-hero-bulk-artwork="true"
         data-hero-lifecycle-visual="true"
-        aria-label="A digital dotted panorama of agricultural commodity procurement, verification, logistics, receipt, and approval"
+        aria-label="Agricultural commodity procurement, verification, logistics, receipt, and approval"
         className="execution-system-map relative w-full overflow-hidden rounded-xl border border-[var(--public-border)] bg-[var(--public-surface)] shadow-[0_16px_42px_-34px_rgba(27,38,50,0.45)] sm:rounded-2xl"
       >
         <HeroAsciiScenes activePhase={activePhase.phase} reducedMotion={adaptiveMotion.shouldReduceMotion} />
@@ -78,7 +76,6 @@ export default function HeroStageExplorer() {
 
       <div data-execution-route="phase-rail" className="hero-minimal-phase-rail" role="group" aria-label="Choose a trade execution phase">
         <div aria-hidden="true" className="hero-phase-track" />
-        {minorMilestones.map((left) => <span key={left} aria-hidden="true" className="hero-phase-minor" style={{ left: `${left}%` }} />)}
         {phaseGroups.map((phase, index) => {
           const isFirst = index === 0;
           const isLast = index === phaseGroups.length - 1;
@@ -94,7 +91,6 @@ export default function HeroStageExplorer() {
               className={`hero-phase-button ${isFirst ? "is-first" : ""} ${isLast ? "is-last" : ""} ${active ? "is-active" : ""}`}
               style={{ left: `${phase.left}%` }}
             >
-              <span aria-hidden="true" className="hero-phase-major" />
               <span className="hero-phase-label">{phase.name}</span>
             </button>
           );

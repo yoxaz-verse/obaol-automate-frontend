@@ -17,7 +17,6 @@ export const HERO_STAGES = [
 export default function HeroSectionServer() {
   return (
     <section data-natural-scroll-hero="true" className="relative overflow-hidden border-b border-[var(--public-border)] bg-[var(--public-bg)] pb-12 pt-10 sm:pt-12 xl:py-14">
-      <div aria-hidden="true" className="execution-grid pointer-events-none absolute inset-0" />
       <div className="public-layout-container relative z-30 mx-auto w-full max-w-[96rem] px-6 sm:px-12">
         <div
           data-hero-centered-layout="true"

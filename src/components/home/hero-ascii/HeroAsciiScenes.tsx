@@ -12,15 +12,13 @@ const phaseMeta: Record<HeroAsciiPhase, { slug: string; label: string; descripti
   "Receive & Approve": { slug: "receive-and-approve", label: "Receive and approve", description: "Destination receiving and approval activity on the right of the shared warehouse panorama." },
 };
 
-const overlays = Object.values(phaseMeta);
-
 export default function HeroAsciiScenes({ activePhase, reducedMotion }: Props) {
   const active = phaseMeta[activePhase];
   return (
     <figure
-      className="hero-halftone-panorama"
+      className="hero-original-panorama"
       data-hero-ascii-canvas="true"
-      data-renderer="fixed-grid-halftone"
+      data-renderer="original-photograph"
       data-active-scene={active.slug}
       data-reduced-motion={reducedMotion ? "true" : "false"}
     >
@@ -34,32 +32,8 @@ export default function HeroAsciiScenes({ activePhase, reducedMotion }: Props) {
         fill
         priority
         sizes="(min-width: 1280px) 58vw, (min-width: 768px) 88vw, 94vw"
-        className="hero-halftone-photo"
+        className="hero-original-photo"
       />
-      <Image
-        src="/images/hero-halftone/base.webp"
-        alt=""
-        aria-hidden="true"
-        fill
-        priority
-        unoptimized
-        sizes="(min-width: 1280px) 58vw, (min-width: 768px) 88vw, 94vw"
-        className="hero-halftone-base"
-      />
-      {overlays.map((phase) => (
-        <Image
-          key={phase.slug}
-          src={`/images/hero-halftone/${phase.slug}.webp`}
-          alt=""
-          aria-hidden="true"
-          fill
-          unoptimized
-          sizes="(min-width: 1280px) 58vw, (min-width: 768px) 88vw, 94vw"
-          data-phase-overlay={phase.slug}
-          data-active={active.slug === phase.slug ? "true" : "false"}
-          className="hero-halftone-overlay"
-        />
-      ))}
     </figure>
   );
 }

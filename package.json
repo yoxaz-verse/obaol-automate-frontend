@@ -11,7 +11,7 @@
     "check:health": "node scripts/code-health.mjs src --check",
     "metrics:assets": "node scripts/audit-public-assets.mjs",
     "assets:social-brand": "node scripts/generate-social-brand-assets.mjs",
-    "assets:hero-particles": "node scripts/generate-hero-particle-scenes.mjs",
+    "assets:hero-halftone": "node scripts/generate-hero-halftone.mjs",
     "start": "next start",
     "warmup": "node scripts/warm-dashboard.mjs",
     "lint": "next lint",
@@ -36,7 +36,6 @@
     "@simplewebauthn/browser": "^13.3.0",
     "@tanstack/react-query": "^5.75.5",
     "@tanstack/react-query-devtools": "^5.25.0",
-    "@types/three": "^0.187.0",
     "axios": "^1.7.6",
     "chart.js": "^4.4.2",
     "cookie": "^1.0.1",
@@ -65,7 +64,6 @@
     "sharp": "^0.35.5",
     "sonner": "^1.5.0",
     "tailwind-variants": "^0.2.0",
-    "three": "^0.187.0",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

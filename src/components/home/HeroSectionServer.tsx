@@ -24,7 +24,6 @@ export default function HeroSectionServer() {
         >
           <div className="max-w-3xl space-y-5 xl:max-w-none xl:py-2">
             <div className="inline-flex items-center gap-2.5 border-y border-[var(--public-border)] py-2">
-              <span aria-hidden="true" className="font-mono text-sm font-black text-[var(--public-accent)]">[01]</span>
               <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--public-muted)] sm:text-xs">
                 One platform. Every trade role.
               </span>
@@ -33,10 +32,10 @@ export default function HeroSectionServer() {
             {/* Main Title */}
             <div className="space-y-3.5">
               <h1 className="max-w-[16ch] text-4xl font-black leading-[1.02] tracking-[-0.045em] text-brand-abyssal dark:text-brand-palladian sm:text-5xl md:text-[3.35rem] xl:text-[3.65rem]">
-                Bulk trade, coordinated from requirement to receipt.
+                The B2B bulk trade execution platform.
               </h1>
               <p className="text-lg font-bold tracking-tight text-foreground/90 sm:text-xl lg:text-[1.35rem] leading-snug">
-                The B2B bulk trade execution platform for agricultural commodities across{" "}
+                For agricultural commodities across{" "}
                 <span className="text-obaol-600 dark:text-obaol-400 font-extrabold">
                   India & global export markets
                 </span>

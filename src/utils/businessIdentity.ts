@@ -2,7 +2,7 @@ export const BUSINESS_IDENTITY = {
   legalName: "OBAOL",
   brandName: "OBAOL Supreme",
   website: "https://obaol.com",
-  email: "info@support.obaol.com",
+  email: "info@obaol.com",
   linkedin: "https://www.linkedin.com/company/obaol",
   foundingDate: "2020-01-01",
   address: {

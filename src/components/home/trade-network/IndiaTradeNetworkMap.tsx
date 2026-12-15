@@ -282,9 +282,9 @@ export default function IndiaTradeNetworkMap({
         />
 
         {/* Top-left subtle geographical camera label */}
-        <div className="pointer-events-none absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-default-300/70 bg-content1/90 px-2.5 py-1 backdrop-blur-sm dark:border-default-400/20 dark:bg-brand-abyssal/90">
-          <span className="h-1.5 w-1.5 rounded-full bg-obaol-500" />
-          <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-foreground/80">
+        <div className="pointer-events-none absolute left-2.5 top-2.5 z-10 inline-flex max-w-[calc(100%-1.25rem)] items-center gap-1.5 rounded-full border border-default-300/70 bg-content1/90 px-2.5 py-1 backdrop-blur-sm dark:border-default-400/20 dark:bg-brand-abyssal/90">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-obaol-500" />
+          <span className="truncate font-mono text-[9.5px] font-bold uppercase tracking-wider text-foreground/80">
             {config.camera.contextTag}
           </span>
         </div>
@@ -294,23 +294,25 @@ export default function IndiaTradeNetworkMap({
           <RoleLegendBar isWorldView={isWorldView} />
         </div>
 
-        {/* Bottom-right interactive node inspection or platform layer clarifier */}
-        <div className="pointer-events-none absolute bottom-2.5 right-2.5 z-10 max-w-[16rem] rounded-xl border border-default-300/65 bg-content1/92 px-2.5 py-1.5 text-right backdrop-blur-sm dark:border-obaol-400/25 dark:bg-brand-abyssal/90">
-          {inspectedNode ? (
-            <>
-              <p className="truncate text-[10.5px] font-black text-foreground">
-                {inspectedNode.label}
+        {/* Bottom-right interactive node inspection or desktop platform layer clarifier */}
+        {(inspectedNode || !compact) && (
+          <div className="pointer-events-none absolute bottom-2.5 right-2.5 z-10 max-w-[16rem] rounded-xl border border-default-300/65 bg-content1/92 px-2.5 py-1.5 text-right backdrop-blur-sm dark:border-obaol-400/25 dark:bg-brand-abyssal/90">
+            {inspectedNode ? (
+              <>
+                <p className="truncate text-[10.5px] font-black text-foreground">
+                  {inspectedNode.label}
+                </p>
+                <p className="truncate text-[9px] font-bold uppercase tracking-wider text-obaol-700 dark:text-obaol-300">
+                  {inspectedNode.participationModel}{inspectedNode.regionLabel ? ` · ${inspectedNode.regionLabel}` : ""}
+                </p>
+              </>
+            ) : (
+              <p className="line-clamp-2 text-[9.5px] font-semibold leading-snug text-foreground/70">
+                {config.obaolLayerNote}
               </p>
-              <p className="truncate text-[9px] font-bold uppercase tracking-wider text-obaol-700 dark:text-obaol-300">
-                {inspectedNode.participationModel}{inspectedNode.regionLabel ? ` · ${inspectedNode.regionLabel}` : ""}
-              </p>
-            </>
-          ) : (
-            <p className="line-clamp-2 text-[9.5px] font-semibold leading-snug text-foreground/70">
-              {config.obaolLayerNote}
-            </p>
-          )}
-        </div>
+            )}
+          </div>
+        )}
 
         <svg
           ref={svgRef}
@@ -324,7 +326,7 @@ export default function IndiaTradeNetworkMap({
           <g
             data-world-dot-matrix="true"
             className="transition-opacity duration-500"
-            opacity={isWorldView ? 1 : 0.16}
+            opacity={isWorldView ? 1 : config.camera.mode === "india" ? 0.1 : 0}
           >
             {WORLD_OUTLINE_PATHS.map((path, index) => (
               <path

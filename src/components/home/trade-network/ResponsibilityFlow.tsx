@@ -54,7 +54,6 @@ export default function ResponsibilityFlow({
     <article
       data-responsibility-flow={service.id}
       data-active-step-summary="true"
-      aria-live="polite"
       className={`rounded-2xl border border-default-200/80 bg-background/60 dark:border-default-400/15 dark:bg-brand-blue/20 ${
         compact ? "p-3.5" : "p-4 xl:p-5"
       }`}

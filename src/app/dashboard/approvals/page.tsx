@@ -8,7 +8,7 @@ import { Button, Chip, Input, Modal, ModalBody, ModalContent, ModalFooter, Modal
 import { deleteDataBody, getData, patchData } from "@/core/api/apiHandler";
 import { apiRoutes, financialPartnerRoutes, freightForwardingRoutes, insurancePartnerRoutes, packagingRoutes } from "@/core/api/apiRoutes";
 import { showToastMessage } from "@/utils/utils";
-import { LuSearch, LuClipboardCheck, LuUserCheck, LuBuilding2, LuUserCog, LuCheck, LuX, LuChevronLeft, LuChevronRight, LuCalendar, LuMail, LuPhone, LuTag, LuArrowUpRight, LuTrash2, LuFlaskConical, LuLayers3, LuSparkles, LuBriefcase } from "react-icons/lu";
+import { LuSearch, LuClipboardCheck, LuUserCheck, LuBuilding2, LuUserCog, LuCheck, LuX, LuChevronLeft, LuChevronRight, LuCalendar, LuMail, LuPhone, LuTag, LuArrowUpRight, LuTrash2, LuFlaskConical, LuLayers3, LuSparkles, LuBriefcase, LuInbox, LuShieldCheck } from "react-icons/lu";
 import Title from "@/components/titles";
 import LabApprovalQueues from "@/components/dashboard/Approvals/LabApprovalQueues";
 import CompanyCapabilityApprovalQueue from "@/components/dashboard/Approvals/CompanyCapabilityApprovalQueue";
@@ -594,15 +594,39 @@ export default function ApprovalsPage() {
     { key: "services", title: "Service Profiles", description: "Packaging, finance, insurance, freight, and agritech reviews", count: Number(serviceCount.data || 0), icon: LuBriefcase },
   ];
 
-  return <main className="w-full min-w-0 space-y-6 p-6 md:p-10">
-    <header className="rounded-3xl border border-warning-300/30 bg-content1 p-6 shadow-sm">
-      <p className="text-[10px] font-bold  tracking-[.3em] text-warning-600">Governance workspace</p>
-      <h1 className="mt-2 text-3xl font-black text-foreground">Approvals</h1>
-      <p className="mt-2 max-w-3xl text-sm text-default-500">Review registration, capability, laboratory, catalog, packaging, finance, insurance, freight, and agritech publication requests.</p>
+  const activeItem = items.find((item) => item.key === workflow) || items[0];
+  const totalPending = items.reduce((sum, item) => sum + item.count, 0);
+
+  return <main className="mx-auto w-full min-w-0 max-w-[1600px] space-y-5 p-3 sm:p-5 xl:p-8">
+    <header className="relative overflow-hidden rounded-3xl border border-default-200 bg-content1 px-5 py-5 shadow-sm sm:px-7">
+      <div aria-hidden="true" className="absolute inset-y-0 right-0 w-72 bg-gradient-to-l from-warning-500/10 to-transparent" />
+      <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-warning-600">
+            <LuShieldCheck className="text-base" /> Governance workspace
+          </div>
+          <h1 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">Approvals</h1>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-default-600">Review and publish changes across your organization from one queue.</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-default-200 bg-background/70 px-4 py-3 backdrop-blur">
+          <span className={`grid h-10 w-10 place-items-center rounded-xl ${totalPending ? "bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400" : "bg-success-100 text-success-700"}`}><LuInbox size={20} /></span>
+          <span><strong className="block text-xl leading-none text-foreground">{totalPending}</strong><span className="mt-1 block text-xs font-medium text-default-500">total pending</span></span>
+        </div>
+      </div>
     </header>
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">{items.map((item) => { const Icon = item.icon; const active = workflow === item.key; return <button key={item.key} type="button" onClick={() => router.replace(`/dashboard/approvals?workflow=${item.key}`)} className={`rounded-2xl border p-4 text-left transition ${active ? "border-warning-500 bg-warning-50 shadow-sm dark:bg-warning-900/10" : "border-default-200 bg-content1 hover:border-warning-300"}`}><div className="flex items-start justify-between gap-3"><span className={`rounded-xl p-2 ${active ? "bg-warning-500 text-white" : "bg-default-100 text-default-600"}`}><Icon size={20} /></span><Chip size="sm" color={item.count ? "warning" : "default"} variant="flat">{item.count} pending</Chip></div><h2 className="mt-4 font-bold">{item.title}</h2><p className="mt-1 text-xs text-default-500">{item.description}</p></button>; })}</div>
-    <section className="rounded-3xl border border-default-200 bg-content1/70 p-4 md:p-6">
+
+    <nav aria-label="Approval workflows" className="rounded-2xl border border-default-200 bg-content1 p-2 shadow-sm">
+      <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-6">{items.map((item) => { const Icon = item.icon; const active = workflow === item.key; return <button key={item.key} type="button" aria-current={active ? "page" : undefined} onClick={() => router.replace(`/dashboard/approvals?workflow=${item.key}`)} className={`group relative flex min-h-[68px] min-w-0 items-center gap-2 rounded-xl px-2.5 py-2.5 text-left outline-none transition-all focus-visible:ring-2 focus-visible:ring-warning-500 sm:gap-3 sm:px-3 ${active ? "bg-warning-500 text-white shadow-md shadow-warning-500/20" : "text-default-600 hover:bg-default-100 hover:text-foreground"}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors sm:h-9 sm:w-9 ${active ? "bg-white/20 text-white" : "bg-default-100 text-default-500 group-hover:bg-content1 group-hover:text-warning-600"}`}><Icon size={18} /></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold leading-tight sm:text-sm">{item.title}</span><span className={`mt-0.5 block text-[11px] sm:text-xs ${active ? "text-white/75" : "text-default-400"}`}>{item.count} pending</span></span>{item.count > 0 && !active ? <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-warning-500" /> : null}</button>; })}</div>
+    </nav>
+
+    <section className="overflow-hidden rounded-3xl border border-default-200 bg-content1 shadow-sm">
+      <div className="flex flex-col gap-2 border-b border-default-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div><p className="text-xs font-bold uppercase tracking-[.16em] text-warning-600">Current queue</p><h2 className="mt-1 text-xl font-black text-foreground">{activeItem.title}</h2></div>
+        <p className="max-w-xl text-sm text-default-500 sm:text-right">{activeItem.description}</p>
+      </div>
+      <div className="p-4 md:p-6">
       {workflow === "onboarding" ? <OnboardingApprovalQueue /> : workflow === "memberships" ? <CompanyMembershipApprovalQueue /> : workflow === "capabilities" ? <CompanyCapabilityApprovalQueue /> : workflow === "labs" ? <LabApprovalQueues /> : workflow === "services" ? <ServiceProfileApprovalQueues /> : <CatalogServiceApprovalQueues />}
+      </div>
     </section>
   </main>;
 }

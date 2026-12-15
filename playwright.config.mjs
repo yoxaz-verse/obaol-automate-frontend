@@ -24,7 +24,7 @@ export default defineConfig({
   projects: [
     {
       name: "mobile-pwa-iphone",
-      testIgnore: /(?:authenticated-flows|dashboard-navigation-performance)\.spec\.mjs/,
+      testIgnore: /(?:authenticated-flows|dashboard-navigation-performance|tablet-dashboard-layout)\.spec\.mjs/,
       use: {
         ...devices["iPhone 13"],
         viewport: { width: 390, height: 844 },
@@ -52,6 +52,36 @@ export default defineConfig({
         ...devices["Desktop Safari"],
         baseURL: "http://localhost:3100",
         viewport: { width: 1440, height: 900 },
+      },
+    },
+    {
+      name: "authenticated-tablet-portrait",
+      testMatch: /tablet-dashboard-layout\.spec\.mjs/,
+      use: {
+        ...devices["Desktop Safari"],
+        baseURL: "http://localhost:3100",
+        viewport: { width: 768, height: 1024 },
+        hasTouch: true,
+      },
+    },
+    {
+      name: "authenticated-tablet-landscape",
+      testMatch: /tablet-dashboard-layout\.spec\.mjs/,
+      use: {
+        ...devices["Desktop Safari"],
+        baseURL: "http://localhost:3100",
+        viewport: { width: 1024, height: 768 },
+        hasTouch: true,
+      },
+    },
+    {
+      name: "authenticated-tablet-large",
+      testMatch: /tablet-dashboard-layout\.spec\.mjs/,
+      use: {
+        ...devices["Desktop Safari"],
+        baseURL: "http://localhost:3100",
+        viewport: { width: 1180, height: 820 },
+        hasTouch: true,
       },
     },
     {

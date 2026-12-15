@@ -210,14 +210,14 @@ const TopBar = ({ username, role, isOnboardingLocked = false }: TopbarProps) => 
   return (
     <div
       data-topbar
-      className="relative z-50 flex text-foreground justify-between items-center gap-2 px-3 py-2 my-2 mx-2 md:mx-4 md:px-6 md:py-3 rounded-2xl border db-shell db-border-subtle backdrop-blur-[24px] transition-all duration-500 overflow-visible"
+      className="relative z-50 mx-2 my-2 flex items-center justify-between gap-2 overflow-visible rounded-2xl border px-3 py-2 text-foreground db-shell db-border-subtle backdrop-blur-[24px] transition-all duration-500 md:mx-3 md:px-4 xl:mx-4 xl:px-6 xl:py-3"
     >
       {/* Structural Accents */}
       <div className="absolute top-0 left-6 right-6 h-[1px] bg-gradient-to-r from-transparent via-obaol-500/20 to-transparent opacity-40 dark:opacity-50" />
       <div className="absolute -bottom-[1px] left-12 right-12 h-[1px] bg-gradient-to-r from-transparent via-default-200/50 dark:via-white/5 to-transparent" />
 
       {/* Left Section: Mission Telemetry & Identity */}
-      <div className="flex min-w-0 items-center gap-2 md:gap-6 md:divide-x md:divide-default-200/60 dark:md:divide-white/5">
+      <div className="flex min-w-0 items-center gap-2 xl:gap-6 xl:divide-x xl:divide-default-200/60 dark:xl:divide-white/5">
         <div className="flex gap-1 md:gap-4 items-center">
           {/* Side Drawer - Mobile only */}
           <div className="md:hidden">
@@ -353,7 +353,7 @@ const TopBar = ({ username, role, isOnboardingLocked = false }: TopbarProps) => 
         </div>
 
         {/* Telemetry Group: Global Synchronization */}
-        <div className="hidden h-12 shrink-0 items-center gap-6 md:flex xl:gap-8">
+        <div className="hidden h-12 shrink-0 items-center gap-6 xl:flex xl:gap-8">
            <div className="flex flex-col justify-center">
               <span className="text-[12px] font-black text-foreground tracking-[0.12em] tabular-nums flex items-center gap-1.5">
                 <span className="w-1 h-3 bg-obaol-500/50 rounded-full shadow-[0_0_8px_rgba(207,152,60,0.25)]" />
@@ -390,28 +390,28 @@ const TopBar = ({ username, role, isOnboardingLocked = false }: TopbarProps) => 
           </div>
         ) : (
           <>
-            <div className="flex items-center db-subtle border db-border-subtle rounded-2xl p-1 gap-1">
+            <div className="flex items-center gap-1 rounded-2xl border p-1 db-subtle db-border-subtle">
               <button
                 type="button"
                 aria-label="Reload dashboard"
                 title="Reload dashboard"
                 onClick={() => window.location.reload()}
-                className="relative flex h-9 w-9 items-center justify-center rounded-xl text-default-500 transition-all duration-300 hover:db-inset hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obaol-500"
+                className="relative hidden h-9 w-9 items-center justify-center rounded-xl text-default-500 transition-all duration-300 hover:db-inset hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obaol-500 xl:flex"
               >
                 <FiRefreshCw aria-hidden="true" size={17} />
               </button>
-              <div className="mx-1 h-4 w-px bg-default-300/50 dark:bg-white/10" />
+              <div className="mx-1 hidden h-4 w-px bg-default-300/50 dark:bg-white/10 xl:block" />
               <button
                 type="button"
                 role="switch"
                 aria-checked={soundEnabled}
                 aria-label={soundEnabled ? "Disable sound" : "Enable sound"}
                 onClick={() => setSoundEnabled(!soundEnabled)}
-                className="relative w-9 h-9 flex items-center justify-center rounded-xl text-default-500 transition-all duration-300 hover:db-inset hover:text-foreground"
+                className="relative hidden h-9 w-9 items-center justify-center rounded-xl text-default-500 transition-all duration-300 hover:db-inset hover:text-foreground xl:flex"
               >
                 {soundEnabled ? <FiVolume2 size={17} /> : <FiVolumeX size={17} />}
               </button>
-              <div className="w-[1px] h-4 bg-default-300/50 dark:bg-white/10 mx-1" />
+              <div className="mx-1 hidden h-4 w-px bg-default-300/50 dark:bg-white/10 xl:block" />
               
               <div className="relative" ref={notificationRef}>
                 <button
@@ -445,9 +445,9 @@ const TopBar = ({ username, role, isOnboardingLocked = false }: TopbarProps) => 
               {...({ placement: "bottom-end", className: "p-0" } as any)}
             >
               <DropdownTrigger>
-                <button className="group flex items-center gap-3 rounded-2xl border border-obaol-500/25 bg-gradient-to-br from-obaol-500/10 to-black/[0.02] p-1.5 pr-4 outline-none ring-0 transition-all hover:border-obaol-500/50 dark:to-white/5">
+                <button aria-label="Open profile menu" className="group flex items-center gap-3 rounded-2xl border border-obaol-500/25 bg-gradient-to-br from-obaol-500/10 to-black/[0.02] p-1.5 outline-none ring-0 transition-all hover:border-obaol-500/50 dark:to-white/5 xl:pr-4">
                   <UserAvatar name={username} src={user?.profilePictureUrl} className="h-9 w-9 rounded-xl text-xs" />
-                  <div className="flex flex-col items-start sr-only sm:not-sr-only">
+                  <div className="flex flex-col items-start sr-only xl:not-sr-only">
                     <span className="mb-1 text-[11px] font-bold leading-none text-foreground">{username?.split('@')[0]}</span>
                     <span className="text-[9px] font-semibold leading-none text-obaol-700 opacity-80 dark:text-obaol-300">{displayRole}</span>
                   </div>

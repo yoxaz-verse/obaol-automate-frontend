@@ -56,6 +56,7 @@ function DashboardLayoutContent({
   children: React.ReactNode;
 }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isTablet, setIsTablet] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -68,18 +69,26 @@ function DashboardLayoutContent({
 
   // Load state on mount
   useEffect(() => {
+    const tabletQuery = window.matchMedia("(min-width: 768px) and (max-width: 1279px)");
+    const syncTabletMode = () => setIsTablet(tabletQuery.matches);
     const savedState = localStorage.getItem("sidebarCollapsed");
     if (savedState !== null) {
       setIsCollapsed(savedState === "true");
     }
+    syncTabletMode();
     setIsMounted(true);
+    tabletQuery.addEventListener("change", syncTabletMode);
+    return () => tabletQuery.removeEventListener("change", syncTabletMode);
   }, []);
 
   // Sync state to localStorage
   const toggleSidebar = (value: boolean) => {
+    if (isTablet) return;
     setIsCollapsed(value);
     localStorage.setItem("sidebarCollapsed", String(value));
   };
+
+  const isNavigationCollapsed = isTablet || isCollapsed;
 
   const { user, loading } = useContext(AuthContext);
   const governance = useSidebarGovernance();
@@ -209,10 +218,10 @@ function DashboardLayoutContent({
         <LiveNotificationSubscriber userId={user?.id} />
         <DashboardEnhancements />
         {!isWorkspaceLocked && (
-          <Sidebar isCollapsed={isCollapsed} setIsCollapsed={toggleSidebar} isOnboardingLocked={isOnboardingLocked} />
+          <Sidebar isCollapsed={isNavigationCollapsed} setIsCollapsed={toggleSidebar} isTablet={isTablet} isOnboardingLocked={isOnboardingLocked} />
         )}
 
-        <div className={`flex-1 min-w-0 min-h-0 flex flex-col transition-all duration-300 ease-in-out h-full ${!isWorkspaceLocked ? (isCollapsed ? "md:ml-[84px]" : "md:ml-[280px]") : "md:ml-0"}`}>
+        <div data-dashboard-main data-navigation-mode={isTablet ? "tablet-rail" : isNavigationCollapsed ? "collapsed" : "expanded"} className={`flex-1 min-w-0 min-h-0 flex flex-col transition-all duration-300 ease-in-out h-full ${!isWorkspaceLocked ? (isNavigationCollapsed ? "md:ml-[84px]" : "md:ml-[280px]") : "md:ml-0"}`}>
           <div className="w-full h-full min-h-0 overflow-hidden flex flex-col relative">
             {/* Check if user data is available before rendering TopBar */}
             {user && !isWorkspaceLocked && (
@@ -230,7 +239,7 @@ function DashboardLayoutContent({
                 paddingBottom: "var(--mobile-app-bottom-space)"
               }}
             >
-              <div data-dashboard-content className="max-w-[var(--db-content-width)] mx-auto w-full px-3 pb-4 pt-1 md:p-6 min-w-0">
+              <div data-dashboard-content className="max-w-[var(--db-content-width)] mx-auto w-full min-w-0 px-3 pb-4 pt-1 md:p-4 xl:p-6">
                 <DashboardContextBar />
                 <AccountVerificationBanner />
                 <CompanyApprovalBanner />

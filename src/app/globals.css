@@ -413,6 +413,25 @@ canvas {
   .mobile-sticky-actions { padding-bottom: max(.75rem, var(--safe-bottom)); }
 }
 
+/* Tablet dashboard mode: the shell reserves an 84px navigation rail, so keep
+   shared content gutters compact and prevent route roots from exceeding the
+   available pane. Wide data tables may still scroll inside their own wrapper. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  [data-dashboard-content] {
+    padding: 1rem;
+  }
+
+  [data-dashboard-navigation-region],
+  [data-dashboard-navigation-region] > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  [data-dashboard-navigation-region] :is(header, section, article, form) {
+    min-width: 0;
+  }
+}
+
 @layer components {
   .db-bg {
     background: var(--db-bg);

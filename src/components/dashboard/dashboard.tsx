@@ -295,7 +295,7 @@ const Dashboard: NextPage = () => {
   const executiveError = dashboardSummaryQuery.isError;
 
   const renderActionCenter = () => (
-    <Card className="lg:col-span-2 border border-slate-200/90 dark:border-white/10 bg-content1 shadow-sm rounded-[2rem]">
+    <Card className="xl:col-span-2 border border-slate-200/90 dark:border-white/10 bg-content1 shadow-sm rounded-[2rem]">
       <CardHeader className="px-8 pt-8">
         <div className="flex flex-col gap-1">
           <h4 className="font-bold text-foreground">Task Overview</h4>
@@ -483,13 +483,13 @@ const Dashboard: NextPage = () => {
         </CardBody>
       </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {renderActionCenter()}
         {renderRecentActivity()}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 h-[350px]">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 h-[350px]">
           {trendQuery.isLoading ? (
             <Card className="h-full border db-border-subtle db-panel">
               <CardBody className="p-5 space-y-4">
@@ -637,7 +637,7 @@ const Dashboard: NextPage = () => {
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {renderActionCenter()}
           {renderRecentActivity()}
         </div>
@@ -716,7 +716,7 @@ const Dashboard: NextPage = () => {
             <p className="text-xs text-default-500">Check whether a company or associate already exists in the system.</p>
           </CardHeader>
           <Divider className="my-4" />
-          <CardBody className="grid grid-cols-1 lg:grid-cols-2 gap-8 px-6 pb-6">
+          <CardBody className="grid grid-cols-1 xl:grid-cols-2 gap-8 px-6 pb-6">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h5 className="text-sm font-semibold text-foreground  tracking-tight">Company Finder</h5>
@@ -781,7 +781,7 @@ const Dashboard: NextPage = () => {
   };
 
   return (
-    <div className="w-full p-4 md:p-6 space-y-8">
+    <div className="w-full space-y-6 p-3 sm:p-4 xl:space-y-8 xl:p-6">
       <div className="relative z-40 w-full max-w-xl" aria-label="Quick dashboard navigation">
         <GlobalSearch />
       </div>

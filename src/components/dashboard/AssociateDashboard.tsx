@@ -95,26 +95,26 @@ export default function AssociateDashboard({
     <div className="space-y-6">
       <section
         aria-labelledby="associate-welcome-title"
-        className="relative isolate overflow-hidden rounded-[2rem] border border-obaol-500/20 bg-content1 px-6 py-8 shadow-[0_24px_70px_-48px_rgba(117,78,24,0.5)] sm:px-8 sm:py-10 lg:px-12 lg:py-12"
+        className="relative isolate overflow-hidden rounded-[2rem] border border-obaol-500/20 bg-content1 px-5 py-7 shadow-[0_24px_70px_-48px_rgba(117,78,24,0.5)] sm:px-7 sm:py-9 xl:px-12 xl:py-12"
       >
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_8%_15%,rgba(255,177,98,0.2),transparent_28%),radial-gradient(circle_at_92%_82%,rgba(207,152,60,0.14),transparent_30%)]" />
         <div className="pointer-events-none absolute -right-16 -top-20 -z-10 h-64 w-64 rounded-full border border-obaol-500/10" />
         <div className="pointer-events-none absolute -right-6 -top-10 -z-10 h-44 w-44 rounded-full border border-obaol-500/15" />
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)] lg:items-end">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)] xl:items-end xl:gap-8">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-obaol-500/20 bg-obaol-500/10 px-3 py-1.5 text-xs font-bold text-obaol-700 dark:text-obaol-300">
               <LuSparkles aria-hidden="true" size={14} />
               {isSeeking ? "Your partner network" : "Your OBAOL workspace"}
             </div>
-            <h1 id="associate-welcome-title" className="mt-5 max-w-2xl text-3xl font-black leading-[1.08] tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+            <h1 id="associate-welcome-title" className="mt-5 max-w-2xl text-3xl font-black leading-[1.08] tracking-tight text-foreground sm:text-4xl xl:text-5xl">
               {heroTitle}
             </h1>
             <p className="mt-4 max-w-2xl text-sm font-medium leading-7 text-default-600 sm:text-base">
               {heroDescription}
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-7 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
               <Button
                 className="min-h-12 bg-obaol-500 px-6 font-bold text-obaol-950 shadow-lg shadow-obaol-500/15"
                 endContent={<LuArrowRight aria-hidden="true" />}
@@ -158,7 +158,7 @@ export default function AssociateDashboard({
       {canManageMembers && (membershipRequestsQuery.isLoading || pendingMembershipRequests.length > 0) && (
         <Card className="overflow-hidden border border-warning-500/35 bg-warning-500/[0.08] shadow-none">
           <CardBody className="p-5 sm:p-6">
-            {membershipRequestsQuery.isLoading ? <Skeleton className="h-28 rounded-2xl" /> : <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            {membershipRequestsQuery.isLoading ? <Skeleton className="h-28 rounded-2xl" /> : <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="grid h-11 w-11 place-items-center rounded-2xl bg-warning-500/20 text-warning-700 dark:text-warning-300"><LuUsers aria-hidden size={22} /></span>
@@ -222,13 +222,13 @@ export default function AssociateDashboard({
           {!associateCompanyId ? (
             <Card className="border border-warning-500/25 bg-warning-500/10 shadow-none"><CardBody className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm font-medium text-foreground">Link a company to load your prioritized capabilities.</p><Button color="warning" variant="flat" onPress={() => router.push("/dashboard/company")}>Open company</Button></CardBody></Card>
           ) : companyFunctionDashboard.isLoading ? (
-            <div className={`grid grid-cols-1 gap-3 ${activeCapabilities.length > 1 ? "lg:grid-cols-2" : ""}`}>{Array.from({ length: Math.min(Math.max(activeCapabilities.length, 1), 2) }).map((_, index) => <Skeleton key={index} className="h-44 rounded-2xl" />)}</div>
+            <div className={`grid grid-cols-1 gap-3 ${activeCapabilities.length > 1 ? "xl:grid-cols-2" : ""}`}>{Array.from({ length: Math.min(Math.max(activeCapabilities.length, 1), 2) }).map((_, index) => <Skeleton key={index} className="h-44 rounded-2xl" />)}</div>
           ) : companyFunctionDashboard.isError ? (
             <Card className="border border-danger-500/25 bg-danger-500/10 shadow-none"><CardBody className="text-sm text-danger">Your capabilities could not be loaded. Try refreshing this page.</CardBody></Card>
           ) : companyFunctionDashboard.orderedFunctions.length === 0 ? (
             <Card className="border border-default-200 shadow-none"><CardBody className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm text-default-500">No capabilities are configured for this view.</p><Button variant="flat" onPress={() => router.push("/dashboard/company")}>Configure company</Button></CardBody></Card>
           ) : (
-            <div className={`grid grid-cols-1 gap-3 ${companyFunctionDashboard.orderedFunctions.length > 1 ? "lg:grid-cols-2" : ""}`}>
+            <div className={`grid grid-cols-1 gap-3 ${companyFunctionDashboard.orderedFunctions.length > 1 ? "xl:grid-cols-2" : ""}`}>
               {companyFunctionDashboard.orderedFunctions.map((fn: any) => {
                 const workspaceKind = getAssociateWorkspaceKind(normalizePreviewFunctionSlug(fn.slug), perspective);
                 const capabilityStat = workspaceKind ? model.capabilityStats[workspaceKind] : null;
@@ -252,7 +252,7 @@ export default function AssociateDashboard({
       )}
 
       {!isLoading && model.attentionAction && <Card className="border border-warning-500/30 bg-warning-500/10 shadow-none">
-        <CardBody className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+        <CardBody className="flex flex-col gap-5 p-5 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs font-bold  tracking-widest text-default-500">{model.attentionAction.eyebrow}</p>
             <h2 className="mt-1 text-xl font-black tracking-tight text-foreground sm:text-2xl">{model.attentionAction.title}</h2>

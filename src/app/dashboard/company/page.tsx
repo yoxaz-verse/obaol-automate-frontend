@@ -30,6 +30,8 @@ import { reconcileCompanyFunctionPriorities } from "@/utils/companyFunctionPrior
 import { getCompanyFunctionPerspectiveDescription } from "@/utils/companyFunctionDescriptions";
 import { getCapabilityActions } from "@/utils/companyFunctionPreview";
 import ImagePicker from "@/components/ui/ImagePicker";
+import CompanyBrandMark from "@/components/dashboard/Company/CompanyBrandMark";
+import { normalizeBrandAssetUrl } from "@/utils/brandAssetUrl";
 import TradeScoreCard from "@/components/trade-score/TradeScoreCard";
 
 
@@ -926,7 +928,7 @@ export default function CompanyWorkspacePage() {
       {isAssociate && (
         <>
       <section className="relative overflow-hidden rounded-[2rem] border border-default-200 bg-content1 p-5 shadow-sm md:p-8">
-        {company?.banner ? <div className="absolute inset-x-0 top-0 h-28 bg-cover bg-center opacity-15" style={{ backgroundImage: `url(${company.banner})` }} /> : null}
+        {company?.banner ? <div className="absolute inset-x-0 top-0 h-28 bg-cover bg-center opacity-15" style={{ backgroundImage: `url(${normalizeBrandAssetUrl(company.banner)})` }} /> : null}
         {companyQuery.isLoading ? (
           <div className="flex items-center justify-center py-8">
             <Spinner />
@@ -935,9 +937,7 @@ export default function CompanyWorkspacePage() {
           <div className="relative space-y-6">
             <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
               <div className="flex items-start gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-default-200 bg-default-100 text-xl font-black text-obaol-600">
-                  {company?.logo ? <div role="img" aria-label={`${company?.name || "Company"} logo`} className="h-full w-full bg-cover bg-center" style={{ backgroundImage: `url(${company.logo})` }} /> : String(company?.name || "C").slice(0, 2).toUpperCase()}
-                </div>
+                <CompanyBrandMark name={company?.name || "Company"} logo={company?.logo} size="lg" />
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h1 className="text-2xl font-black tracking-tight text-foreground md:text-3xl">{company?.name || "My Company"}</h1>
@@ -1362,8 +1362,8 @@ export default function CompanyWorkspacePage() {
 
       <Modal isOpen={isBrandingOpen} onOpenChange={setIsBrandingOpen} size="2xl">
         <ModalContent><ModalHeader>Company logo and branding</ModalHeader><ModalBody className="grid gap-5 md:grid-cols-2">
-          <ImagePicker label="Company logo" preset="logo" maxSizeMb={5} value={logoFile} existingUrl={removeLogo ? "" : company?.logo} onChange={(file) => { setLogoFile(file); if (file) setRemoveLogo(false); }} onRemove={() => setRemoveLogo(true)} helperText="Shown in the company header, profile, and documents." />
-          <ImagePicker label="Company banner" preset="banner" maxSizeMb={8} value={bannerFile} existingUrl={removeBanner ? "" : company?.banner} onChange={(file) => { setBannerFile(file); if (file) setRemoveBanner(false); }} onRemove={() => setRemoveBanner(true)} helperText="Shown across company identity surfaces." />
+          <ImagePicker label="Company logo" preset="logo" maxSizeMb={5} value={logoFile} existingUrl={removeLogo ? "" : normalizeBrandAssetUrl(company?.logo)} onChange={(file) => { setLogoFile(file); if (file) setRemoveLogo(false); }} onRemove={() => setRemoveLogo(true)} helperText="Shown in the company header, profile, and documents." />
+          <ImagePicker label="Company banner" preset="banner" maxSizeMb={8} value={bannerFile} existingUrl={removeBanner ? "" : normalizeBrandAssetUrl(company?.banner)} onChange={(file) => { setBannerFile(file); if (file) setRemoveBanner(false); }} onRemove={() => setRemoveBanner(true)} helperText="Shown across company identity surfaces." />
         </ModalBody><ModalFooter><Button variant="light" onPress={() => setIsBrandingOpen(false)}>Cancel</Button><Button color="warning" isLoading={brandingMutation.isPending} isDisabled={!logoFile && !bannerFile && !removeLogo && !removeBanner} onPress={() => brandingMutation.mutate()}>Save branding</Button></ModalFooter></ModalContent>
       </Modal>
 

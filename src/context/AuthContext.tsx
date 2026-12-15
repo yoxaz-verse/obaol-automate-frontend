@@ -30,6 +30,7 @@ export interface User {
   name?: string;
   phone?: string;
   role: string;
+  isSuperAdmin?: boolean;
   profilePictureUrl?: string | null;
   associateCompanyId?: string | null;
   companyRole?: "SUPERVISOR" | "MANAGER" | "STAFF" | "VIEWER" | null;

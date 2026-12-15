@@ -22,11 +22,11 @@ import { warmDashboardRoute } from "@/core/navigation/dashboardRouteWarmup";
 interface SidebarProps {
     isCollapsed: boolean;
     setIsCollapsed: (value: boolean) => void;
-    isTablet?: boolean;
+    isWideTablet?: boolean;
     isOnboardingLocked?: boolean;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed, isTablet = false, isOnboardingLocked = false }) => {
+const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed, isWideTablet = false, isOnboardingLocked = false }) => {
     const pathname = usePathname();
     const { user } = useContext(AuthContext);
     const { pendingPath, navigate, prefetch } = useDashboardNavigation();
@@ -203,9 +203,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed, isTablet
     return (
         <div
             data-sidebar
-            data-tablet-rail={isTablet || undefined}
+            data-tablet-sidebar={isWideTablet ? "labeled" : undefined}
             aria-label="Workspace navigation"
-            className={`fixed left-0 top-0 h-full min-h-0 z-50 transition-all duration-500 ease-in-out db-shell border-r db-border-subtle hidden md:flex flex-col backdrop-blur-[22px] ${isCollapsed ? "w-[84px]" : "w-[280px]"}`}
+            className={`fixed left-0 top-0 h-full min-h-0 z-50 transition-all duration-500 ease-in-out db-shell border-r db-border-subtle hidden lg:flex flex-col backdrop-blur-[22px] ${isWideTablet ? "w-[240px]" : isCollapsed ? "w-[84px]" : "w-[280px]"}`}
         >
             {/* Structural Accents */}
             <div className="absolute top-0 right-0 w-[1px] h-full bg-gradient-to-b from-transparent via-obaol-500/10 to-transparent opacity-30" />
@@ -214,10 +214,10 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed, isTablet
             <button
                 type="button"
                 aria-label={isCollapsed ? "Expand navigation" : "Collapse navigation"}
-                aria-hidden={isTablet || undefined}
-                tabIndex={isTablet ? -1 : 0}
+                aria-hidden={isWideTablet || undefined}
+                tabIndex={isWideTablet ? -1 : 0}
                 onClick={() => { play("toggle"); setIsCollapsed(!isCollapsed); }}
-                className={`absolute -right-4 top-[84px] z-50 h-8 w-8 items-center justify-center rounded-xl border db-border-strong db-panel db-muted outline-none ring-0 shadow-lg transition-all hover:border-obaol-500/50 hover:text-obaol-700 dark:hover:text-obaol-300 group ${isTablet ? "hidden" : "flex"}`}
+                className={`absolute -right-4 top-[84px] z-50 h-8 w-8 items-center justify-center rounded-xl border db-border-strong db-panel db-muted outline-none ring-0 shadow-lg transition-all hover:border-obaol-500/50 hover:text-obaol-700 dark:hover:text-obaol-300 group ${isWideTablet ? "hidden" : "flex"}`}
             >
                 {isCollapsed ? <FiChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" /> : <FiChevronLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />}
             </button>

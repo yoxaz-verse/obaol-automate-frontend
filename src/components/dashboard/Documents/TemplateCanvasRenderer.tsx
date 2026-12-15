@@ -2,6 +2,8 @@
 
 import React from "react";
 import { Card, CardBody } from "@nextui-org/react";
+import { RevealNativeImage } from "@/components/ui/RevealImage";
+import { normalizeBrandAssetUrl } from "@/utils/brandAssetUrl";
 
 type Typography = {
   fontSize?: number;
@@ -87,7 +89,7 @@ const contactNameForDisplay = (party: any) => {
 const renderContent = (block: LayoutBlock, data: any, docLabel: string) => {
   const header = (
     <div className="space-y-1 text-xs">
-      {data?.issuer?.logo ? <img src={data.issuer.logo} alt="Issuing company logo" className="mb-2 h-8 w-auto object-contain" /> : null}
+      {data?.issuer?.logo ? <RevealNativeImage src={normalizeBrandAssetUrl(data.issuer.logo)} alt="Issuing company logo" className="mb-2 h-8 w-auto object-contain" /> : null}
       <div className="text-[10px] tracking-widest opacity-80">{data?.issuer?.name || data?.seller?.name || "OBAOL"}</div>
       <div className="text-lg font-semibold">{docLabel}</div>
       <div className="text-xs opacity-85">{data?.documentNumber || "Draft"}</div>

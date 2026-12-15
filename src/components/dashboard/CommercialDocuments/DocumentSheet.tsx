@@ -1,13 +1,15 @@
 "use client";
 import React from "react";
 import { formatDocumentMoney } from "@/components/dashboard/Documentation/documentMoney";
+import { RevealNativeImage } from "@/components/ui/RevealImage";
+import { normalizeBrandAssetUrl } from "@/utils/brandAssetUrl";
 
 export default function DocumentSheet({ doc }: { doc: any }) {
   if (!doc) return null;
   const money = (n: any) => formatDocumentMoney(n, doc.currency || doc.totals?.currency || "INR");
   return <article className="commercial-sheet mx-auto max-w-[820px] border border-slate-200 bg-pure-white p-8 text-pure-black shadow-sm md:p-12 print:border-0 print:p-0 print:shadow-none">
     <header className="flex justify-between gap-6 border-b border-slate-200 pb-8">
-      <div>{doc.issuer?.logo && <img src={doc.issuer.logo} alt="Company logo" className="h-14 w-auto mb-3" />}<h1 className="text-2xl font-bold">{doc.issuer?.name}</h1><p className="whitespace-pre-line text-sm text-slate-600">{doc.issuer?.billingAddress}</p><p className="text-sm">{doc.issuer?.email} · {doc.issuer?.phone}</p>{doc.issuer?.gstin && <p className="text-sm">GSTIN: {doc.issuer.gstin}</p>}</div>
+      <div>{doc.issuer?.logo && <RevealNativeImage src={normalizeBrandAssetUrl(doc.issuer.logo)} alt="Company logo" className="h-14 w-auto mb-3" />}<h1 className="text-2xl font-bold">{doc.issuer?.name}</h1><p className="whitespace-pre-line text-sm text-slate-600">{doc.issuer?.billingAddress}</p><p className="text-sm">{doc.issuer?.email} · {doc.issuer?.phone}</p>{doc.issuer?.gstin && <p className="text-sm">GSTIN: {doc.issuer.gstin}</p>}</div>
       <div className="text-right shrink-0"><h2 className="text-2xl font-bold">{doc.type === "INVOICE" ? "Invoice" : "Quotation"}</h2><p className="text-sm">{doc.number}</p><p className="text-sm">Issued: {new Date(doc.issueDate).toLocaleDateString()}</p>{doc.validUntil && <p className="text-sm">Valid until: {new Date(doc.validUntil).toLocaleDateString()}</p>}{doc.dueDate && <p className="text-sm">Due: {new Date(doc.dueDate).toLocaleDateString()}</p>}<p className="text-sm font-semibold mt-2">{doc.status}</p></div>
     </header>
     <section className="py-7"><p className="text-xs  font-bold tracking-wider text-slate-500">Bill to</p><h3 className="font-bold text-lg">{doc.recipient?.name}</h3><p className="text-sm">Attn: {doc.recipient?.contactName}</p><p className="text-sm whitespace-pre-line">{doc.recipient?.billingAddress}</p><p className="text-sm">{doc.recipient?.email} · {doc.recipient?.phone}</p>{doc.recipient?.gstin && <p className="text-sm">GSTIN: {doc.recipient.gstin}</p>}</section>

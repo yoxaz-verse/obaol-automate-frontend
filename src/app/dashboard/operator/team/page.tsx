@@ -386,7 +386,7 @@ export default function OperatorTeamPage() {
 
       <Card className="border border-default-200/80">
         <CardBody className="space-y-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
             <Input
               value={search}
               onValueChange={(value) => {

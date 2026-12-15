@@ -696,6 +696,7 @@ export const apiRoutes = {
     accept: (id: string) => `${BASE_PATHS.IMPORT_RESERVATION}/${id}/accept`,
     reject: (id: string) => `${BASE_PATHS.IMPORT_RESERVATION}/${id}/reject`,
     cancel: (id: string) => `${BASE_PATHS.IMPORT_RESERVATION}/${id}/cancel`,
+    delete: (id: string) => `${BASE_PATHS.IMPORT_RESERVATION}/${id}`,
   },
   commercialDocuments: {
     list: `${BASE_PATHS.TRADE_DOCUMENT}`, customers: `${BASE_PATHS.TRADE_DOCUMENT}/customers`,

@@ -743,7 +743,7 @@ export default function OperatorHierarchyPage() {
 
   return (
     <div className="w-full p-4 md:p-6 space-y-4">
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+      <header className="mb-8 flex flex-col justify-between gap-6 xl:flex-row xl:items-end">
         <div>
           <div className="flex items-center gap-3 mb-2">
             <div className="w-8 h-8 rounded-xl bg-primary-500 text-white flex items-center justify-center">
@@ -757,14 +757,14 @@ export default function OperatorHierarchyPage() {
         </div>
 
         {isAdmin && (
-          <div className="min-w-[280px]">
+          <div className="w-full min-w-0 xl:w-auto xl:min-w-[280px]">
             <p className="text-[10px] font-black  tracking-widest text-default-400 mb-2 ml-1">Network Inspector</p>
             <AppCombobox label="Network inspector" value={selectedOperatorId || null} onChange={value => setSelectedOperatorId(value || "")} options={operatorOptions.map((option: any) => ({ key: String(option.id), label: String(option.name) }))} helperText={operatorOptions.length ? undefined : "No operators found"} />
           </div>
         )}
       </header>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {[
           { label: "Active Agent", value: toName(operator.name), icon: <FiBriefcase className="text-primary-500" />, sub: "Identity" },
           { label: "Vantage Level", value: `L${operatorLevel}`, icon: <FiAward className="text-obaol-500" />, sub: "Rank" },

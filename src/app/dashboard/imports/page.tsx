@@ -24,7 +24,7 @@ import {
 } from "@nextui-org/react";
 import { Tabs, Tab } from "@nextui-org/react";
 import AuthContext from "@/context/AuthContext";
-import { getData, patchData, postData } from "@/core/api/apiHandler";
+import { deleteDataBody, getData, patchData, postData } from "@/core/api/apiHandler";
 import { apiRoutes } from "@/core/api/apiRoutes";
 import { DEFAULT_STALE_TIME, extractList, useImportReservations, useImportsList } from "@/core/data";
 import Title from "@/components/titles";
@@ -122,6 +122,9 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
   const [manageOpen, setManageOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editReservationOpen, setEditReservationOpen] = useState(false);
+  const [deleteReservationOpen, setDeleteReservationOpen] = useState(false);
+  const [deleteAuthorization, setDeleteAuthorization] = useState<{ id: string; maskedEmail: string } | null>(null);
+  const [deleteOtp, setDeleteOtp] = useState("");
   const [selectedListing, setSelectedListing] = useState<any>(null);
   const [selectedReservation, setSelectedReservation] = useState<any>(null);
   const [pendingReservationId, setPendingReservationId] = useState<string | null>(null);
@@ -475,6 +478,48 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
         }));
       }
       setPendingReservationId(null);
+    },
+  });
+
+  const requestDeleteVerificationMutation = useMutation({
+    mutationFn: async (reservationId: string) => {
+      const created = await postData("/authorization-intents", {
+        action: "IMPORT_RESERVATION_DELETE",
+        payload: { reservationId },
+        idempotencyKey: crypto.randomUUID(),
+      });
+      const id = String(created.data.data.id);
+      const sent = await postData(`/authorization-intents/${id}/otp`, {});
+      return { id, maskedEmail: String(sent.data.data.maskedEmail || "your verified email") };
+    },
+    onSuccess: setDeleteAuthorization,
+    onError: (error: any) => showToastMessage({
+      type: "error",
+      message: error?.response?.data?.message || "Could not send the verification code.",
+    }),
+  });
+
+  const deleteReservationMutation = useMutation({
+    mutationFn: async (payload: { id: string; authorizationIntentId: string; code: string }) => {
+      await postData(`/authorization-intents/${payload.authorizationIntentId}/otp/verify`, { code: payload.code });
+      return deleteDataBody(apiRoutes.importReservations.delete(payload.id), {}, {
+        authorizationIntentId: payload.authorizationIntentId,
+      });
+    },
+    onSuccess: () => {
+      showToastMessage({ type: "success", message: "Reservation deleted." });
+      setDeleteReservationOpen(false);
+      setDeleteAuthorization(null);
+      setDeleteOtp("");
+      setSelectedReservation(null);
+      queryClient.invalidateQueries({ queryKey: ["imports"] });
+      queryClient.invalidateQueries({ queryKey: ["import-reservations"] });
+    },
+    onError: (error: any) => {
+      showToastMessage({
+        type: "error",
+        message: error?.response?.data?.message || "Failed to delete reservation.",
+      });
     },
   });
 
@@ -1028,6 +1073,23 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
                             </Button>
                           </div>
                         )}
+                        {roleLower === "admin" && user?.isSuperAdmin && status !== "LOCKED" && (
+                          <Button
+                            fullWidth
+                            variant="bordered"
+                            color="danger"
+                            className="h-10 rounded-xl font-bold tracking-widest text-[10px]"
+                            startContent={<LuTrash2 size={15} />}
+                            onPress={() => {
+                              setSelectedReservation(reservation);
+                              setDeleteAuthorization(null);
+                              setDeleteOtp("");
+                              setDeleteReservationOpen(true);
+                            }}
+                          >
+                            Delete reservation
+                          </Button>
+                        )}
                       </CardBody>
                     </Card>
                   </motion.div>
@@ -1052,6 +1114,73 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
           </AnimatePresence>
         </div>
       </div>
+
+      <Modal
+        isOpen={deleteReservationOpen}
+        onOpenChange={(open) => {
+          if (!deleteReservationMutation.isPending && !requestDeleteVerificationMutation.isPending) {
+            setDeleteReservationOpen(open);
+            if (!open) {
+              setDeleteAuthorization(null);
+              setDeleteOtp("");
+              setSelectedReservation(null);
+            }
+          }
+        }}
+        isDismissable={!deleteReservationMutation.isPending && !requestDeleteVerificationMutation.isPending}
+      >
+        <ModalContent>
+          <ModalHeader>Delete import reservation</ModalHeader>
+          <ModalBody>
+            <p className="text-sm text-default-600">
+              This removes the reservation and recalculates the listing availability. Only a super admin can continue, and a fresh email code is required.
+            </p>
+            {deleteAuthorization ? (
+              <>
+                <p className="text-sm text-default-600">Enter the six-digit code sent to {deleteAuthorization.maskedEmail}.</p>
+                <Input
+                  label="Email verification code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={deleteOtp}
+                  onValueChange={(value) => setDeleteOtp(value.replace(/\D/g, "").slice(0, 6))}
+                />
+              </>
+            ) : (
+              <p className="rounded-xl border border-default-200 bg-default-100 p-3 text-sm text-default-600">
+                The verification code will be sent to the verified email on your super admin account.
+              </p>
+            )}
+          </ModalBody>
+          <ModalFooter>
+            <Button variant="light" isDisabled={deleteReservationMutation.isPending || requestDeleteVerificationMutation.isPending} onPress={() => setDeleteReservationOpen(false)}>
+              Keep reservation
+            </Button>
+            {!deleteAuthorization ? (
+              <Button
+                color="warning"
+                isLoading={requestDeleteVerificationMutation.isPending}
+                onPress={() => selectedReservation?._id && requestDeleteVerificationMutation.mutate(selectedReservation._id)}
+              >
+                Send email code
+              </Button>
+            ) : (
+              <Button
+                color="danger"
+                isLoading={deleteReservationMutation.isPending}
+                isDisabled={deleteOtp.length !== 6}
+                onPress={() => selectedReservation?._id && deleteReservationMutation.mutate({
+                  id: selectedReservation._id,
+                  authorizationIntentId: deleteAuthorization.id,
+                  code: deleteOtp,
+                })}
+              >
+                Verify and delete
+              </Button>
+            )}
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
 
       <Modal
         isOpen={createOpen}

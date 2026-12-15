@@ -24,10 +24,23 @@ test("dashboard remains usable throughout tablet mode", async ({ page }) => {
   await loginAsAdmin(page);
 
   const sidebar = page.locator("[data-sidebar]");
-  await expect(sidebar).toHaveAttribute("data-tablet-rail", "true");
-  await expect(sidebar).toHaveCSS("width", "84px");
-  await expect(page.locator("[data-dashboard-main]")).toHaveAttribute("data-navigation-mode", "tablet-rail");
-  await expect(sidebar.getByRole("button", { name: "Approvals", exact: true })).toBeVisible();
+  const width = page.viewportSize()?.width || 0;
+  if (width < 1024) {
+    await expect(sidebar).toBeHidden();
+    const menu = page.getByRole("button", { name: "Open workspace navigation" });
+    await expect(menu).toBeVisible();
+    await menu.click();
+    const drawer = page.getByRole("dialog", { name: "Workspace navigation" });
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole("button", { name: "Approvals", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Close Menu" }).click();
+  } else {
+    await expect(sidebar).toHaveAttribute("data-tablet-sidebar", "labeled");
+    await expect(sidebar).toHaveCSS("width", "240px");
+    await expect(page.locator("[data-dashboard-main]")).toHaveAttribute("data-navigation-mode", "tablet-labeled");
+    await expect(sidebar.getByRole("button", { name: "Approvals", exact: true })).toBeVisible();
+    await expect(sidebar.getByText("Approvals", { exact: true })).toBeVisible();
+  }
   await expect(page.getByRole("button", { name: "Open profile menu" })).toBeVisible();
   await expectNoDocumentOverflow(page);
 

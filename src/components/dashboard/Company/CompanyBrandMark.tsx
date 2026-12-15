@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { normalizeBrandAssetUrl } from "@/utils/brandAssetUrl";
 
 type CompanyBrandMarkProps = {
   name: string;
@@ -21,7 +22,7 @@ const initials = (name: string) => {
 };
 
 export default function CompanyBrandMark({ name, logo, size = "md", className = "" }: CompanyBrandMarkProps) {
-  const normalizedLogo = String(logo || "").trim();
+  const normalizedLogo = normalizeBrandAssetUrl(logo);
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => setImageFailed(false), [normalizedLogo]);

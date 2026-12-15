@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Chip, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Select, SelectItem, Spinner, Tab, Tabs, Textarea } from "@nextui-org/react";
 import { deleteDataBody, getData, patchData } from "@/core/api/apiHandler";
@@ -554,11 +554,21 @@ function CompanyMembershipApprovalQueue() {
 
 type Workflow = "onboarding" | "memberships" | "capabilities" | "labs" | "catalog" | "services";
 
+const APPROVAL_WORKFLOWS: Workflow[] = ["onboarding", "memberships", "capabilities", "labs", "catalog", "services"];
+
 export default function ApprovalsPage() {
+  const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const requested = String(searchParams.get("workflow") || "onboarding") as Workflow;
-  const workflow: Workflow = ["onboarding", "memberships", "capabilities", "labs", "catalog", "services"].includes(requested) ? requested : "onboarding";
+  const routeSegment = pathname.split("/").filter(Boolean).at(-1) as Workflow;
+  const routeWorkflow = APPROVAL_WORKFLOWS.includes(routeSegment) ? routeSegment : undefined;
+  const workflow: Workflow = routeWorkflow || (APPROVAL_WORKFLOWS.includes(requested) ? requested : "onboarding");
+  useEffect(() => {
+    if (!routeWorkflow && searchParams.has("workflow") && APPROVAL_WORKFLOWS.includes(requested)) {
+      router.replace(`/dashboard/approvals/${requested}`);
+    }
+  }, [requested, routeWorkflow, router, searchParams]);
   useEffect(() => { patchData(apiRoutes.notifications.markSectionRead("approvals"), {}).catch(() => undefined); }, []);
   const onboardingCounts = [
     useQuery(approvalCountOptions("associates", apiRoutes.approvals.associatesList)),
@@ -600,7 +610,7 @@ export default function ApprovalsPage() {
   return <main className="mx-auto w-full min-w-0 max-w-[1600px] space-y-5 p-3 sm:p-5 xl:p-8">
     <header className="relative overflow-hidden rounded-3xl border border-default-200 bg-content1 px-5 py-5 shadow-sm sm:px-7">
       <div aria-hidden="true" className="absolute inset-y-0 right-0 w-72 bg-gradient-to-l from-warning-500/10 to-transparent" />
-      <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-warning-600">
             <LuShieldCheck className="text-base" /> Governance workspace
@@ -615,8 +625,8 @@ export default function ApprovalsPage() {
       </div>
     </header>
 
-    <nav aria-label="Approval workflows" className="rounded-2xl border border-default-200 bg-content1 p-2 shadow-sm">
-      <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-6">{items.map((item) => { const Icon = item.icon; const active = workflow === item.key; return <button key={item.key} type="button" aria-current={active ? "page" : undefined} onClick={() => router.replace(`/dashboard/approvals?workflow=${item.key}`)} className={`group relative flex min-h-[68px] min-w-0 items-center gap-2 rounded-xl px-2.5 py-2.5 text-left outline-none transition-all focus-visible:ring-2 focus-visible:ring-warning-500 sm:gap-3 sm:px-3 ${active ? "bg-warning-500 text-white shadow-md shadow-warning-500/20" : "text-default-600 hover:bg-default-100 hover:text-foreground"}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors sm:h-9 sm:w-9 ${active ? "bg-white/20 text-white" : "bg-default-100 text-default-500 group-hover:bg-content1 group-hover:text-warning-600"}`}><Icon size={18} /></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold leading-tight sm:text-sm">{item.title}</span><span className={`mt-0.5 block text-[11px] sm:text-xs ${active ? "text-white/75" : "text-default-400"}`}>{item.count} pending</span></span>{item.count > 0 && !active ? <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-warning-500" /> : null}</button>; })}</div>
+    <nav aria-label="Approval workflows" className="rounded-2xl border border-default-200 bg-content1 p-1.5 shadow-sm sm:p-2">
+      <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-6">{items.map((item) => { const Icon = item.icon; const active = workflow === item.key; return <button key={item.key} type="button" aria-current={active ? "page" : undefined} onClick={() => router.push(`/dashboard/approvals/${item.key}`)} className={`group relative flex min-h-[56px] min-w-0 items-center gap-2 rounded-xl border px-2 py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-warning-500 sm:px-2.5 ${active ? "border-warning-500/35 bg-warning-500/10 text-warning-700 dark:text-warning-300" : "border-transparent text-default-600 hover:border-default-200 hover:bg-default-100 hover:text-foreground"}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors ${active ? "bg-warning-500/15 text-warning-600 dark:text-warning-400" : "bg-default-100 text-default-500 group-hover:bg-content1 group-hover:text-warning-600"}`}><Icon size={16} /></span><span className="min-w-0 flex-1"><span className="line-clamp-2 block text-[11px] font-semibold leading-[1.25] sm:text-xs">{item.title}</span><span className={`mt-0.5 block text-[10px] leading-none ${active ? "text-warning-700/70 dark:text-warning-300/70" : "text-default-400"}`}>{item.count} pending</span></span>{item.count > 0 && !active ? <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning-500" /> : null}</button>; })}</div>
     </nav>
 
     <section className="overflow-hidden rounded-3xl border border-default-200 bg-content1 shadow-sm">

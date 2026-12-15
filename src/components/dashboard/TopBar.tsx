@@ -219,19 +219,20 @@ const TopBar = ({ username, role, isOnboardingLocked = false }: TopbarProps) => 
       {/* Left Section: Mission Telemetry & Identity */}
       <div className="flex min-w-0 items-center gap-2 xl:gap-6 xl:divide-x xl:divide-default-200/60 dark:xl:divide-white/5">
         <div className="flex gap-1 md:gap-4 items-center">
-          {/* Side Drawer - Mobile only */}
-          <div className="md:hidden">
+          {/* Labeled navigation drawer for mobile and compact tablets. */}
+          <div className="lg:hidden">
             <button
               ref={mobileMenuTriggerRef}
-              aria-label="Open Menu"
+              aria-label="Open workspace navigation"
               onClick={() => {
                 if (isOnboardingLocked) return;
                 mobileMenuReturnFocusRef.current = mobileMenuTriggerRef.current;
                 setIsMobileMenuOpen(true);
               }}
-              className={`calm-interaction group flex items-center justify-center w-10 h-10 rounded-xl bg-default-100/80 hover:bg-obaol-500/10 hover:text-obaol-700 dark:hover:text-obaol-300 ${isOnboardingLocked ? "opacity-50 cursor-not-allowed hover:bg-default-100/80 hover:text-current" : ""}`}
+              className={`calm-interaction group flex h-10 items-center justify-center gap-2 rounded-xl bg-default-100/80 px-3 hover:bg-obaol-500/10 hover:text-obaol-700 dark:hover:text-obaol-300 ${isOnboardingLocked ? "cursor-not-allowed opacity-50 hover:bg-default-100/80 hover:text-current" : ""}`}
             >
               <CiMenuBurger size={20} />
+              <span className="hidden text-sm font-bold sm:inline">Workspace</span>
             </button>
 
             {mounted && !isOnboardingLocked && createPortal(

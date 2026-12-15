@@ -28,6 +28,7 @@ const strokeStyle = `
 import { LuGlobe, LuLinkedin, LuFacebook, LuTwitter, LuInstagram, LuArrowRight, LuShoppingBag, LuInfo, LuExternalLink, LuChevronLeft } from "react-icons/lu";
 import { useParams } from "next/navigation";
 import IndiaFirstNote from "@/components/seo/IndiaFirstNote";
+import { normalizeBrandAssetUrl } from "@/utils/brandAssetUrl";
 
 export default function BrandPage() {
     const params = useParams();
@@ -115,7 +116,7 @@ export default function BrandPage() {
                 <div className="max-w-7xl mx-auto px-8 h-24 flex items-center justify-between public-layout-container">
                     <div className="flex items-center gap-5">
                         <Avatar
-                            src={company.logo}
+                            src={normalizeBrandAssetUrl(company.logo)}
                             className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 group-hover:scale-110 transition-transform"
                         />
                         <div className="flex flex-col">
@@ -150,7 +151,7 @@ export default function BrandPage() {
                     <div className="absolute bottom-[20%] left-[5%] w-[400px] h-[400px] bg-white/[0.01] rounded-full blur-[120px] public-decoration" />
                     {company.banner && (
                         <div className="absolute inset-0 opacity-20 grayscale hover:grayscale-0 transition-all duration-1000">
-                             <RevealImage src={company.banner} alt="" fill unoptimized sizes="100vw" className="object-cover" />
+                             <RevealImage src={normalizeBrandAssetUrl(company.banner)} alt="" fill unoptimized sizes="100vw" className="object-cover" />
                         </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent lg:to-black/20" />

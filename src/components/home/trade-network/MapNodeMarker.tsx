@@ -17,15 +17,19 @@ export default function MapNodeMarker({
   isActive,
   isSecondary,
   showLabel,
+  isInspected,
   markerScale,
   prefersReducedMotion,
+  onInspectNode,
 }: {
   node: TradeNode;
   isActive: boolean;
   isSecondary: boolean;
   showLabel: boolean;
+  isInspected?: boolean;
   markerScale: number;
   prefersReducedMotion: boolean;
+  onInspectNode?: (node: TradeNode | null) => void;
 }) {
   if (!isActive && !isSecondary) return null;
 
@@ -36,16 +40,35 @@ export default function MapNodeMarker({
 
   return (
     <g
-      aria-label={`${node.label}${node.regionLabel ? `, ${node.regionLabel}` : ""}`}
+      role="button"
+      tabIndex={isActive ? 0 : -1}
+      aria-label={`${node.label}${node.regionLabel ? `, ${node.regionLabel}` : ""} (${node.participationModel})`}
       data-map-node={node.id}
       data-map-label-visible={showLabel ? "true" : "false"}
       data-node-active={isActive ? "true" : "false"}
+      data-node-inspected={isInspected ? "true" : "false"}
       data-node-category={node.category}
       transform={`translate(${node.x}, ${node.y}) scale(${markerScale})`}
-      opacity={isActive ? 1 : 0.36}
-      className="pointer-events-none"
+      opacity={isActive || isInspected ? 1 : 0.42}
+      onMouseEnter={() => onInspectNode?.(node)}
+      onMouseLeave={() => onInspectNode?.(null)}
+      onFocus={() => onInspectNode?.(node)}
+      onBlur={() => onInspectNode?.(null)}
+      onClick={() => onInspectNode?.(isInspected ? null : node)}
+      className="cursor-pointer outline-none transition-opacity duration-300"
     >
       <title>{node.label}{node.regionLabel ? ` — ${node.regionLabel}` : ""}</title>
+      <circle r={13} fill="transparent" />
+      {isInspected && (
+        <circle
+          r={13.5}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.6}
+          strokeDasharray="3 2"
+          className={shape === "lab" ? "text-emerald-500" : "text-obaol-400"}
+        />
+      )}
       {isActive && !prefersReducedMotion && (
         <circle
           r={12}
@@ -123,13 +146,22 @@ export default function MapNodeMarker({
       {showLabel && (
         <g
           transform={`translate(${labelDx}, ${labelDy})`}
-          className="opacity-100"
+          className="pointer-events-none opacity-100"
         >
-          <text textAnchor={labelAnchor} className="fill-foreground text-[9.5px] font-bold tracking-tight">
+          <text
+            textAnchor={labelAnchor}
+            style={{ paintOrder: "stroke" }}
+            className="fill-foreground stroke-content1 stroke-[3px] text-[9.5px] font-bold tracking-tight dark:stroke-brand-abyssal"
+          >
             {node.label}
           </text>
           {node.regionLabel && (
-            <text y={9.5} textAnchor={labelAnchor} className="fill-foreground/60 text-[7.5px] font-semibold uppercase tracking-wider">
+            <text
+              y={9.5}
+              textAnchor={labelAnchor}
+              style={{ paintOrder: "stroke" }}
+              className="fill-foreground/70 stroke-content1 stroke-[2.5px] text-[7.5px] font-semibold uppercase tracking-wider dark:stroke-brand-abyssal"
+            >
               {node.regionLabel}
             </text>
           )}

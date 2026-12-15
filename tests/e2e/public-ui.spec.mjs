@@ -374,10 +374,14 @@ test("desktop service story changes only through visitor controls", async ({ pag
   }
   await story.locator('[data-service-chapter="freight"]').click();
   await expect(activePanel).toHaveAttribute("data-map-view-mode", "world");
+  await expect(story.locator('[data-service-illustration="true"]')).toHaveAttribute("data-illustration-service", "freight");
   await story.locator('[data-service-chapter="sourcing"]').click();
   await expect(activePanel).toHaveAttribute("data-map-view-mode", "regional");
+  await expect(story.locator('[data-service-illustration="true"]')).toHaveAttribute("data-illustration-service", "sourcing");
   await expect(activePanel.locator('[data-india-dot-matrix="true"]')).toBeVisible();
-  await expect(activePanel.locator('[data-network-controls="true"]')).toHaveCount(0);
+  await expect(activePanel.locator('[data-network-controls="true"]')).toBeVisible();
+  await activePanel.locator('[data-network-controls="true"]').getByRole("button", { name: "Next service" }).click();
+  await expect(activePanel).toHaveAttribute("data-active-service", "documentation");
   expect(await activePanel.locator('[data-map-label-visible="true"]').count()).toBeLessThanOrEqual(4);
   const mapBox = await activePanel.boundingBox();
   expect(mapBox.x).toBeGreaterThanOrEqual(0);

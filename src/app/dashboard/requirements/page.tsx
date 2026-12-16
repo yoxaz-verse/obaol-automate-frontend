@@ -17,13 +17,13 @@ export default function RequirementsPage() {
   return <section className="mx-auto w-full max-w-[1500px] space-y-6 px-4 pb-20">
     <Title title="Requirements" visuallyHidden />
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <div><p className="text-xs font-black uppercase tracking-[0.24em] text-obaol-500">Source · Hire · Track</p><h1 className="mt-2 text-3xl font-black tracking-tight">Requirements</h1><p className="mt-2 max-w-3xl text-sm text-default-500">Buy products, hire any business service, or bring externally arranged work into an ERP-style execution timeline.</p></div>
+      <div><p className="text-xs font-black uppercase tracking-[0.24em] text-obaol-500">Source · Hire · Track</p><h1 className="mt-2 text-3xl font-black tracking-tight">Requirements</h1><p className="mt-2 max-w-3xl text-sm text-default-500">Buy products, hire a service, or bring an already agreed buyer–seller trade into OBAOL for confirmation and execution.</p></div>
       <div className="flex gap-2"><Button as={Link} href="/dashboard/requirements/opportunities" variant="flat">Provider opportunities</Button><Button as={Link} href="/dashboard/requirements/new" color="warning" startContent={<LuPlus />} className="font-bold text-black">Create requirement</Button></div>
     </div>
     <div className="grid gap-3 sm:grid-cols-3">
       <Card><CardBody className="flex-row items-center gap-3"><LuClipboardList className="text-2xl text-obaol-500"/><div><b>Buy a product</b><p className="text-xs text-default-500">Source, compare, award, and fulfil.</p></div></CardBody></Card>
       <Card><CardBody className="flex-row items-center gap-3"><LuWrench className="text-2xl text-obaol-500"/><div><b>Hire any service</b><p className="text-xs text-default-500">Bid, match, invite, or directly assign.</p></div></CardBody></Card>
-      <Card><CardBody className="flex-row items-center gap-3"><LuPackage className="text-2xl text-obaol-500"/><div><b>Track existing work</b><p className="text-xs text-default-500">Custom milestones and shared evidence.</p></div></CardBody></Card>
+      <Card><CardBody className="flex-row items-center gap-3"><LuPackage className="text-2xl text-obaol-500"/><div><b>Track existing order</b><p className="text-xs text-default-500">Record an agreed trade, confirm parties, and manage execution.</p></div></CardBody></Card>
     </div>
     {query.isLoading ? <div className="grid min-h-60 place-items-center"><Spinner label="Loading requirements"/></div> : query.isError ? <Card><CardBody><p className="font-bold text-danger">Requirements could not be loaded.</p><Button className="mt-3" onPress={() => query.refetch()}>Retry</Button></CardBody></Card> : rows.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{rows.map((row: any) => {
       const legacy = row?.legacy?.type === "EXTERNAL_ORDER"; const id = String(row?._id || row?.id || "");

@@ -856,6 +856,8 @@ export const apiRoutes = {
     stageStatus: (id: string, stageId: string) => `/requirements/${id}/stages/${stageId}/status`,
     messages: (id: string) => `/requirements/${id}/messages`,
     activateTracking: (id: string) => `/requirements/${id}/tracking/activate`,
+    guestConfirmation: (token: string) => `/requirements/guest/${token}`,
+    respondGuestConfirmation: (token: string) => `/requirements/guest/${token}/respond`,
     cancel: (id: string) => `/requirements/${id}/cancel`,
   },
   pincodeEntry: pincodeEntryRoutes,

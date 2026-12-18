@@ -33,6 +33,24 @@ test("mobile journey choices use compact accessible selection rows", () => {
   assert.match(page, /min-h-\[84px\]/);
   assert.match(page, /items-center gap-3 sm:flex-col/);
   assert.match(page, /line-clamp-2[\s\S]*sm:line-clamp-none/);
-  assert.match(page, /isSelected \? <LuCheck\/> : <LuArrowRight\/>/);
+  assert.match(page, /isSelected \?\s*<LuCheck\s*\/>\s*:\s*<LuArrowRight\s*\/>/);
   assert.match(page, /hidden items-center gap-2[\s\S]*sm:flex/);
+});
+
+test("product inquiries start with catalog-aware details and retain custom values", () => {
+  assert.match(page, /\/catalog\/products\/search/);
+  assert.match(page, /fetchCatalogHierarchyOptions/);
+  assert.match(page, /allowsCustomValue/);
+  assert.match(page, /productId: match\.product\.id/);
+  assert.match(page, /variantId: match\.id/);
+  assert.match(page, /\{productBriefFields\}[\s\S]*Trade type/);
+});
+
+test("product inquiry suggestions stop after manual edits and require quantity", () => {
+  assert.match(page, /!titleEdited[\s\S]*setTitle\(suggestedTitle\)/);
+  assert.match(page, /!descriptionEdited[\s\S]*setDescription\(suggestedDescription\)/);
+  assert.match(page, /setTitleEdited\(true\)/);
+  assert.match(page, /setDescriptionEdited\(true\)/);
+  assert.match(page, /Number\(product\.quantity\) > 0/);
+  assert.match(page, /product\.unit\.trim\(\)/);
 });

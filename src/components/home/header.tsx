@@ -21,15 +21,47 @@ export default function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const desktopTrigger = useRef<HTMLButtonElement>(null);
   const mobileTrigger = useRef<HTMLButtonElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const openedByHoverRef = useRef(false);
   const pathname = usePathname();
   const { isAuthenticated, loading } = usePublicAuthStatus();
   const { soundEnabled, setSoundEnabled } = useSoundEffect();
   const signedIn = !loading && isAuthenticated;
 
+  const cancelHoverClose = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
   const closeMenu = (restoreFocus = false) => {
+    cancelHoverClose();
+    openedByHoverRef.current = false;
     setOpen(false);
     if (restoreFocus) (desktop ? desktopTrigger : mobileTrigger).current?.focus();
   };
+
+  const openFromHover = () => {
+    if (!desktop) return;
+    cancelHoverClose();
+    if (!open) openedByHoverRef.current = true;
+    setOpen(true);
+  };
+
+  const scheduleHoverClose = () => {
+    if (!desktop) return;
+    cancelHoverClose();
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      if (openedByHoverRef.current) {
+        openedByHoverRef.current = false;
+        setOpen(false);
+      }
+    }, 140);
+  };
+
+  useEffect(() => () => cancelHoverClose(), []);
 
   useEffect(() => {
     let frame = 0;
@@ -57,13 +89,22 @@ export default function Header() {
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1280px)");
-    const update = () => { setDesktop(media.matches); setOpen(false); };
+    const update = () => {
+      cancelHoverClose();
+      openedByHoverRef.current = false;
+      setDesktop(media.matches);
+      setOpen(false);
+    };
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
 
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    cancelHoverClose();
+    openedByHoverRef.current = false;
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -135,9 +176,19 @@ export default function Header() {
                 </Link>
               ))}
               <button ref={desktopTrigger} type="button" aria-expanded={open} aria-controls="public-page-directory"
-                onClick={() => setOpen((value) => !value)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-foreground/75 hover:bg-obaol-500/10 aria-expanded:bg-obaol-500/10 transition-colors">
-                More <FiChevronDown aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`} />
+                onMouseEnter={openFromHover}
+                onMouseLeave={scheduleHoverClose}
+                onClick={() => {
+                  cancelHoverClose();
+                  if (open && openedByHoverRef.current) {
+                    openedByHoverRef.current = false;
+                    return;
+                  }
+                  openedByHoverRef.current = false;
+                  setOpen((value) => !value);
+                }}
+                className="group inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-foreground/75 hover:bg-obaol-500/12 hover:text-obaol-600 dark:hover:text-obaol-300 aria-expanded:bg-obaol-500/12 aria-expanded:text-obaol-600 dark:aria-expanded:text-obaol-300 transition-colors duration-200">
+                More <FiChevronDown aria-hidden="true" className={`transition-transform duration-200 group-hover:translate-y-0.5 ${open ? "rotate-180 group-hover:translate-y-0" : ""}`} />
               </button>
             </nav>
             <div className="flex shrink-0 items-center gap-2 xl:gap-3">
@@ -160,9 +211,14 @@ export default function Header() {
           </div>
           {open && (
             <div
-              id="public-page-directory"
-              className="absolute left-4 right-4 top-full z-[100] mt-2 max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-4.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-obaol-500/20 bg-content1 p-4 shadow-[0_24px_70px_-24px_rgba(27,38,50,0.55)] dark:bg-brand-blue sm:max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-5.125rem)] xl:p-6"
+              onMouseEnter={() => { if (desktop) cancelHoverClose(); }}
+              onMouseLeave={scheduleHoverClose}
+              className="absolute left-4 right-4 top-full z-[100] pt-2"
             >
+              <div
+                id="public-page-directory"
+                className="max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-4.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-obaol-500/20 bg-content1 p-4 shadow-[0_24px_70px_-24px_rgba(27,38,50,0.55)] dark:bg-brand-blue sm:max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-5.125rem)] xl:p-6"
+              >
               <nav aria-label="All public pages" className="columns-1 gap-6 xl:columns-3">
                 {publicNavigation.map((group) => {
                   const Icon = groupIcons[group.icon];
@@ -192,6 +248,7 @@ export default function Header() {
                 {soundButton}
               </div>
               <div className="mt-4 flex justify-center border-t border-foreground/10 pt-4 xl:hidden"><ThemeSwitcher /></div>
+              </div>
             </div>
           )}
         </PublicContainer>

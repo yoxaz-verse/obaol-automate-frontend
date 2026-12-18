@@ -389,7 +389,18 @@ test("desktop service story changes only through visitor controls", async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("public navigation supports keyboard dismissal and private styling stays isolated", async ({ page }) => {
+test("public navigation supports hover More dropdown, keyboard dismissal, and isolated styling", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const moreButton = page.getByRole("button", { name: /^More/ });
+  const directory = page.getByRole("navigation", { name: "All public pages" });
+  await moreButton.hover();
+  await expect(directory).toBeVisible();
+  await directory.hover();
+  await expect(directory).toBeVisible();
+  await page.mouse.move(10, 600);
+  await expect(directory).toHaveCount(0);
+
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto("/");
   const menu = page.getByRole("button", { name: "Open menu", exact: true });

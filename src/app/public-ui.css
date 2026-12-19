@@ -75,6 +75,34 @@
 .obaol-public .public-content-wrapper p { overflow-wrap: anywhere; }
 .obaol-public .public-standard-section { padding-block: var(--public-section-space); }
 .obaol-public .public-surface-card { border-radius: var(--public-card-radius) !important; border-color: var(--public-border); background: var(--public-surface); box-shadow: 0 4px 16px #00000003; }
+
+.obaol-public .home-kicker {
+  color: var(--color-brand-truffle, #a35139);
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.dark .obaol-public .home-kicker { color: var(--color-brand-flame, #ffb162); }
+
+.obaol-public .home-heading {
+  max-width: 18ch;
+  color: var(--public-text);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.obaol-public .home-section { content-visibility: auto; contain-intrinsic-size: 760px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .obaol-public .home-section *,
+  .obaol-public .home-hero * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
 .obaol-public .public-decoration { display: none; }
 .obaol-public .public-header-shell { background: var(--public-surface); border-color: var(--public-border); box-shadow: 0 4px 20px #00000005; }
 .obaol-public .public-site-header { background: linear-gradient(to bottom, var(--public-bg) 0%, color-mix(in srgb, var(--public-bg) 88%, transparent) 72%, transparent 100%); }

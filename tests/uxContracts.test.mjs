@@ -100,25 +100,24 @@ test("homepage hero leads with one coordinated platform while preserving registr
   const homepage = read("../src/app/page.tsx");
 
   for (const phrase of [
-    "One platform. Every trade role.",
-    "Buyers, bulk suppliers, and independent execution partners coordinate domestic and international commodity trade through shared technology, clear handoffs, and visible progress.",
+    "One platform · every trade role",
+    "buyers, suppliers, and execution partners one shared system",
   ]) assert.equal(hero.includes(phrase), true);
-  for (const phrase of ["Open Agro Execution Platform", "Open registration—", "10 verified stages"]) {
-    assert.equal(hero.includes(phrase), false);
-  }
-  assert.equal(heroCta.includes("Open Workspace"), true);
+  assert.equal(hero.includes("/images/hero-bulk-execution-v7.webp"), true);
+  assert.equal(hero.includes('from "next/image"'), true);
+  assert.equal(heroCta.includes("Explore the workflow"), true);
+  assert.equal(heroCta.includes("Join the platform"), true);
   assert.equal(heroCta.includes('href="#execution-lifecycle"'), true);
-  assert.equal(heroCta.includes('const href = !loading && isAuthenticated ? "/dashboard" : "/auth"'), true);
+  assert.equal(heroCta.includes('const workspaceHref = !loading && isAuthenticated ? "/dashboard" : "/auth"'), true);
   assert.equal(header.includes('signedIn ? "Open workspace" : "Join Platform"'), true);
   assert.equal(header.includes('href={signedIn ? "/dashboard" : "/auth"}'), true);
   assert.equal(homepage.includes("B2B Bulk Trade Execution Platform"), true);
   assert.equal(homepage.includes("domestic and international agricultural commodity trade"), true);
 });
 
-test("homepage hero uses a semantic execution diagram and a visible ten-stage lifecycle", () => {
+test("homepage groups the ten-stage lifecycle into four accessible phases", () => {
   const hero = read("../src/components/home/HeroSectionServer.tsx");
-  const explorer = read("../src/components/home/HeroStageExplorer.tsx");
-  const asciiScenes = read("../src/components/home/hero-ascii/HeroAsciiScenes.tsx");
+  const explorer = read("../src/components/home/WorkflowExplorer.tsx");
   const publicUi = read("../src/app/public-ui.css");
   const heroCta = read("../src/components/home/HeroCTA.tsx");
   const homeContent = read("../src/components/home/HomeContent.tsx");
@@ -135,111 +134,30 @@ test("homepage hero uses a semantic execution diagram and a visible ten-stage li
     "Quality Testing", "Packaging", "Procurement", "Transport & Freight", "Buyer Receipt & Approval",
   ]);
   assert.equal(stageMessages.length, 10);
-  assert.deepEqual([...new Set(stagePhases)], ["Plan", "Verify", "Move", "Receive & Approve"]);
+  assert.deepEqual([...new Set(stagePhases)], ["Plan", "Verify", "Move", "Receive"]);
   assert.equal(imagePaths.length, 10);
   assert.equal(new Set(imagePaths).size, 10);
   assert.equal(imagePaths.filter((path) => path.startsWith("/images/execution-flow/")).length, 9);
-  assert.equal(imagePaths.filter((path) => path.startsWith("/images/hero-operations/")).length, 0);
   assert.equal(imagePaths.at(-1), "/images/hero-bulk-execution-v7.webp");
   assert.equal(hero.includes('"use client"'), false);
   assert.equal(homeContent.includes('from "@/components/home/HeroSectionServer"'), true);
-  assert.equal(hero.includes('data-hero-centered-layout="true"'), true);
-  assert.equal(hero.includes("min-h-[clamp(36rem,calc(100svh-6rem),50rem)]"), false);
-  assert.equal(hero.includes("max-w-[90rem]"), true);
   assert.equal(hero.includes("text-brand-abyssal dark:text-brand-palladian"), true);
-  assert.equal(hero.includes("text-slate-950 dark:text-white"), false);
-  assert.equal(hero.includes("xl:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]"), true);
-  assert.equal(hero.includes('<ParallaxTradeAccents placement="hero" />'), false);
-  assert.equal(explorer.includes("ParallaxTradeAccents"), false);
-  assert.equal(homeContent.includes("ParallaxTradeAccents"), false);
   assert.equal(explorer.includes('from "framer-motion"'), false);
-  assert.equal(heroCta.includes("pt-5 lg:pt-6"), true);
-  assert.equal(explorer.includes('data-hero-panel="execution-map"'), true);
-  assert.equal(explorer.includes("lg:px-0 lg:py-0"), true);
-  assert.equal(explorer.includes("xl:w-[calc(100%+clamp(3rem,8vw,10rem))]"), false);
-  assert.equal(explorer.includes("data-execution-stage={stage.id}"), true);
-  assert.equal(explorer.includes('data-execution-stage-band="true"'), true);
-  assert.equal(explorer.includes('id="execution-lifecycle"'), true);
-  assert.equal(explorer.includes('className="hidden border-y'), false);
-  assert.equal(explorer.includes('data-execution-stage-band="true" aria-labelledby="execution-stage-band-title" className="mt-'), false);
-  assert.equal(explorer.includes("data-execution-stage-group={phase.slug}"), true);
-  assert.equal(explorer.includes('/images/hero-agro-execution-art-v2.webp'), false);
-  assert.equal(explorer.includes('/images/hero-operations/port-operations-stock.webp'), false);
-  assert.equal(explorer.includes('data-hero-bulk-artwork="true"'), true);
-  assert.equal(explorer.includes('from "next/image"'), false);
-  assert.equal(explorer.includes('execution-system-map'), true);
-  assert.equal(explorer.includes('Trade file / OBL-EX-042'), false);
-  assert.equal(explorer.includes('data-active-phase={activePhase.slug}'), true);
-  assert.equal(explorer.includes("<HeroAsciiScenes"), true);
-  assert.equal(asciiScenes.includes('data-hero-ascii-canvas="true"'), true);
-  assert.equal(asciiScenes.includes('data-renderer="original-photograph"'), true);
-  assert.equal(asciiScenes.includes('import("three")'), false);
-  assert.equal(asciiScenes.includes('/hero-particles/scenes.json'), false);
-  assert.equal(asciiScenes.includes('from "next/image"'), true);
-  assert.equal(asciiScenes.includes("/images/hero-bulk-execution-v7.webp"), true);
-  assert.equal(asciiScenes.includes("/images/hero-halftone/base.webp"), false);
-  assert.equal(asciiScenes.includes('data-phase-overlay={phase.slug}'), false);
-  assert.equal(asciiScenes.includes('className="hero-original-photo"'), true);
-  assert.equal(publicUi.includes('.hero-original-photo'), true);
-  assert.equal(publicUi.includes('.hero-particle-webgl'), false);
+  assert.equal(explorer.includes('role="tablist"'), true);
+  assert.equal(explorer.includes('role="tab"'), true);
+  assert.equal(explorer.includes('role="tabpanel"'), true);
+  assert.equal(explorer.includes("<details"), true);
+  assert.equal(explorer.includes("stages.filter"), true);
+  for (const phase of ["Plan", "Verify", "Move", "Receive"]) assert.equal(explorer.includes(`\"${phase}\"`), true);
   assert.equal(publicUi.includes('@media (prefers-reduced-motion: reduce)'), true);
-  assert.equal(explorer.includes('window.setInterval'), true);
-  assert.equal(explorer.includes('}, 5_500)'), true);
-  assert.equal(explorer.includes('document.hidden || interactionPaused || autoPaused || !heroInView'), true);
-  assert.equal(explorer.includes('setAutoPaused(true)'), true);
-  assert.equal(explorer.includes('Resume automatic phase spotlights'), true);
-  assert.equal(explorer.includes('new IntersectionObserver'), true);
-  assert.equal(explorer.includes('return () => window.clearInterval(timer)'), true);
-  assert.equal(explorer.includes('data-hero-trade-detail="true"'), false);
-  assert.equal(explorer.includes('Trade file / OBL-EX-042'), false);
-  assert.equal(explorer.includes('grid grid-cols-4 border-t'), false);
-  assert.equal(explorer.includes('const reducedMotion = adaptiveMotion.prefersReducedMotion'), true);
-  assert.equal(asciiScenes.includes("Procurement and sourcing activity"), true);
-  assert.equal(asciiScenes.includes("Inspection and quality activity"), true);
-  assert.equal(asciiScenes.includes("Loading, forklift, container"), true);
-  assert.equal(asciiScenes.includes("Destination receiving and approval"), true);
-  assert.equal(explorer.includes("[02] Execution lifecycle"), true);
-  assert.equal(explorer.includes("10 connected stages"), true);
-  assert.equal(explorer.includes("Complete trade execution"), false);
-  assert.equal(explorer.includes("From origin to delivery"), false);
-  assert.equal(explorer.includes('data-execution-route="phase-rail"'), true);
-  assert.equal(explorer.includes('className="hero-minimal-phase-rail"'), true);
-  assert.equal(explorer.includes('className="hero-phase-track"'), true);
-  assert.equal(explorer.includes('className="hero-phase-minor"'), false);
-  assert.equal(explorer.includes('className="hero-phase-major"'), false);
-  assert.equal(explorer.includes("data-execution-phase={phase.slug}"), true);
-  assert.equal(explorer.includes('onClick={() => selectPhase(index)}'), true);
-  assert.equal(explorer.includes('aria-pressed={active}'), true);
-  assert.equal(publicUi.includes('.hero-phase-minor'), false);
-  assert.equal(publicUi.includes('.hero-phase-major'), false);
-  assert.equal(explorer.includes('data-execution-route="stepped"'), false);
-  assert.equal(explorer.includes("stages.filter("), true);
-  assert.equal(explorer.includes('data-execution-stage-grid="true"'), true);
-  assert.equal(explorer.includes("grid-cols-1"), true);
-  assert.equal(explorer.includes("md:grid-cols-2"), true);
-  assert.equal(explorer.includes("xl:grid-cols-[3fr_3fr_3fr_1.2fr]"), true);
-  assert.equal(explorer.includes("Connected bulk trade execution panorama"), true);
-  assert.equal(explorer.includes("animate-ping"), false);
-  assert.equal(explorer.includes("group-hover:scale"), false);
-  assert.equal(explorer.includes("<svg"), false);
-  assert.equal(explorer.includes("xl:w-[calc"), false);
-  assert.equal(explorer.includes('aria-label="All ten execution stages grouped by phase"'), true);
-  assert.equal(explorer.includes('role="tablist"'), false);
-  assert.equal(explorer.includes("setActiveIndex"), true);
-  assert.equal(explorer.includes("setInterval"), true);
+  assert.equal(explorer.includes("setInterval"), false);
   assert.equal(explorer.includes("setTimeout"), false);
   assert.equal(heroCta.includes('<NavigationActionLink'), true);
   assert.equal(heroCta.includes('<a href="#execution-lifecycle"'), true);
-  assert.equal(heroCta.includes("Start Buying"), false);
-  assert.equal(heroCta.includes("Start Selling"), false);
-  assert.equal(heroCta.includes("Work in Operations"), false);
-  assert.equal(hero.includes("animate-ping"), false);
-  assert.equal(hero.includes("<HeroStageBand"), false);
-  assert.equal(homeContent.includes("<HeroStageBand stages={HERO_STAGES} />"), true);
-  assert.equal(homeContent.indexOf("<HeroStageBand stages={HERO_STAGES} />") < homeContent.indexOf("<DesktopDownloadSection />"), true);
-  assert.equal(homeContent.indexOf("<HeroStageBand stages={HERO_STAGES} />") < homeContent.indexOf("<PerspectiveGateway />"), true);
-  assert.equal(hero.includes('data-natural-scroll-hero="true"'), true);
-  assert.equal(hero.includes('lg:sticky lg:top-28'), false);
+  assert.equal(homeContent.includes("<WorkflowExplorer stages={HERO_STAGES} />"), true);
+  assert.equal(homeContent.indexOf("<WorkflowExplorer stages={HERO_STAGES} />") < homeContent.indexOf("<PerspectiveGateway />"), true);
+  assert.equal(homeContent.includes("<DesktopDownloadSection />"), false);
+  assert.equal(homeContent.includes("<DeferredServiceShowcase />"), false);
   assert.equal(homepage.includes('className="obaol-home bg-background text-foreground"'), true);
   assert.equal(homepage.includes("overflow-hidden"), false);
   assert.equal(globals.includes("overflow-x: clip !important"), true);
@@ -248,110 +166,36 @@ test("homepage hero uses a semantic execution diagram and a visible ten-stage li
     const assetUrl = new URL(`../public${imagePath}`, import.meta.url);
     assert.equal(existsSync(fileURLToPath(assetUrl)), true, `${imagePath} should exist`);
   }
-  assert.equal(existsSync(fileURLToPath(new URL("../public/images/order-execution-laptop.webp", import.meta.url))), true);
-  assert.equal(existsSync(fileURLToPath(new URL("../public/images/hero-agro-execution-art-v2.webp", import.meta.url))), true);
-  assert.equal(existsSync(fileURLToPath(new URL("../public/images/hero-bulk-execution-v3.webp", import.meta.url))), true);
-  assert.equal(existsSync(fileURLToPath(new URL("../public/images/hero-bulk-execution-v4.webp", import.meta.url))), true);
-  assert.equal(existsSync(fileURLToPath(new URL("../src/components/home/ParallaxTradeAccents.tsx", import.meta.url))), false);
-  assert.equal(existsSync(fileURLToPath(new URL("../public/images/home-accents", import.meta.url))), false);
 });
 
-test("homepage services showcase the interactive India and world map, illustrations, and handoff flow across desktop, tablet, and mobile", () => {
-  const services = read("../src/components/home/ServiceShowcase.tsx");
-  const mobileTablet = read("../src/components/home/trade-network/MobileTabletServiceViews.tsx");
-  const chapters = read("../src/components/home/trade-network/executionChapters.ts");
-  const networkMap = read("../src/components/home/trade-network/IndiaTradeNetworkMap.tsx");
-  const responsibilityFlow = read("../src/components/home/trade-network/ResponsibilityFlow.tsx");
-  const geoData = read("../src/components/home/trade-network/indiaGeoData.ts");
-  const nodesData = read("../src/components/home/trade-network/tradeNodesData.ts");
-  const illustrationFrame = read("../src/components/home/trade-network/ServiceIllustrationFrame.tsx");
+test("homepage uses a concise editorial sequence instead of overlapping service showcases", () => {
   const homeContent = read("../src/components/home/HomeContent.tsx");
-  const hero = read("../src/components/home/HeroSectionServer.tsx");
   const homepage = read("../src/app/page.tsx");
-  const chapterIds = [...chapters.matchAll(/id:\s*"([^"]+)",\s*\n\s*title:/g)].map((match) => match[1]);
-  const imagePaths = [...chapters.matchAll(/image:\s*"([^"]+\.webp)"/g)].map((match) => match[1]);
-
-  assert.deepEqual(chapterIds, [
-    "discovery", "sourcing", "documentation", "quality", "procurement",
-    "packaging", "logistics", "warehouse", "freight",
-  ]);
-  assert.equal(imagePaths.length, 9);
-  assert.equal(new Set(imagePaths).size, 9);
-  assert.equal(imagePaths[0], "/images/execution-flow/01-discovery-art-v2.webp");
-  for (const imagePath of imagePaths) {
-    const assetUrl = new URL(`../public${imagePath}`, import.meta.url);
-    assert.equal(existsSync(fileURLToPath(assetUrl)), true, `${imagePath} should exist`);
+  for (const phrase of ["A shared trade system", "Ten execution stages. Four phases you can follow.", "Trust is operational"]) {
+    assert.equal(homeContent.includes(phrase), true);
   }
-  assert.equal(services.includes('data-service-showcase="true"'), true);
-  assert.equal(mobileTablet.includes('data-service-mobile-network="true"'), true);
-  assert.equal(mobileTablet.includes('data-service-tablet-network="true"'), true);
-  assert.equal(services.includes('data-service-desktop-story="true"'), true);
-  assert.equal(services.includes("lg:grid-cols-[minmax(16.5rem,0.34fr)_minmax(0,0.66fr)]"), true);
-  assert.equal(mobileTablet.includes('aria-label="Execution stages"'), true);
-  assert.equal(mobileTablet.includes("snap-mandatory"), true);
-  assert.equal(services.includes("sticky top-24"), true);
-  assert.equal(services.includes("<IndiaTradeNetworkMap"), true);
-  assert.equal(mobileTablet.includes("<IndiaTradeNetworkMap"), true);
-  assert.equal(responsibilityFlow.includes("ServiceIllustrationFrame"), true);
-  assert.equal(illustrationFrame.includes('data-service-illustration="true"'), true);
-  assert.equal(responsibilityFlow.includes('data-responsibility-flow={service.id}'), true);
-  assert.equal(responsibilityFlow.includes('data-active-step-summary="true"'), true);
-  assert.equal(responsibilityFlow.includes("Responsible actor"), true);
-  assert.equal(responsibilityFlow.includes("Responsibility"), true);
-  assert.equal(responsibilityFlow.includes("Handoff outcome"), true);
-  assert.equal(responsibilityFlow.includes('aria-expanded={expanded}'), true);
-  assert.equal(services.includes("IntersectionObserver"), false);
-  assert.equal(networkMap.includes('data-india-network-map="true"'), true);
-  assert.equal(networkMap.includes('data-active-service={activeService.id}'), true);
-  assert.equal(networkMap.includes('data-map-view-mode={config.camera.mode}'), true);
-  assert.equal(networkMap.includes('data-world-dot-matrix="true"'), true);
-  assert.equal(networkMap.includes('data-india-dot-matrix="true"'), true);
-  assert.equal(networkMap.includes('data-network-controls="true"'), true);
-  assert.equal(networkMap.includes("primaryLabelNodeIds"), true);
-  assert.equal(chapters.includes("primaryLabelNodeIds"), true);
-  assert.equal(geoData.includes("INDIA_DOTS"), true);
-  assert.equal(geoData.includes("WORLD_DOTS"), true);
-  assert.equal(nodesData.includes("MAP_CAMERAS"), true);
-  for (const phrase of [
-    "Buyer and supplier matching", "Sourcing partners", "Documentation specialists",
-    "Procurement partners", "Independent labs", "Packaging providers", "Transport partners",
-    "Warehouse operators", "Freight forwarders",
-  ]) assert.equal(chapters.includes(phrase), true);
-  for (const participant of [
-    "Buyers", "Suppliers", "Operators", "Associates", "Sourcing partners",
-    "Procurement partners", "Documentation specialists", "Independent labs",
-    "Packaging providers", "Transport partners", "Warehouse providers", "Freight forwarders",
-  ]) assert.equal(chapters.includes(participant), true);
-  assert.equal(services.includes("Different specialists. One connected trade."), true);
-  assert.equal(services.includes("OBAOL connects the work without replacing the people performing it."), true);
-  assert.equal(hero.includes("One platform. Every trade role."), true);
-  assert.equal(homeContent.includes("OBAOL is the technology and coordination platform"), true);
-  assert.equal(homeContent.includes("Independent trade participants do the specialist work."), true);
+  assert.equal(homeContent.includes("<WorkflowExplorer stages={HERO_STAGES} />"), true);
+  assert.equal(homeContent.includes("<PerspectiveGateway />"), true);
+  assert.equal(homeContent.includes("<DeferredServiceShowcase />"), false);
+  assert.equal(homeContent.includes("<DeferredExecutionWorkspace />"), false);
+  assert.equal(homeContent.includes("<DesktopDownloadSection />"), false);
+  assert.equal(homeContent.indexOf("<HeroSection />") < homeContent.indexOf("A shared trade system"), true);
+  assert.equal(homeContent.indexOf("A shared trade system") < homeContent.indexOf("<WorkflowExplorer"), true);
+  assert.equal(homeContent.indexOf("<WorkflowExplorer") < homeContent.indexOf("<PerspectiveGateway"), true);
   assert.equal(homepage.includes("B2B Bulk Trade Execution Platform"), true);
-  assert.equal(homeContent.indexOf("<DeferredServiceShowcase />") < homeContent.indexOf('<section id="capability-explorer"'), true);
-  assert.equal(homeContent.indexOf("<HeroStageBand stages={HERO_STAGES} />") < homeContent.indexOf("<DeferredServiceShowcase />"), true);
-  assert.equal(homeContent.indexOf("<HeroStageBand stages={HERO_STAGES} />") < homeContent.indexOf("<PerspectiveGateway />"), true);
 });
 
-test("the OBAOL perspective gateway presents a premium three-card entry point", () => {
+test("the OBAOL perspective gateway gives all three trade roles equal paths", () => {
   const perspective = read("../src/components/home/PerspectiveGateway.tsx");
-  assert.equal(perspective.includes('aria-labelledby="obaol-perspective-heading"'), true);
-  assert.equal(perspective.includes("Trade is more than buying and selling."), true);
-  assert.equal(perspective.includes('href: "/why-obaol"'), true);
-  assert.equal(perspective.includes('href: "/trust"'), true);
+  assert.equal(perspective.includes('aria-labelledby="role-paths-heading"'), true);
+  assert.equal(perspective.includes("One trade journey. A clear place for every participant."), true);
+  assert.equal(perspective.includes('href: "/roles/associate/importers"'), true);
+  assert.equal(perspective.includes('href: "/roles/associate/suppliers"'), true);
   assert.equal(perspective.includes('href: "/roles"'), true);
-  assert.equal(perspective.includes("Market context"), true);
-  assert.equal(perspective.includes("Verified execution"), true);
-  assert.equal(perspective.includes("Role-based participation"), true);
-  assert.equal(perspective.includes('data-perspective-card="true"'), true);
-  assert.equal(perspective.includes('number: "01 / 03"'), true);
-  assert.equal(perspective.includes('number: "02 / 03"'), true);
-  assert.equal(perspective.includes('number: "03 / 03"'), true);
+  for (const role of ["Buyers", "Suppliers & exporters", "Execution partners"]) assert.equal(perspective.includes(role), true);
   assert.equal(perspective.includes("FiArrowRight"), true);
-  assert.equal(perspective.includes("FiCompass"), true);
-  assert.equal(perspective.includes("FiShield"), true);
-  assert.equal(perspective.includes("FiUsers"), true);
-  assert.equal(perspective.includes("bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)]"), false);
+  assert.equal(perspective.includes("bg-gradient"), false);
+  assert.equal(perspective.includes("hover:-translate-y"), false);
 });
 
 test("retired public commodity sections are absent from navigation and redirect home", () => {

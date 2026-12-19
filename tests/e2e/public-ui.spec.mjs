@@ -566,7 +566,7 @@ test("homepage and How It Works stay responsive below the shared header", async 
 
     const header = page.locator(".public-header-shell");
     const heroTitle = page.getByRole("heading", { name: /The B2B Bulk Trade Execution Platform/ });
-    const heroMedia = page.locator('[data-hero-panel="execution-map"]');
+    const heroMedia = page.locator(".home-hero figure");
     const headerBottom = await header.evaluate((element) => element.getBoundingClientRect().bottom);
     const titleBox = await heroTitle.boundingBox();
     const mediaBox = await heroMedia.boundingBox();
@@ -578,6 +578,12 @@ test("homepage and How It Works stay responsive below the shared header", async 
       await expect(page.locator("header nav[aria-label='Primary navigation']")).toBeHidden();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(page.getByRole("heading", { name: "Ten execution stages. Four phases you can follow." })).toBeVisible();
+    if (width >= 768) {
+      await expect(page.getByRole("tablist", { name: "Trade workflow phases" })).toBeVisible();
+    } else {
+      await expect(page.locator("#execution-lifecycle details")).toHaveCount(4);
+    }
 
     await page.goto("/how-it-works");
     const howTitle = page.getByRole("heading", { name: "Trade execution, explained by process." });

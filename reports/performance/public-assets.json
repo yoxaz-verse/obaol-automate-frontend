@@ -1,19 +1,12 @@
 {
-  "generatedAt": "2026-11-02T15:52:37.508Z",
-  "totalBytes": 36503634,
-  "referencedBytes": 8679957,
-  "unreferencedBytes": 27823677,
+  "generatedAt": "2026-12-19T09:47:49.321Z",
+  "totalBytes": 37224347,
+  "referencedBytes": 7004808,
+  "unreferencedBytes": 30219539,
   "largestReferenced": [
     {
       "path": "/images/india_map.webp",
       "bytes": 510084,
-      "referenced": true,
-      "directReference": true,
-      "allowlisted": false
-    },
-    {
-      "path": "/images/hero-agro-execution-art-v2.webp",
-      "bytes": 479988,
       "referenced": true,
       "directReference": true,
       "allowlisted": false
@@ -82,29 +75,8 @@
       "allowlisted": false
     },
     {
-      "path": "/images/hero-bulk-execution-v4.webp",
-      "bytes": 401002,
-      "referenced": true,
-      "directReference": true,
-      "allowlisted": false
-    },
-    {
-      "path": "/images/hero-bulk-execution-v3.webp",
-      "bytes": 367788,
-      "referenced": true,
-      "directReference": true,
-      "allowlisted": false
-    },
-    {
       "path": "/images/execution-flow/01-discovery-art-v2.webp",
       "bytes": 357158,
-      "referenced": true,
-      "directReference": true,
-      "allowlisted": false
-    },
-    {
-      "path": "/images/Jacob-Alwin-New.jpg",
-      "bytes": 283979,
       "referenced": true,
       "directReference": true,
       "allowlisted": false
@@ -145,13 +117,6 @@
       "allowlisted": false
     },
     {
-      "path": "/images/hero-operations/port-operations-stock.webp",
-      "bytes": 142392,
-      "referenced": true,
-      "directReference": true,
-      "allowlisted": false
-    },
-    {
       "path": "/images/execution-flow/02-sampling.webp",
       "bytes": 135410,
       "referenced": true,
@@ -175,6 +140,41 @@
     {
       "path": "/images/order-execution-laptop.webp",
       "bytes": 112924,
+      "referenced": true,
+      "directReference": true,
+      "allowlisted": false
+    },
+    {
+      "path": "/images/execution-flow/06-quality-testing.webp",
+      "bytes": 109454,
+      "referenced": true,
+      "directReference": true,
+      "allowlisted": false
+    },
+    {
+      "path": "/images/recognitions/gem.svg",
+      "bytes": 102133,
+      "referenced": true,
+      "directReference": true,
+      "allowlisted": false
+    },
+    {
+      "path": "/images/execution-flow/04-documentation.webp",
+      "bytes": 93440,
+      "referenced": true,
+      "directReference": true,
+      "allowlisted": false
+    },
+    {
+      "path": "/images/execution-flow/03-coordination.webp",
+      "bytes": 87656,
+      "referenced": true,
+      "directReference": true,
+      "allowlisted": false
+    },
+    {
+      "path": "/images/hero-operations/freight.webp",
+      "bytes": 84628,
       "referenced": true,
       "directReference": true,
       "allowlisted": false
@@ -308,6 +308,13 @@
       "allowlisted": false
     },
     {
+      "path": "/images/hero-agro-execution-art-v2.webp",
+      "bytes": 479988,
+      "referenced": false,
+      "directReference": false,
+      "allowlisted": false
+    },
+    {
       "path": "/images/hero-layers/commodities.webp",
       "bytes": 462016,
       "referenced": false,
@@ -336,6 +343,13 @@
       "allowlisted": false
     },
     {
+      "path": "/images/hero-bulk-execution-v4.webp",
+      "bytes": 401002,
+      "referenced": false,
+      "directReference": false,
+      "allowlisted": false
+    },
+    {
       "path": "/images/services/freight-trade-sketch.webp",
       "bytes": 381256,
       "referenced": false,
@@ -345,6 +359,13 @@
     {
       "path": "/images/services/logistics-trade-sketch.webp",
       "bytes": 376924,
+      "referenced": false,
+      "directReference": false,
+      "allowlisted": false
+    },
+    {
+      "path": "/images/hero-bulk-execution-v3.webp",
+      "bytes": 367788,
       "referenced": false,
       "directReference": false,
       "allowlisted": false
@@ -413,6 +434,13 @@
       "allowlisted": false
     },
     {
+      "path": "/images/Jacob-Alwin-New.jpg",
+      "bytes": 283979,
+      "referenced": false,
+      "directReference": false,
+      "allowlisted": false
+    },
+    {
       "path": "/images/execution-flow/01-discovery-sketch.webp",
       "bytes": 272544,
       "referenced": false,
@@ -469,6 +497,13 @@
       "allowlisted": false
     },
     {
+      "path": "/images/hero-halftone/base.webp",
+      "bytes": 202622,
+      "referenced": false,
+      "directReference": false,
+      "allowlisted": false
+    },
+    {
       "path": "/images/hero-layers/logistics.webp",
       "bytes": 201230,
       "referenced": false,
@@ -492,41 +527,6 @@
     {
       "path": "/images/services/sourcing-trade-v2.webp",
       "bytes": 171048,
-      "referenced": false,
-      "directReference": false,
-      "allowlisted": false
-    },
-    {
-      "path": "/images/hero-collage/procurement.webp",
-      "bytes": 170484,
-      "referenced": false,
-      "directReference": false,
-      "allowlisted": false
-    },
-    {
-      "path": "/images/services/packaging-trade-v2.webp",
-      "bytes": 170204,
-      "referenced": false,
-      "directReference": false,
-      "allowlisted": false
-    },
-    {
-      "path": "/images/hero-collage/logistics.webp",
-      "bytes": 168112,
-      "referenced": false,
-      "directReference": false,
-      "allowlisted": false
-    },
-    {
-      "path": "/images/hero-collage/sourcing.webp",
-      "bytes": 151806,
-      "referenced": false,
-      "directReference": false,
-      "allowlisted": false
-    },
-    {
-      "path": "/images/hero-operations/procurement-goods.webp",
-      "bytes": 148926,
       "referenced": false,
       "directReference": false,
       "allowlisted": false

@@ -45,9 +45,12 @@ test("public routes do not eagerly load authenticated UI and toast runtimes", ()
 });
 
 test("the homepage hero avoids Framer Motion on the critical path", () => {
-  const hero = readFileSync("src/components/home/HeroStageExplorer.tsx", "utf8");
+  const hero = readFileSync("src/components/home/HeroSectionServer.tsx", "utf8");
+  const workflow = readFileSync("src/components/home/WorkflowExplorer.tsx", "utf8");
   const adaptiveMotion = readFileSync("src/hooks/useAdaptiveMotion.ts", "utf8");
   assert.doesNotMatch(hero, /from ["']framer-motion["']/);
+  assert.doesNotMatch(workflow, /from ["']framer-motion["']/);
+  assert.doesNotMatch(workflow, /setInterval|IntersectionObserver/);
   assert.doesNotMatch(adaptiveMotion, /from ["']framer-motion["']/);
   assert.match(adaptiveMotion, /prefers-reduced-motion: reduce/);
 });

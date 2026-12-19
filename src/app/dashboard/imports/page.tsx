@@ -627,23 +627,8 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
       <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-obaol-500/[0.02] rounded-full blur-[150px] pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-obaol-500/[0.01] rounded-full blur-[120px] pointer-events-none" />
       <div className="relative z-10 w-full max-w-[1500px]">
-        <header className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-obaol-500/5 border border-obaol-500/20 backdrop-blur-md shadow-sm">
-                <div className="relative">
-                  <div className="w-2 h-2 bg-obaol-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(207,152,60,0.6)]" />
-                  <div className="absolute -inset-1 bg-obaol-500/20 rounded-full blur-sm" />
-                </div>
-                <span className="text-[11px] font-black tracking-[0.25em]  text-obaol-600 dark:text-obaol-500">Imports to India</span>
-                <div className="h-4 w-px bg-obaol-500/30 mx-1" />
-                <div className="flex items-center gap-2 text-[9px] font-black text-obaol-600 bg-obaol-500/10 px-2.5 py-0.5 rounded-lg border border-obaol-500/10">
-                  <span className="tracking-tighter italic">INBOUND</span>
-                  <div className="w-1 h-1 rounded-full bg-obaol-500" />
-                  <span>IND</span>
-                </div>
-              </div>
-            </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-3">
                  <Title title="Import Listings" visuallyHidden />
@@ -652,8 +637,6 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
                 Unified logistics portal for incoming shipments, inventory reserves, and network-wide trade synchronization for the Indian market.
               </p>
             </div>
-            
-            {/* Decal: Global Stream */}
           </div>
 
           {canCreate && activeTab === "mine" && (

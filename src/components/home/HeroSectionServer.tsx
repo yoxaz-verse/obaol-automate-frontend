@@ -1,56 +1,52 @@
+import Image from "next/image";
 import HeroCTA from "@/components/home/HeroCTA";
-import HeroStageExplorer, { type HeroStage } from "@/components/home/HeroStageExplorer";
+
+export type HeroStage = {
+  id: string;
+  label: string;
+  message: string;
+  src: string;
+  deliverable: string;
+  phase: "Plan" | "Verify" | "Move" | "Receive";
+};
 
 export const HERO_STAGES = [
-  { id: "discovery", label: "Discovery", message: "Discover verified products and reliable origin suppliers.", src: "/images/execution-flow/01-discovery.webp", deliverable: "Product Coverage & Origin Sourcing", phase: "Plan" },
-  { id: "sampling", label: "Sampling", message: "Review physical samples before committing to a trade.", src: "/images/execution-flow/02-sampling.webp", deliverable: "Physical Lab & Quality Sample Test", phase: "Plan" },
-  { id: "coordination", label: "Coordination", message: "Keep every trade partner aligned in real-time.", src: "/images/execution-flow/03-coordination.webp", deliverable: "Counterparty Deal Terms Alignment", phase: "Plan" },
-  { id: "documentation", label: "Documentation", message: "Prepare digital trade documents that move trade forward.", src: "/images/execution-flow/04-documentation.webp", deliverable: "Commercial Contracts & Customs Docs", phase: "Verify" },
-  { id: "inspection", label: "Inspection Visit", message: "Verify goods and operations on the ground.", src: "/images/execution-flow/05-inspection-visit.webp", deliverable: "On-Site Warehouse & Stock Audit", phase: "Verify" },
-  { id: "quality", label: "Quality Testing", message: "Test quality against your exact specs & requirements.", src: "/images/execution-flow/06-quality-testing.webp", deliverable: "Independent Lab COA Certificate", phase: "Verify" },
-  { id: "packaging", label: "Packaging", message: "Prepare goods for safe, compliant shipment.", src: "/images/execution-flow/07-packaging.webp", deliverable: "Standard Export Packaging & Fumigation", phase: "Move" },
-  { id: "procurement", label: "Procurement", message: "Get on-ground procurement assistance & execution.", src: "/images/execution-flow/08-procurement.webp", deliverable: "Batch Sourcing & Purchase Lock", phase: "Move" },
-  { id: "transport-freight", label: "Transport & Freight", message: "Coordinate inland movement, customs, and international freight milestones.", src: "/images/execution-flow/09-inland-transportation.webp", deliverable: "Tracking, Customs & Bill of Lading", phase: "Move" },
-  { id: "buyer-approval", label: "Buyer Receipt & Approval", message: "The overseas buyer receives the delivered commodity, confirms specifications, and approves the import handoff.", src: "/images/hero-bulk-execution-v7.webp", deliverable: "Destination Acceptance & Delivery Record", phase: "Receive & Approve" },
+  { id: "discovery", label: "Discovery", message: "Discover verified products and reliable origin suppliers.", src: "/images/execution-flow/01-discovery.webp", deliverable: "Product coverage and origin sourcing", phase: "Plan" },
+  { id: "sampling", label: "Sampling", message: "Review physical samples before committing to a trade.", src: "/images/execution-flow/02-sampling.webp", deliverable: "Physical lab and quality sample test", phase: "Plan" },
+  { id: "coordination", label: "Coordination", message: "Keep every trade participant aligned on terms and responsibilities.", src: "/images/execution-flow/03-coordination.webp", deliverable: "Counterparty deal terms alignment", phase: "Plan" },
+  { id: "documentation", label: "Documentation", message: "Prepare the commercial and customs documents that move trade forward.", src: "/images/execution-flow/04-documentation.webp", deliverable: "Commercial contracts and customs documents", phase: "Verify" },
+  { id: "inspection", label: "Inspection Visit", message: "Verify goods and operations on the ground.", src: "/images/execution-flow/05-inspection-visit.webp", deliverable: "On-site warehouse and stock audit", phase: "Verify" },
+  { id: "quality", label: "Quality Testing", message: "Test quality against the agreed specifications.", src: "/images/execution-flow/06-quality-testing.webp", deliverable: "Independent laboratory certificate", phase: "Verify" },
+  { id: "packaging", label: "Packaging", message: "Prepare goods for safe, compliant shipment.", src: "/images/execution-flow/07-packaging.webp", deliverable: "Export packaging and fumigation", phase: "Move" },
+  { id: "procurement", label: "Procurement", message: "Coordinate on-ground procurement and purchase execution.", src: "/images/execution-flow/08-procurement.webp", deliverable: "Batch sourcing and purchase lock", phase: "Move" },
+  { id: "transport-freight", label: "Transport & Freight", message: "Coordinate inland movement, customs, and international freight milestones.", src: "/images/execution-flow/09-inland-transportation.webp", deliverable: "Tracking, customs, and bill of lading", phase: "Move" },
+  { id: "buyer-approval", label: "Buyer Receipt & Approval", message: "The buyer receives the commodity, confirms specifications, and completes the handoff.", src: "/images/hero-bulk-execution-v7.webp", deliverable: "Destination acceptance and delivery record", phase: "Receive" },
 ] as const satisfies readonly HeroStage[];
 
 export default function HeroSectionServer() {
   return (
-    <section data-natural-scroll-hero="true" className="relative overflow-hidden border-b border-[var(--public-border)] bg-[var(--public-bg)] pb-12 pt-10 sm:pt-12 xl:py-14">
-      <div className="public-layout-container relative z-30 mx-auto w-full max-w-[96rem] px-6 sm:px-12">
-        <div
-          data-hero-centered-layout="true"
-          className="mx-auto grid w-full max-w-[90rem] gap-10 xl:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] xl:items-center xl:gap-14"
-        >
-          <div className="max-w-3xl space-y-5 xl:max-w-none xl:py-2">
-            <div className="inline-flex items-center gap-2.5 border-y border-[var(--public-border)] py-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--public-muted)] sm:text-xs">
-                One platform. Every trade role.
-              </span>
-            </div>
-
-            {/* Main Title */}
-            <div className="space-y-3.5">
-              <h1 className="max-w-[16ch] text-4xl font-black leading-[1.02] tracking-[-0.045em] text-brand-abyssal dark:text-brand-palladian sm:text-5xl md:text-[3.35rem] xl:text-[3.65rem]">
-                The B2B bulk trade execution platform.
-              </h1>
-              <p className="text-lg font-bold tracking-tight text-foreground/90 sm:text-xl lg:text-[1.35rem] leading-snug">
-                For agricultural commodities across{" "}
-                <span className="text-obaol-600 dark:text-obaol-400 font-extrabold">
-                  India & global export markets
-                </span>
-                .
-              </p>
-            </div>
-
-            <p className="max-w-xl text-base font-medium leading-relaxed text-foreground/80 sm:text-lg lg:text-[1.05rem]">Buyers, bulk suppliers, and independent execution partners coordinate domestic and international commodity trade through shared technology, clear handoffs, and visible progress.</p>
-
-            <HeroCTA />
-          </div>
-
-          <HeroStageExplorer />
+    <section className="home-hero border-b border-[var(--public-border)] bg-[var(--public-bg)]">
+      <div className="public-layout-container grid gap-10 px-6 py-12 sm:px-12 sm:py-16 lg:grid-cols-[minmax(0,0.92fr)_minmax(28rem,1.08fr)] lg:items-center lg:gap-16 lg:py-20">
+        <div className="max-w-3xl">
+          <p className="home-kicker">One platform · every trade role</p>
+          <h1 className="mt-5 max-w-[14ch] text-4xl font-extrabold leading-[1.02] tracking-[-0.045em] text-brand-abyssal dark:text-brand-palladian sm:text-5xl lg:text-[4rem]">
+            The B2B Bulk Trade Execution Platform.
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg font-medium leading-relaxed text-foreground/75 sm:text-xl">
+            OBAOL gives buyers, suppliers, and execution partners one shared system for domestic and international agricultural commodity trade.
+          </p>
+          <HeroCTA />
         </div>
 
+        <figure className="relative overflow-hidden rounded-2xl border border-[var(--public-border)] bg-brand-abyssal">
+          <div className="relative aspect-[5/4] sm:aspect-[4/3]">
+            <Image src="/images/hero-bulk-execution-v7.webp" alt="Bulk commodity trade operations coordinated across sourcing, verification, and logistics" fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+          </div>
+          <figcaption className="grid gap-2 border-t border-white/15 bg-brand-abyssal px-5 py-4 text-brand-palladian sm:grid-cols-[1fr_auto] sm:items-center">
+            <span className="text-sm font-bold">A visible operating record from requirement to receipt</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-palladian/60">India-first · export-ready</span>
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

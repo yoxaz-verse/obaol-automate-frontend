@@ -1,6 +1,5 @@
 import Image from "next/image";
 import HeroCTA from "@/components/home/HeroCTA";
-import HeroDesktopPanel from "@/components/home/HeroDesktopPanel";
 
 export type HeroStage = {
   id: string;
@@ -23,12 +22,6 @@ export const HERO_STAGES = [
   { id: "transport-freight", label: "Transport & Freight", message: "Coordinate inland movement, customs, and international freight milestones.", src: "/images/execution-flow/09-inland-transportation.webp", deliverable: "Tracking, customs, and bill of lading", phase: "Move" },
   { id: "buyer-approval", label: "Buyer Receipt & Approval", message: "The buyer receives the commodity, confirms specifications, and completes the handoff.", src: "/images/hero-bulk-execution-v7.webp", deliverable: "Destination acceptance and delivery record", phase: "Receive" },
 ] as const satisfies readonly HeroStage[];
-
-const heroCapabilities = [
-  { title: "Agro commodities", detail: "Source, verify, document, and move bulk goods." },
-  { title: "Domestic + export", detail: "India-first execution for local and international trade." },
-  { title: "Web + desktop", detail: "Work online or use the Windows desktop beta." },
-] as const;
 
 const phaseSummary = [
   { number: "01", label: "Plan", detail: "Source & align" },
@@ -54,16 +47,6 @@ export default function HeroSectionServer() {
             OBAOL connects buyers, suppliers, and execution partners across agro sourcing, quality verification, documentation, and logistics—so every handoff moves through one accountable workflow.
           </p>
           <HeroCTA />
-          <HeroDesktopPanel />
-
-          <dl className="mt-8 grid max-w-[42rem] border-y border-[var(--public-border)] sm:grid-cols-3">
-            {heroCapabilities.map((item) => (
-              <div key={item.title} className="border-b border-[var(--public-border)] py-4 last:border-b-0 sm:border-b-0 sm:border-r sm:px-5 sm:py-5 sm:first:pl-0 sm:last:border-r-0 sm:last:pr-0">
-                <dt className="text-xs font-extrabold tracking-tight text-foreground">{item.title}</dt>
-                <dd className="mt-1.5 text-[11px] font-medium leading-relaxed text-foreground/55">{item.detail}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
 
         <figure className="relative lg:pl-5 lg:pt-5">

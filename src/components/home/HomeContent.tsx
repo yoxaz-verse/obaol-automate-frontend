@@ -1,6 +1,7 @@
 import { FiCheckCircle, FiFileText, FiLink, FiMapPin, FiShield, FiTruck, FiUsers } from "react-icons/fi";
 import Header from "@/components/home/header";
 import HeroSection, { HERO_STAGES } from "@/components/home/HeroSectionServer";
+import DesktopDownloadSection from "@/components/home/DesktopDownloadSection";
 import WorkflowExplorer from "@/components/home/WorkflowExplorer";
 import PerspectiveGateway from "@/components/home/PerspectiveGateway";
 import CTASection from "@/components/home/ctasection";
@@ -24,6 +25,7 @@ export default function HomeContent() {
     <>
       <Header />
       <HeroSection />
+      <DesktopDownloadSection />
 
       <section aria-labelledby="shared-system-heading" className="home-section border-b border-[var(--public-border)] bg-[var(--public-surface)]">
         <div className="public-layout-container px-6 py-16 sm:px-12 lg:py-24">

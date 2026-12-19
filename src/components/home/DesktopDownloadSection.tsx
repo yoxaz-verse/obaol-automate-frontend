@@ -65,11 +65,11 @@ export default function DesktopDownloadSection() {
               <FiGlobe aria-hidden="true" />
             </span>
             <div className="min-w-0 md:mt-5">
-              <h3 className="text-sm font-bold tracking-tight text-foreground md:text-xl">Use OBAOL online</h3>
-              <p className="mt-0.5 text-xs font-medium text-default-500 md:mt-2 md:text-sm">No installation required · Sign up or sign in</p>
+              <h3 className="text-sm font-bold tracking-tight text-foreground md:text-xl">You’re already on the web</h3>
+              <p className="mt-0.5 text-xs font-medium text-default-500 md:mt-2 md:text-sm">Use OBAOL securely in this browser · No installation required</p>
             </div>
             <Link href="/auth" className={buttonClassName}>
-              Continue online <FiArrowRight aria-hidden="true" />
+              Open workspace <FiArrowRight aria-hidden="true" />
             </Link>
           </article>
 

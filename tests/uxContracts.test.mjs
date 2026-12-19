@@ -103,10 +103,10 @@ test("homepage hero leads with one coordinated platform while preserving registr
     "One platform · every trade role",
     "The Agro Bulk Trade Execution Platform.",
     "OBAOL connects buyers, suppliers, and execution partners across agro sourcing, quality verification, documentation, and logistics",
-    "Agro commodities",
-    "Domestic + export",
-    "Web + desktop",
   ]) assert.equal(hero.includes(phrase), true);
+  for (const phrase of ["Agro commodities", "Domestic + export", "Web + desktop", "OBAOL for Windows"]) {
+    assert.equal(hero.includes(phrase), false);
+  }
   assert.equal(hero.includes("connected execution stages"), false);
   assert.equal(hero.includes("participant groups aligned"), false);
   assert.equal(hero.includes("shared operating record"), false);
@@ -122,12 +122,14 @@ test("homepage hero leads with one coordinated platform while preserving registr
   assert.equal(homepage.includes("Agro Bulk Trade Execution Platform"), true);
   assert.equal(homepage.includes("domestic and international agricultural commodity trade"), true);
 
-  const desktopPanel = read("../src/components/home/HeroDesktopPanel.tsx");
-  assert.equal(desktopPanel.includes("OBAOL for Windows"), true);
-  assert.equal(desktopPanel.includes("Windows 10/11 · 64-bit installer"), true);
-  assert.equal(desktopPanel.includes('href="/auth"'), true);
-  assert.equal(desktopPanel.includes('event: "desktop_download"'), true);
-  assert.equal(desktopPanel.includes('desktop_platform: "windows"'), true);
+  const desktopSection = read("../src/components/home/DesktopDownloadSection.tsx");
+  for (const phrase of ["Windows application", "macOS application", "You’re already on the web", "Open workspace"]) {
+    assert.equal(desktopSection.includes(phrase), true);
+  }
+  assert.equal(desktopSection.includes('href="/auth"'), true);
+  assert.equal(desktopSection.includes('event: "desktop_download"'), true);
+  assert.equal(desktopSection.includes('platform: "windows"'), true);
+  assert.equal(desktopSection.includes('platform: "macos"'), true);
 });
 
 test("homepage groups the ten-stage lifecycle into four accessible phases", () => {
@@ -171,7 +173,9 @@ test("homepage groups the ten-stage lifecycle into four accessible phases", () =
   assert.equal(heroCta.includes('<a href="#execution-lifecycle"'), true);
   assert.equal(homeContent.includes("<WorkflowExplorer stages={HERO_STAGES} />"), true);
   assert.equal(homeContent.indexOf("<WorkflowExplorer stages={HERO_STAGES} />") < homeContent.indexOf("<PerspectiveGateway />"), true);
-  assert.equal(homeContent.includes("<DesktopDownloadSection />"), false);
+  assert.equal(homeContent.includes('from "@/components/home/DesktopDownloadSection"'), true);
+  assert.equal(homeContent.includes("<DesktopDownloadSection />"), true);
+  assert.equal(homeContent.indexOf("<HeroSection />") < homeContent.indexOf("<DesktopDownloadSection />"), true);
   assert.equal(homeContent.includes("<DeferredServiceShowcase />"), false);
   assert.equal(homepage.includes('className="obaol-home bg-background text-foreground"'), true);
   assert.equal(homepage.includes("overflow-hidden"), false);
@@ -193,8 +197,10 @@ test("homepage uses a concise editorial sequence instead of overlapping service 
   assert.equal(homeContent.includes("<PerspectiveGateway />"), true);
   assert.equal(homeContent.includes("<DeferredServiceShowcase />"), false);
   assert.equal(homeContent.includes("<DeferredExecutionWorkspace />"), false);
-  assert.equal(homeContent.includes("<DesktopDownloadSection />"), false);
+  assert.equal(homeContent.includes("<DesktopDownloadSection />"), true);
   assert.equal(homeContent.indexOf("<HeroSection />") < homeContent.indexOf("A shared trade system"), true);
+  assert.equal(homeContent.indexOf("<HeroSection />") < homeContent.indexOf("<DesktopDownloadSection />"), true);
+  assert.equal(homeContent.indexOf("<DesktopDownloadSection />") < homeContent.indexOf("A shared trade system"), true);
   assert.equal(homeContent.indexOf("A shared trade system") < homeContent.indexOf("<WorkflowExplorer"), true);
   assert.equal(homeContent.indexOf("<WorkflowExplorer") < homeContent.indexOf("<PerspectiveGateway"), true);
   assert.equal(homepage.includes("Agro Bulk Trade Execution Platform"), true);

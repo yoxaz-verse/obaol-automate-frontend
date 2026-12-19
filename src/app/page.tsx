@@ -2,7 +2,7 @@ import HomeContent from "@/components/home/HomeContent";
 import { buildMetadata, buildWebPageJsonLd } from "@/utils/seo";
 
 export const metadata = buildMetadata({
-  title: "B2B Bulk Trade Execution Platform | OBAOL Supreme",
+  title: "Agro Bulk Trade Execution Platform | OBAOL Supreme",
   description:
     "OBAOL Supreme connects bulk trade participants and execution partners to coordinate domestic and international agricultural commodity trade, from sourcing to logistics.",
   keywords: [
@@ -18,7 +18,7 @@ export const metadata = buildMetadata({
 });
 
 const webPageJsonLd = buildWebPageJsonLd({
-  title: "The B2B Bulk Trade Execution Platform",
+  title: "The Agro Bulk Trade Execution Platform",
   description:
     "OBAOL Supreme connects bulk trade participants and execution partners across sourcing, verification, documentation, logistics, and trade closure.",
   path: "/",

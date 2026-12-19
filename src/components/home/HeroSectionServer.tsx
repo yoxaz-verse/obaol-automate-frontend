@@ -1,5 +1,6 @@
 import Image from "next/image";
 import HeroCTA from "@/components/home/HeroCTA";
+import HeroDesktopPanel from "@/components/home/HeroDesktopPanel";
 
 export type HeroStage = {
   id: string;
@@ -23,10 +24,10 @@ export const HERO_STAGES = [
   { id: "buyer-approval", label: "Buyer Receipt & Approval", message: "The buyer receives the commodity, confirms specifications, and completes the handoff.", src: "/images/hero-bulk-execution-v7.webp", deliverable: "Destination acceptance and delivery record", phase: "Receive" },
 ] as const satisfies readonly HeroStage[];
 
-const heroProof = [
-  { value: "10", label: "connected execution stages" },
-  { value: "3", label: "participant groups aligned" },
-  { value: "1", label: "shared operating record" },
+const heroCapabilities = [
+  { title: "Agro commodities", detail: "Source, verify, document, and move bulk goods." },
+  { title: "Domestic + export", detail: "India-first execution for local and international trade." },
+  { title: "Web + desktop", detail: "Work online or use the Windows desktop beta." },
 ] as const;
 
 const phaseSummary = [
@@ -47,18 +48,19 @@ export default function HeroSectionServer() {
             <p className="home-kicker">One platform · every trade role</p>
           </div>
           <h1 className="mt-6 max-w-[13ch] text-4xl font-extrabold leading-[1.01] tracking-[-0.05em] text-brand-abyssal dark:text-brand-palladian sm:text-5xl lg:text-[4rem] xl:text-[4.45rem]">
-            The B2B Bulk Trade Execution Platform.
+            The Agro Bulk Trade Execution Platform.
           </h1>
           <p className="mt-6 max-w-[38rem] text-lg font-medium leading-relaxed text-foreground/72 sm:text-xl">
-            OBAOL connects buyers, suppliers, and execution partners across sourcing, verification, documentation, and logistics—so every handoff moves through one accountable workflow.
+            OBAOL connects buyers, suppliers, and execution partners across agro sourcing, quality verification, documentation, and logistics—so every handoff moves through one accountable workflow.
           </p>
           <HeroCTA />
+          <HeroDesktopPanel />
 
-          <dl className="mt-10 grid max-w-[42rem] grid-cols-3 border-y border-[var(--public-border)]">
-            {heroProof.map((item, index) => (
-              <div key={item.label} className="border-r border-[var(--public-border)] px-3 py-4 first:pl-0 last:border-r-0 last:pr-0 sm:px-5 sm:py-5">
-                <dt className="text-[10px] font-bold uppercase leading-snug tracking-[0.12em] text-foreground/50 sm:text-xs">{item.label}</dt>
-                <dd className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-foreground sm:text-3xl">{item.value}</dd>
+          <dl className="mt-8 grid max-w-[42rem] border-y border-[var(--public-border)] sm:grid-cols-3">
+            {heroCapabilities.map((item) => (
+              <div key={item.title} className="border-b border-[var(--public-border)] py-4 last:border-b-0 sm:border-b-0 sm:border-r sm:px-5 sm:py-5 sm:first:pl-0 sm:last:border-r-0 sm:last:pr-0">
+                <dt className="text-xs font-extrabold tracking-tight text-foreground">{item.title}</dt>
+                <dd className="mt-1.5 text-[11px] font-medium leading-relaxed text-foreground/55">{item.detail}</dd>
               </div>
             ))}
           </dl>
@@ -71,7 +73,7 @@ export default function HeroSectionServer() {
               <Image src="/images/hero-bulk-execution-v7.webp" alt="Bulk commodity trade operations coordinated across sourcing, verification, and logistics" fill priority sizes="(min-width: 1024px) 54vw, 100vw" className="object-cover" />
               <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-brand-abyssal/85 to-transparent px-5 pb-14 pt-5 text-brand-palladian">
                 <span className="text-[10px] font-bold uppercase tracking-[0.18em]">OBAOL execution model</span>
-                <span className="rounded-full border border-white/30 bg-brand-abyssal/55 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] backdrop-blur-sm">10 connected stages</span>
+                <span className="rounded-full border border-white/30 bg-brand-abyssal/55 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] backdrop-blur-sm">Agro commodity execution</span>
               </div>
               <div className="absolute bottom-4 left-4 max-w-[17rem] border-l-2 border-brand-flame bg-brand-abyssal/88 px-4 py-3 text-brand-palladian backdrop-blur-md sm:bottom-5 sm:left-5">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-flame">Shared execution record</p>

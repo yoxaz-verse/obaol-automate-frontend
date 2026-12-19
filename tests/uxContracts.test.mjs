@@ -101,8 +101,16 @@ test("homepage hero leads with one coordinated platform while preserving registr
 
   for (const phrase of [
     "One platform · every trade role",
-    "OBAOL connects buyers, suppliers, and execution partners across sourcing, verification, documentation, and logistics",
+    "The Agro Bulk Trade Execution Platform.",
+    "OBAOL connects buyers, suppliers, and execution partners across agro sourcing, quality verification, documentation, and logistics",
+    "Agro commodities",
+    "Domestic + export",
+    "Web + desktop",
   ]) assert.equal(hero.includes(phrase), true);
+  assert.equal(hero.includes("connected execution stages"), false);
+  assert.equal(hero.includes("participant groups aligned"), false);
+  assert.equal(hero.includes("shared operating record"), false);
+  assert.equal(hero.includes("Agro commodity execution"), true);
   assert.equal(hero.includes("/images/hero-bulk-execution-v7.webp"), true);
   assert.equal(hero.includes('from "next/image"'), true);
   assert.equal(heroCta.includes("Explore the workflow"), true);
@@ -111,8 +119,15 @@ test("homepage hero leads with one coordinated platform while preserving registr
   assert.equal(heroCta.includes('const workspaceHref = !loading && isAuthenticated ? "/dashboard" : "/auth"'), true);
   assert.equal(header.includes('signedIn ? "Open workspace" : "Join Platform"'), true);
   assert.equal(header.includes('href={signedIn ? "/dashboard" : "/auth"}'), true);
-  assert.equal(homepage.includes("B2B Bulk Trade Execution Platform"), true);
+  assert.equal(homepage.includes("Agro Bulk Trade Execution Platform"), true);
   assert.equal(homepage.includes("domestic and international agricultural commodity trade"), true);
+
+  const desktopPanel = read("../src/components/home/HeroDesktopPanel.tsx");
+  assert.equal(desktopPanel.includes("OBAOL for Windows"), true);
+  assert.equal(desktopPanel.includes("Windows 10/11 · 64-bit installer"), true);
+  assert.equal(desktopPanel.includes('href="/auth"'), true);
+  assert.equal(desktopPanel.includes('event: "desktop_download"'), true);
+  assert.equal(desktopPanel.includes('desktop_platform: "windows"'), true);
 });
 
 test("homepage groups the ten-stage lifecycle into four accessible phases", () => {
@@ -182,7 +197,7 @@ test("homepage uses a concise editorial sequence instead of overlapping service 
   assert.equal(homeContent.indexOf("<HeroSection />") < homeContent.indexOf("A shared trade system"), true);
   assert.equal(homeContent.indexOf("A shared trade system") < homeContent.indexOf("<WorkflowExplorer"), true);
   assert.equal(homeContent.indexOf("<WorkflowExplorer") < homeContent.indexOf("<PerspectiveGateway"), true);
-  assert.equal(homepage.includes("B2B Bulk Trade Execution Platform"), true);
+  assert.equal(homepage.includes("Agro Bulk Trade Execution Platform"), true);
 });
 
 test("the OBAOL perspective gateway gives all three trade roles equal paths", () => {

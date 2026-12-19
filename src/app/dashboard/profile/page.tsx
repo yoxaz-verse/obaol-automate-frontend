@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import AuthContext from "@/context/AuthContext";
 import {
@@ -472,20 +472,71 @@ function AccountVerificationPanel({ profile }: { profile: any }) {
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [whatsappAttemptId, setWhatsappAttemptId] = useState("");
+  const [whatsappFailed, setWhatsappFailed] = useState(false);
   const emailVerified = profile?.isEmailVerified === true;
   const phoneVerified = profile?.isPhoneVerified === true;
-  const whatsappVerificationEnabled = String(user?.role || "").toLowerCase() !== "associate" || featureFlags.associateWhatsappIntegration;
+  const role = String(user?.role || "").toLowerCase();
+  const whatsappVerificationEnabled = ["associate", "operator", "team"].includes(role) && featureFlags.whatsappOtpVerification;
+  const whatsappPhoneEligible = /^\+[1-9]\d{7,14}$/.test(String(profile?.phone || "").trim());
   const percent = whatsappVerificationEnabled ? Number(emailVerified) * 50 + Number(phoneVerified) * 50 : Number(emailVerified) * 100;
   const methods = [
     { method: "email" as const, label: "Email", value: profile?.email, verified: emailVerified, icon: <FiMail /> },
     ...(whatsappVerificationEnabled ? [{ method: "whatsapp" as const, label: "WhatsApp", value: profile?.phone, verified: phoneVerified, icon: <FiPhone /> }] : []),
   ];
   const send = async (method: "email" | "whatsapp") => {
-    setBusy(true); setMessage("");
-    try { await postData("/verification/send-otp", { method }); setChannel(method); setCode(""); setMessage(`Code sent by ${method === "email" ? "email" : "WhatsApp"}.`); }
-    catch (error: any) { setMessage(error?.response?.data?.message || "Unable to send verification code."); }
+    setBusy(true); setMessage(""); setWhatsappFailed(false);
+    try {
+      const response = await postData("/verification/send-otp", { method });
+      setChannel(method); setCode("");
+      setWhatsappAttemptId(method === "whatsapp" ? String(response.data?.data?.attemptId || "") : "");
+      setMessage(`Code sent by ${method === "email" ? "email" : "WhatsApp"}.`);
+    }
+    catch (error: any) {
+      if (method === "whatsapp") setWhatsappFailed(true);
+      setMessage(error?.response?.data?.message || "Unable to send verification code.");
+    }
     finally { setBusy(false); }
   };
+  useEffect(() => {
+    if (!whatsappAttemptId || channel !== "whatsapp") return;
+    let active = true;
+    let checks = 0;
+    const check = async () => {
+      try {
+        const response = await postData("/verification/status", { method: "whatsapp", attemptId: whatsappAttemptId });
+        if (!active) return;
+        const status = String(response.data?.data?.deliveryStatus || "pending");
+        if (status === "failed") {
+          setWhatsappFailed(true);
+          setWhatsappAttemptId("");
+          setMessage("WhatsApp could not deliver this code. Use Email OTP to continue.");
+          return;
+        }
+        if (status === "delivered") {
+          setWhatsappAttemptId("");
+          setMessage("WhatsApp delivered the verification code.");
+          return;
+        }
+        checks += 1;
+        if (checks >= 20) {
+          setWhatsappFailed(true);
+          setWhatsappAttemptId("");
+          setMessage("WhatsApp delivery could not be confirmed. Use Email OTP to continue.");
+        }
+      } catch {
+        checks += 1;
+        if (checks >= 20 && active) {
+          setWhatsappFailed(true);
+          setWhatsappAttemptId("");
+          setMessage("WhatsApp delivery could not be confirmed. Use Email OTP to continue.");
+        }
+      }
+    };
+    void check();
+    const timer = window.setInterval(() => { if (checks < 20) void check(); }, 1500);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [channel, whatsappAttemptId]);
   const verify = async () => {
     if (!channel || code.length !== 6) return;
     setBusy(true); setMessage("");
@@ -497,10 +548,11 @@ function AccountVerificationPanel({ profile }: { profile: any }) {
     <div className="flex items-start justify-between gap-4"><div><p className="dashboard-label">Verification</p><h3 className="mt-1 text-base font-bold">Profile checks</h3><p className="mt-1 text-xs db-muted">Keep your contact methods verified for secure account access.</p></div><DashboardStatusBadge tone={percent === 100 ? "success" : "warning"}>{percent === 100 ? "Complete" : `${percent}% complete`}</DashboardStatusBadge></div>
     <div className="mt-4 h-2 overflow-hidden rounded-full bg-default-100"><div className="h-full bg-obaol-500 transition-all" style={{ width: `${percent}%` }} /></div>
     <div className="mt-4 grid gap-3 sm:grid-cols-2">
-      {methods.map((item) => <div key={item.method} className="rounded-xl border db-border-subtle p-4"><div className="flex items-center gap-2 font-bold">{item.icon}{item.label}</div><p className="mt-1 truncate text-xs db-muted">{item.value || "Not provided"}</p><Button className="mt-3" size="sm" color={item.verified ? "success" : "warning"} variant="flat" isDisabled={item.verified || busy || !item.value} onPress={() => send(item.method)}>{item.verified ? "Verified" : "Send OTP"}</Button></div>)}
+      {methods.map((item) => <div key={item.method} className="rounded-xl border db-border-subtle p-4"><div className="flex items-center gap-2 font-bold">{item.icon}{item.label}</div><p className="mt-1 truncate text-xs db-muted">{item.value || "Not provided"}</p>{item.method === "whatsapp" && item.value && !whatsappPhoneEligible && <p className="mt-2 text-xs text-danger">Use international format, for example +919876543210.</p>}<Button className="mt-3" size="sm" color={item.verified ? "success" : "warning"} variant="flat" isDisabled={item.verified || busy || !item.value || (item.method === "whatsapp" && !whatsappPhoneEligible)} onPress={() => send(item.method)}>{item.verified ? "Verified" : "Send OTP"}</Button></div>)}
     </div>
     {channel && <div className="mt-4 flex flex-wrap items-end gap-2"><Input className="max-w-xs" label={`${channel === "email" ? "Email" : "WhatsApp"} OTP`} value={code} inputMode="numeric" onValueChange={(value) => setCode(value.replace(/\D/g, "").slice(0, 6))} /><Button color="warning" isLoading={busy} isDisabled={code.length !== 6} onPress={verify}>Verify</Button></div>}
     {message && <p className="mt-3 text-sm db-muted" role="status">{message}</p>}
+    {whatsappFailed && !emailVerified && <Button className="mt-3" size="sm" variant="flat" startContent={<FiMail />} isLoading={busy} onPress={() => send("email")}>Use Email OTP</Button>}
   </DashboardPanel>;
 }
 

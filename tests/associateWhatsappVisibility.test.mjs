@@ -9,11 +9,12 @@ test("associate WhatsApp integration is dormant by default", () => {
   const banner = read("src/components/dashboard/AccountVerificationBanner.tsx");
   const access = read("src/utils/dashboardAccess.ts");
   assert.match(flags, /NEXT_PUBLIC_ASSOCIATE_WHATSAPP_ENABLED/);
-  assert.match(banner, /role === "associate" && !featureFlags\.associateWhatsappIntegration/);
+  assert.match(flags, /NEXT_PUBLIC_WHATSAPP_OTP_ENABLED/);
+  assert.match(banner, /!featureFlags\.whatsappOtpVerification/);
   assert.match(access, /settings\/whatsapp[\s\S]*roles: featureFlags\.associateWhatsappIntegration \? \["admin", "associate"\] : \["admin"\]/);
 });
 
-test("email-first authentication and profile use email-only verification while WhatsApp auth is dormant", () => {
+test("sign-in remains email-first while profile verification offers flagged WhatsApp OTP", () => {
   const auth = read("src/components/Auth/UnifiedAuthFlow.tsx");
   const profile = read("src/app/dashboard/profile/page.tsx");
   assert.doesNotMatch(auth, /WhatsApp mobile number/);
@@ -21,8 +22,11 @@ test("email-first authentication and profile use email-only verification while W
   assert.match(auth, /\/auth\/identify/);
   assert.match(auth, /A verification code has been sent to your email/);
   assert.doesNotMatch(auth, /sendLoginOtp\("whatsapp"\)/);
-  assert.match(profile, /Number\(emailVerified\) \* 100/);
-  assert.match(profile, /featureFlags\.associateWhatsappIntegration/);
+  assert.match(profile, /featureFlags\.whatsappOtpVerification/);
+  assert.match(profile, /\["associate", "operator", "team"\]\.includes\(role\)/);
+  assert.match(profile, /Use Email OTP/);
+  assert.match(profile, /\/verification\/status/);
+  assert.match(profile, /\^\\\+\[1-9\]\\d\{7,14\}\$/);
 });
 
 test("authentication hints do not suggest phone numbers", () => {

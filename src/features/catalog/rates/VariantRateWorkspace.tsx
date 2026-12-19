@@ -90,17 +90,19 @@ import {
 } from "@/hooks/useCalculationConfig";
 import type { QueryComponentMeta } from "@/data/interface-data";
 import { invalidateListingQueries } from "@/utils/listingQueryCache";
-import { AddToCatalogAction, LiveStatusToggle } from "./RateActions";
-import { LISTING_ACTION_CLASS, LISTING_DELETE_WINDOW_MS } from "./constants";
+import { AddToCatalogAction, BaseRateEditAction, LiveStatusToggle } from "./RateActions";
+import { LISTING_ACTION_CLASS } from "./constants";
 import { normalizeApiError } from "@/core/api/apiErrors";
 import { OfferingShareDialog } from "@/components/referrals/OfferingShareDialog";
 import {
   canDeleteRate,
+  canEditRatePrice,
   canManageRate,
   buildSampleRequestPayload,
   classificationTone,
   extractClassifications,
   isValidObjectId,
+  listingPolicyMessage,
   mergeVariantAndDisplayedOnce,
   resolveAdminCommission,
   toDisplayText,
@@ -264,7 +266,6 @@ const VariantRate: React.FC<VariantRateProps> = ({
   const [selectedInventoryRate, setSelectedInventoryRate] = useState<import("./domain").RateRow | null>(null);
   const [pendingDeletion, setPendingDeletion] = useState<any>(null);
   const [wizardOpen, setWizardOpen] = useState(false);
-  const [listingPolicyNow, setListingPolicyNow] = useState(() => Date.now());
   const [inventoryStatusReady, setInventoryStatusReady] = useState(false);
   const [publicDisplayMeta, setPublicDisplayMeta] = useState<
     QueryComponentMeta | undefined
@@ -294,18 +295,15 @@ const VariantRate: React.FC<VariantRateProps> = ({
     return () => clearTimeout(timer);
   }, [search]);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setListingPolicyNow(Date.now()), 30_000);
-    return () => window.clearInterval(timer);
-  }, []);
-
   const canDeleteTradeListing = (item: any) =>
-    canDeleteRate(item, roleLower, listingPolicyNow, LISTING_DELETE_WINDOW_MS);
+    canDeleteRate(item, roleLower);
 
-  const lockedListingMessage = (
-    <span className="max-w-40 text-right text-[9px] font-bold  tracking-wider text-default-400">
-      Listing locked — only status can be changed
-    </span>
+  const lockedListingMessage = (item: any) => (
+    <Tooltip content={listingPolicyMessage(item)} closeDelay={0}>
+      <span className="max-w-48 text-right text-[9px] font-bold tracking-wider text-default-400">
+        {listingPolicyMessage(item)}
+      </span>
+    </Tooltip>
   );
 
   const deleteTrigger = (item: any) => (
@@ -323,6 +321,36 @@ const VariantRate: React.FC<VariantRateProps> = ({
       </Button>
     </Tooltip>
   );
+
+  const tradeListingActions = (item: any) => {
+    const isDraft = item.listingPolicy?.state === "DRAFT" || (!item.firstLiveAt && !item.listingCycleStartedAt);
+    if (roleLower === "admin" || isDraft) {
+      return (
+        <>
+          <EditModal
+            _id={item._id}
+            initialData={{ ...item, quantity: item.quantityRaw }}
+            currentTable={rate}
+            formFields={tableConfig[rate]}
+            apiEndpoint={apiRoutesByRole[rate]}
+            refetchData={refetchData}
+          />
+          {canDeleteTradeListing(item) && deleteTrigger(item)}
+        </>
+      );
+    }
+    if (canEditRatePrice(item, roleLower)) {
+      return (
+        <BaseRateEditAction
+          variantRate={item}
+          commissionPercent={commissionPercent}
+          apiEndpoint={apiRoutesByRole[rate]}
+          refetchData={refetchData}
+        />
+      );
+    }
+    return lockedListingMessage(item);
+  };
 
   useEffect(() => {
     setPage(1);
@@ -958,6 +986,7 @@ const VariantRate: React.FC<VariantRateProps> = ({
                 inventoryStatus,
                 hasInventory,
 
+                rawBaseRate: supplierRate,
                 rawBasePrice: totalRate,
                 rawCommission: 0,
                 isMarketplaceView: isMarketplace,
@@ -1614,11 +1643,7 @@ const VariantRate: React.FC<VariantRateProps> = ({
                                   <Button size="sm" variant="flat" color="primary" className={LISTING_ACTION_CLASS} onPress={() => router.push(`/dashboard/product/${item._id}`)} startContent={<FiBarChart2 size={14} />}>Analytics</Button>
                                 )}
                                 {canManageRow(item) ? (
-                                  isTradeListingRate ? (
-                                    canDeleteTradeListing(item) ? (
-                                      deleteTrigger(item)
-                                    ) : lockedListingMessage
-                                  ) : (
+                                  isTradeListingRate ? tradeListingActions(item) : (
                                     <>
                                       <EditModal
                                         _id={item._id}
@@ -1888,11 +1913,7 @@ const VariantRate: React.FC<VariantRateProps> = ({
                               <Button size="sm" variant="flat" color="primary" className={`${LISTING_ACTION_CLASS} shrink-0`} onPress={() => router.push(`/dashboard/product/${item._id}`)} startContent={<FiBarChart2 size={14} />}>Analytics</Button>
                             )}
                             {canManageRow(item) ? (
-                              isTradeListingRate ? (
-                                canDeleteTradeListing(item) ? (
-                                  deleteTrigger(item)
-                                ) : lockedListingMessage
-                              ) : (
+                              isTradeListingRate ? tradeListingActions(item) : (
                                 <>
                                   <EditModal
                                     _id={item._id}
@@ -2490,7 +2511,7 @@ const VariantRate: React.FC<VariantRateProps> = ({
                 useBody={true}
                 description={
                   isTradeListingRate && roleLower !== "admin"
-                    ? "Listings can only be deleted during the first hour after creation. This action cannot be undone."
+                    ? "Only drafts that have never been published can be deleted by sellers. This action cannot be undone."
                     : undefined
                 }
                 isOpen={true}

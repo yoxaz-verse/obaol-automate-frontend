@@ -2,7 +2,7 @@
 
 import { useContext } from "react";
 import Link from "next/link";
-import { FiArrowRight, FiBell, FiBriefcase, FiCommand, FiDatabase, FiEdit3, FiLock, FiMail, FiSettings, FiUser } from "react-icons/fi";
+import { FiArrowRight, FiBell, FiBookOpen, FiBriefcase, FiCommand, FiDatabase, FiEdit3, FiLock, FiMail, FiSettings, FiUser } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import PageHeader from "@/components/ui/PageHeader";
 import { DashboardPage, DashboardPanel, DashboardSectionHeader } from "@/components/dashboard/DashboardUI";
@@ -62,6 +62,14 @@ const settingsLinks = [
     adminOnly: true,
   },
   {
+    title: "Listing Rulebook",
+    description: "Review the fixed seller listing cycle, edit permissions, deletion rules, and administrator overrides.",
+    href: "/dashboard/settings/listing-rulebook",
+    icon: FiBookOpen,
+    associateOnly: false,
+    adminOnly: true,
+  },
+  {
     title: "AWS S3 Storage",
     description: "Review private bucket setup and verify upload, read, and delete access without exposing credentials.",
     href: "/dashboard/settings/storage",
@@ -82,7 +90,14 @@ export default function SettingsPage() {
   const { user } = useContext(AuthContext);
   const isAssociate = String(user?.role || "").toLowerCase() === "associate";
   const isAdmin = String(user?.role || "").toLowerCase() === "admin";
-  const visibleSettingsLinks = settingsLinks.filter((item) => (!item.associateOnly || isAssociate) && (!("adminOnly" in item) || !item.adminOnly || isAdmin || (isAssociate && featureFlags.associateWhatsappIntegration)));
+  const visibleSettingsLinks = settingsLinks.filter((item) =>
+    (!item.associateOnly || isAssociate) &&
+    (!("adminOnly" in item) || !item.adminOnly || isAdmin || (
+      item.href === "/dashboard/settings/whatsapp" &&
+      isAssociate &&
+      featureFlags.associateWhatsappIntegration
+    )),
+  );
 
   return (
     <DashboardPage className="py-3 sm:py-5">

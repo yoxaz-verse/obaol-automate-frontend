@@ -201,6 +201,8 @@ export default function NewRequirementPage() {
   const [supportingItems, setSupportingItems] = useState<string[]>([]);
   const [trade, setTrade] = useState({
     tradeType: "INTERNATIONAL",
+    orderType: "",
+    buyerMarket: "",
     creatorRole: "BUYER",
     incoterm: "",
     paymentTerms: "",
@@ -333,10 +335,22 @@ export default function NewRequirementPage() {
     ]
       .filter(Boolean)
       .join(" ");
-    return journey === "TRACK_EXISTING"
-      ? `Track the agreed trade for ${details}, confirm the buyer and seller responsibilities, and follow fulfilment through completion.`
-      : `Find and compare suitable suppliers for ${details}, confirm the commercial terms, and complete fulfilment successfully.`;
-  }, [journey, product, suggestedTitle]);
+    if (journey === "TRACK_EXISTING") return `Track the agreed trade for ${details}, confirm the buyer and seller responsibilities, and follow fulfilment through completion.`;
+    const sentences = [`Find and compare suitable suppliers for ${details}.`];
+    const orderType = nice(trade.orderType);
+    if (orderType) {
+      const buyerMarket = trade.orderType === "EXPORT" && trade.buyerMarket ? ` for a ${nice(trade.buyerMarket).toLowerCase()}` : "";
+      const destination = route.to.trim() ? ` to ${route.to.trim()}` : "";
+      sentences.push(`${orderType} order${buyerMarket}${destination}.`);
+    }
+    if (budget.amount && Number(budget.amount) > 0) sentences.push(`Indicative ${budget.flexible ? "flexible " : ""}budget: ${budget.currency} ${Number(budget.amount).toLocaleString()}.`);
+    if (urgency !== "STANDARD") sentences.push(`Urgency: ${nice(urgency)}.`);
+    if (targetDate) sentences.push(`Target date: ${new Date(`${targetDate}T00:00:00`).toLocaleDateString()}.`);
+    const selectedServices = supporting.filter(([key]) => supportingItems.includes(key)).map(([, name]) => name);
+    if (selectedServices.length) sentences.push(`Supporting services: ${selectedServices.join(", ")}.`);
+    sentences.push("Confirm the commercial terms and complete fulfilment successfully.");
+    return sentences.join(" ");
+  }, [budget, journey, product, route.to, suggestedTitle, supportingItems, targetDate, trade.buyerMarket, trade.orderType, urgency]);
   useEffect(() => {
     if (!titleEdited && journey !== "HIRE_SERVICE") setTitle(suggestedTitle);
   }, [journey, suggestedTitle, titleEdited]);
@@ -355,7 +369,6 @@ export default function NewRequirementPage() {
     window.localStorage.setItem(DENSITY_STORAGE_KEY, next);
   };
   const routeRelevant =
-    journey === "BUY_PRODUCT" ||
     journey === "TRACK_EXISTING" ||
     category === "LOGISTICS" ||
     ["PACKAGING", "WAREHOUSE"].includes(category);
@@ -388,8 +401,8 @@ export default function NewRequirementPage() {
             : product.name.trim() &&
               Number(product.quantity) > 0 &&
               product.unit.trim()) &&
-          (journey !== "TRACK_EXISTING" ||
-            (route.from.trim() && route.to.trim())),
+          (journey !== "TRACK_EXISTING" || (route.from.trim() && route.to.trim())) &&
+          (journey !== "BUY_PRODUCT" || (trade.orderType && (!["IMPORT", "EXPORT"].includes(trade.orderType) || route.to.trim()) && (trade.orderType !== "EXPORT" || trade.buyerMarket))),
       );
     if (step === 3)
       return (
@@ -410,6 +423,7 @@ export default function NewRequirementPage() {
     category,
     customServiceName,
     product,
+    trade,
     route,
     parties,
     stages,
@@ -484,9 +498,22 @@ export default function NewRequirementPage() {
               },
         urgency: journey === "TRACK_EXISTING" ? "STANDARD" : urgency,
         targetDate: journey === "TRACK_EXISTING" ? null : targetDate || null,
-        route: routeRelevant ? route : {},
+        route:
+          journey === "BUY_PRODUCT"
+            ? { to: route.to.trim(), notes: route.notes.trim() }
+            : routeRelevant
+              ? route
+              : {},
         trade:
-          journey === "TRACK_EXISTING" ? { ...trade, responsibilities } : {},
+          journey === "TRACK_EXISTING"
+            ? { ...trade, responsibilities }
+            : journey === "BUY_PRODUCT"
+              ? {
+                  orderType: trade.orderType,
+                  buyerMarket:
+                    trade.orderType === "EXPORT" ? trade.buyerMarket : "",
+                }
+              : {},
         fulfilmentStrategy: strategy,
         identityVisibility:
           journey === "TRACK_EXISTING" ? "PRIVATE" : identityVisibility,
@@ -562,7 +589,7 @@ export default function NewRequirementPage() {
       setSubmitting(false);
     }
   };
-  const productBriefFields = (
+  const productCoreFields = (
     <>
       <div className="grid gap-4 md:grid-cols-4">
         <Autocomplete
@@ -674,6 +701,10 @@ export default function NewRequirementPage() {
           isRequired
         />
       </div>
+    </>
+  );
+  const productSuggestionFields = (
+    <>
       <Input
         label="Suggested requirement title"
         description={
@@ -868,7 +899,37 @@ export default function NewRequirementPage() {
                   {journey === "HIRE_SERVICE" && serviceBriefFields}
                   {journey !== "HIRE_SERVICE" ? (
                     <>
-                      {productBriefFields}
+                      {productCoreFields}
+                      {journey === "BUY_PRODUCT" && (
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <Select
+                            label="Trade type"
+                            placeholder="Choose Domestic, Import, or Export"
+                            selectedKeys={trade.orderType ? new Set([trade.orderType]) : new Set()}
+                            onSelectionChange={(keys) => {
+                              const orderType = String(Array.from(keys as Set<string>)[0] || "");
+                              setTrade({ ...trade, orderType, buyerMarket: orderType === "EXPORT" ? trade.buyerMarket : "" });
+                            }}
+                            isRequired
+                          >
+                            <SelectItem key="DOMESTIC">Domestic</SelectItem>
+                            <SelectItem key="IMPORT">Import</SelectItem>
+                            <SelectItem key="EXPORT">Export</SelectItem>
+                          </Select>
+                          {trade.orderType === "EXPORT" && (
+                            <Select
+                              label="Buyer market"
+                              placeholder="Choose the buyer market"
+                              selectedKeys={trade.buyerMarket ? new Set([trade.buyerMarket]) : new Set()}
+                              onSelectionChange={(keys) => setTrade({ ...trade, buyerMarket: String(Array.from(keys as Set<string>)[0] || "") })}
+                              isRequired
+                            >
+                              <SelectItem key="DOMESTIC_BUYER">Domestic buyer</SelectItem>
+                              <SelectItem key="INTERNATIONAL_BUYER">International buyer</SelectItem>
+                            </Select>
+                          )}
+                        </div>
+                      )}
                       {journey === "TRACK_EXISTING" && (
                         <div className="grid gap-4 md:grid-cols-3">
                           <Select
@@ -961,7 +1022,7 @@ export default function NewRequirementPage() {
                   )}
                   {journey !== "TRACK_EXISTING" && (
                     <>
-                      <div className="grid gap-4 md:grid-cols-3">
+                      <div className={`grid gap-4 ${journey === "BUY_PRODUCT" ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
                         <Input
                           type="number"
                           label="Indicative budget"
@@ -969,10 +1030,13 @@ export default function NewRequirementPage() {
                           onValueChange={(value) =>
                             setBudget({ ...budget, amount: value })
                           }
-                          startContent={
-                            <span className="text-xs">{budget.currency}</span>
-                          }
+                          startContent={journey === "BUY_PRODUCT" ? undefined : <span className="text-xs">{budget.currency}</span>}
                         />
+                        {journey === "BUY_PRODUCT" && (
+                          <Select label="Budget currency" selectedKeys={new Set([budget.currency])} onSelectionChange={(keys) => setBudget({ ...budget, currency: String(Array.from(keys as Set<string>)[0] || "INR") })}>
+                            {['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD'].map((currency) => <SelectItem key={currency}>{currency}</SelectItem>)}
+                          </Select>
+                        )}
                         <Select
                           label="Urgency"
                           selectedKeys={new Set([urgency])}
@@ -1039,6 +1103,20 @@ export default function NewRequirementPage() {
                       />
                     </div>
                   )}
+                  {journey === "BUY_PRODUCT" && trade.orderType && (
+                    <div className="rounded-2xl bg-default-50 p-5">
+                      <p className="mb-4 flex items-center gap-2 font-bold"><LuRoute /> Delivery location</p>
+                      <Input
+                        label={trade.orderType === "IMPORT" ? "Import destination" : trade.orderType === "EXPORT" ? "Export destination" : "Delivery destination (optional)"}
+                        placeholder="Country, port, city, or delivery location"
+                        value={route.to}
+                        onValueChange={(value) => setRoute({ ...route, from: "", to: value })}
+                        isRequired={["IMPORT", "EXPORT"].includes(trade.orderType)}
+                      />
+                      <Textarea className="mt-4" label="Delivery or handling notes" value={route.notes} onValueChange={(value) => setRoute({ ...route, from: "", notes: value })}/>
+                    </div>
+                  )}
+                  {journey !== "HIRE_SERVICE" && productSuggestionFields}
                 </CardBody>
               </Card>
               {journey === "BUY_PRODUCT" && (
@@ -1386,6 +1464,14 @@ export default function NewRequirementPage() {
                     </div>
                     <LuSparkles className="text-4xl text-obaol-500" />
                   </div>
+                  {journey === "BUY_PRODUCT" && (
+                    <div className="flex flex-wrap gap-2">
+                      <Chip size="sm" variant="flat">{nice(trade.orderType)}</Chip>
+                      {trade.orderType === "EXPORT" && <Chip size="sm" variant="bordered">{nice(trade.buyerMarket)}</Chip>}
+                      {route.to.trim() && <Chip size="sm" variant="bordered">Destination: {route.to.trim()}</Chip>}
+                      {budget.amount && Number(budget.amount) > 0 && <Chip size="sm" variant="bordered">Budget: {budget.currency} {Number(budget.amount).toLocaleString()}</Chip>}
+                    </div>
+                  )}
                   <div className="grid gap-4 md:grid-cols-3">
                     <div className="rounded-2xl bg-default-50 p-4">
                       <p className="text-xs font-bold uppercase text-default-400">

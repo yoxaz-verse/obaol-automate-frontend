@@ -10,6 +10,18 @@ export type RateRow = UnknownRecord & {
   isOrganic?: unknown;
   isIpmQuality?: unknown;
   isGiTagged?: unknown;
+  firstLiveAt?: unknown;
+  listingCycleStartedAt?: unknown;
+  listingPolicy?: {
+    state?: "DRAFT" | "PRICE_EDITABLE" | "CYCLE_LOCKED" | "CYCLE_EXPIRED";
+    canEditAll?: boolean;
+    canEditRate?: boolean;
+    canDelete?: boolean;
+    canToggleLive?: boolean;
+    canStartCycle?: boolean;
+    priceEditableUntil?: unknown;
+    cycleEndsAt?: unknown;
+  };
 };
 
 const asRecord = (value: unknown): UnknownRecord =>
@@ -78,10 +90,31 @@ export const canManageRate = (row: RateRow | null, context: {
   || (context.isSellingMode && (row.isOwnerView || row.isCatalogView))
 ));
 
-export const canDeleteRate = (row: RateRow, role: string, now: number, windowMs: number) => {
+export const canDeleteRate = (row: RateRow, role: string) => {
   if (role === "admin") return true;
-  const createdAt = new Date(String(row.createdAt || "")).getTime();
-  return Number.isFinite(createdAt) && now < createdAt + windowMs;
+  if (typeof row.listingPolicy?.canDelete === "boolean") return row.listingPolicy.canDelete;
+  return !row.firstLiveAt && !row.listingCycleStartedAt;
+};
+
+export const canEditRatePrice = (row: RateRow, role: string) =>
+  role === "admin" || row.listingPolicy?.canEditRate === true;
+
+export const listingPolicyMessage = (row: RateRow) => {
+  const policy = row.listingPolicy;
+  if (!policy || policy.state === "DRAFT") return "Draft listing — all fields can be edited";
+  if (policy.state === "PRICE_EDITABLE") {
+    const until = new Date(String(policy.priceEditableUntil || ""));
+    return Number.isFinite(until.getTime())
+      ? `Base rate editable until ${until.toLocaleString()}`
+      : "Base rate is editable during the first hour";
+  }
+  if (policy.state === "CYCLE_LOCKED") {
+    const ends = new Date(String(policy.cycleEndsAt || ""));
+    return Number.isFinite(ends.getTime())
+      ? `Price locked until ${ends.toLocaleString()}`
+      : "Price is locked for this cycle";
+  }
+  return "Cycle ended — take the listing offline, then publish again to open a new price window";
 };
 
 export const mergeVariantAndDisplayedOnce = (variantRates: unknown, displayedRates: unknown): RateRow[] => {

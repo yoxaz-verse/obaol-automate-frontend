@@ -43,7 +43,7 @@ test("product inquiries start with catalog-aware details and retain custom value
   assert.match(page, /allowsCustomValue/);
   assert.match(page, /productId: match\.product\.id/);
   assert.match(page, /variantId: match\.id/);
-  assert.match(page, /\{productBriefFields\}[\s\S]*Trade type/);
+  assert.match(page, /\{productCoreFields\}[\s\S]*Trade type/);
 });
 
 test("product inquiry suggestions stop after manual edits and require quantity", () => {
@@ -53,4 +53,23 @@ test("product inquiry suggestions stop after manual edits and require quantity",
   assert.match(page, /setDescriptionEdited\(true\)/);
   assert.match(page, /Number\(product\.quantity\) > 0/);
   assert.match(page, /product\.unit\.trim\(\)/);
+});
+
+test("buyer requirements use conditional trade, destination, and buyer-market rules", () => {
+  assert.match(page, /<SelectItem key="DOMESTIC">Domestic<\/SelectItem>/);
+  assert.match(page, /<SelectItem key="IMPORT">Import<\/SelectItem>/);
+  assert.match(page, /<SelectItem key="EXPORT">Export<\/SelectItem>/);
+  assert.match(page, /trade\.orderType === "EXPORT"[\s\S]*Buyer market/);
+  assert.match(page, /DOMESTIC_BUYER/);
+  assert.match(page, /INTERNATIONAL_BUYER/);
+  assert.match(page, /isRequired=\{\["IMPORT", "EXPORT"\]\.includes\(trade\.orderType\)\}/);
+  assert.match(page, /journey === "BUY_PRODUCT"[\s\S]*\{ to: route\.to\.trim\(\), notes: route\.notes\.trim\(\) \}/);
+});
+
+test("buyer budget and suggested outcome include meaningful optional values", () => {
+  for (const currency of ["INR", "USD", "EUR", "GBP", "AED", "SGD"]) assert.match(page, new RegExp(`['\"]${currency}['\"]`));
+  assert.match(page, /Indicative \$\{budget\.flexible \? "flexible " : ""\}budget/);
+  assert.match(page, /Urgency: \$\{nice\(urgency\)\}/);
+  assert.match(page, /Target date:/);
+  assert.match(page, /Supporting services:/);
 });

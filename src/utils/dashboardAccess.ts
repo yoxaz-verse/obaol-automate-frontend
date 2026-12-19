@@ -156,6 +156,7 @@ const DASHBOARD_ROUTE_INPUTS: DashboardRouteInput[] = [
   { path: "/dashboard/settings/mail", label: "Mail Connection", section: "Organization", roles: ["associate"], searchable: true, activeParent: "/dashboard/settings", requiredApprovalStates: ["APPROVED"] },
   { path: "/dashboard/settings/whatsapp", label: "WhatsApp Connection", section: "Organization", roles: featureFlags.associateWhatsappIntegration ? ["admin", "associate"] : ["admin"], searchable: true, activeParent: "/dashboard/settings", requiredApprovalStates: ["APPROVED"] },
   { path: "/dashboard/settings/storage", label: "AWS S3 Storage", section: "Organization", roles: ["admin"], searchable: true, activeParent: "/dashboard/settings" },
+  { path: "/dashboard/settings/listing-rulebook", label: "Listing Rulebook", section: "Organization", roles: ["admin"], searchable: true, activeParent: "/dashboard/settings" },
   { path: "/dashboard/profile", label: "Profile", section: "Organization", roles: ["admin", "associate", "operator", "team", "customer-support"], searchable: true, activeParent: "/dashboard/settings" },
   { path: "/dashboard/security", label: "Password & Security", section: "Organization", roles: ["admin", "associate", "operator", "team", "customer-support"], searchable: true, activeParent: "/dashboard/settings" },
 

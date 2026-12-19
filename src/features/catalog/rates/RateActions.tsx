@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { Button, Switch, Tooltip, useDisclosure } from "@nextui-org/react";
-import { FiCheckCircle, FiPlusCircle } from "react-icons/fi";
+import { Button, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Switch, Tooltip, useDisclosure } from "@nextui-org/react";
+import { FiCheckCircle, FiEdit3, FiPlusCircle } from "react-icons/fi";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { patchData } from "@/core/api/apiHandler";
 import { apiRoutesByRole } from "@/utils/tableValues";
@@ -58,6 +58,68 @@ export function LiveStatusToggle({
       />
       {layout === "stacked" && <p className={`m-0 p-0 text-[10px] font-bold leading-none ${selected ? "text-success-500" : "text-danger-500"}`}>{label.toUpperCase()}</p>}
     </div>
+  );
+}
+
+export type BaseRateEditActionProps = {
+  variantRate: RateRow & { rate?: unknown; rawBaseRate?: unknown; rawBasePrice?: unknown };
+  commissionPercent: number;
+  refetchData?: () => void;
+  apiEndpoint?: string;
+};
+
+export function BaseRateEditAction({
+  variantRate, commissionPercent, refetchData, apiEndpoint: endpoint,
+}: BaseRateEditActionProps) {
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const initialRate = Number(variantRate.rawBaseRate ?? variantRate.rawBasePrice ?? variantRate.rate ?? 0);
+  const [value, setValue] = useState(String(initialRate || ""));
+  const queryClient = useQueryClient();
+  useEffect(() => setValue(String(initialRate || "")), [initialRate]);
+  const baseRate = Number(value);
+  const finalPrice = Number.isFinite(baseRate)
+    ? Math.round((baseRate * (1 + commissionPercent / 100) + Number.EPSILON) * 100) / 100
+    : 0;
+  const mutation = useMutation({
+    mutationFn: () => patchData(`${endpoint || apiRoutesByRole.variantRate}/${String(variantRate._id)}`, { rate: baseRate }),
+    onSuccess: () => {
+      invalidateListingQueries(queryClient);
+      refetchData?.();
+      onClose();
+      showToastMessage({ type: "success", message: "Base rate updated.", position: "top-right" });
+    },
+    onError: (error: unknown) => showToastMessage({
+      type: "error",
+      message: normalizeApiError(error, "Unable to update the base rate.").message,
+      position: "top-right",
+    }),
+  });
+
+  return (
+    <>
+      <Tooltip content="Edit base rate" closeDelay={0}>
+        <Button isIconOnly size="sm" variant="flat" color="warning" onPress={onOpen} aria-label="Edit base rate" className={LISTING_ACTION_CLASS}>
+          <FiEdit3 size={17} />
+        </Button>
+      </Tooltip>
+      <Modal isOpen={isOpen} onClose={onClose} placement="center">
+        <ModalContent>
+          <ModalHeader>Edit live listing price</ModalHeader>
+          <ModalBody>
+            <p className="text-sm text-default-500">Only the base rate changes. The listing stays live and its 24-hour cycle does not restart.</p>
+            <Input label="Base rate" type="number" min="0.01" step="0.01" value={value} onValueChange={setValue} startContent={<span>₹</span>} />
+            <div className="rounded-xl border border-default-200 bg-default-50 p-4 text-sm">
+              <p className="text-default-500">Final price including {commissionPercent}% commission</p>
+              <p className="mt-1 text-xl font-semibold">₹{finalPrice.toFixed(2)}</p>
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <Button variant="light" onPress={onClose}>Cancel</Button>
+            <Button color="warning" isLoading={mutation.isPending} isDisabled={!Number.isFinite(baseRate) || baseRate <= 0} onPress={() => mutation.mutate()}>Save base rate</Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    </>
   );
 }
 

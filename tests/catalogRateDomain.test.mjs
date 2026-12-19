@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   buildSampleRequestPayload,
   canDeleteRate,
+  canEditRatePrice,
   canManageRate,
   extractClassifications,
   mergeVariantAndDisplayedOnce,
@@ -20,10 +21,11 @@ test("applies listing ownership and deletion policies", () => {
   assert.equal(canManageRate({ companyId: "c1" }, { role: "operator", isOperator: true, isSellingMode: false }), true);
   assert.equal(canManageRate({ isMarketplaceView: true }, { role: "operator", isOperator: true, isSellingMode: false }), false);
   assert.equal(canManageRate({ isOwnerView: true }, { role: "associate", isOperator: false, isSellingMode: true }), true);
-  const createdAt = "2026-10-23T10:00:00.000Z";
-  assert.equal(canDeleteRate({ createdAt }, "associate", Date.parse(createdAt) + 3_599_999, 3_600_000), true);
-  assert.equal(canDeleteRate({ createdAt }, "associate", Date.parse(createdAt) + 3_600_000, 3_600_000), false);
-  assert.equal(canDeleteRate({}, "admin", Date.now(), 0), true);
+  assert.equal(canDeleteRate({ listingPolicy: { canDelete: true } }, "associate"), true);
+  assert.equal(canDeleteRate({ listingPolicy: { canDelete: false } }, "associate"), false);
+  assert.equal(canDeleteRate({}, "admin"), true);
+  assert.equal(canEditRatePrice({ listingPolicy: { canEditRate: true } }, "associate"), true);
+  assert.equal(canEditRatePrice({ listingPolicy: { canEditRate: false } }, "associate"), false);
 });
 
 test("merges personalized displayed rates without duplicate base listings", () => {

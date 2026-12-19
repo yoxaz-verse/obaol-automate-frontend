@@ -23,29 +23,72 @@ export const HERO_STAGES = [
   { id: "buyer-approval", label: "Buyer Receipt & Approval", message: "The buyer receives the commodity, confirms specifications, and completes the handoff.", src: "/images/hero-bulk-execution-v7.webp", deliverable: "Destination acceptance and delivery record", phase: "Receive" },
 ] as const satisfies readonly HeroStage[];
 
+const heroProof = [
+  { value: "10", label: "connected execution stages" },
+  { value: "3", label: "participant groups aligned" },
+  { value: "1", label: "shared operating record" },
+] as const;
+
+const phaseSummary = [
+  { number: "01", label: "Plan", detail: "Source & align" },
+  { number: "02", label: "Verify", detail: "Inspect & document" },
+  { number: "03", label: "Move", detail: "Prepare & transport" },
+  { number: "04", label: "Receive", detail: "Accept & close" },
+] as const;
+
 export default function HeroSectionServer() {
   return (
-    <section className="home-hero border-b border-[var(--public-border)] bg-[var(--public-bg)]">
-      <div className="public-layout-container grid gap-10 px-6 py-12 sm:px-12 sm:py-16 lg:grid-cols-[minmax(0,0.92fr)_minmax(28rem,1.08fr)] lg:items-center lg:gap-16 lg:py-20">
-        <div className="max-w-3xl">
-          <p className="home-kicker">One platform · every trade role</p>
-          <h1 className="mt-5 max-w-[14ch] text-4xl font-extrabold leading-[1.02] tracking-[-0.045em] text-brand-abyssal dark:text-brand-palladian sm:text-5xl lg:text-[4rem]">
+    <section className="home-hero relative overflow-hidden border-b border-[var(--public-border)] bg-[var(--public-bg)]">
+      <div className="home-hero-grid pointer-events-none absolute inset-0 opacity-45" aria-hidden="true" />
+      <div className="public-layout-container relative grid gap-12 px-6 py-12 sm:px-12 sm:py-16 lg:grid-cols-[minmax(0,0.86fr)_minmax(30rem,1.14fr)] lg:items-center lg:gap-14 lg:py-20 xl:gap-20">
+        <div className="max-w-3xl lg:py-4">
+          <div className="flex items-center gap-3">
+            <span className="h-px w-8 bg-brand-truffle dark:bg-brand-flame" aria-hidden="true" />
+            <p className="home-kicker">One platform · every trade role</p>
+          </div>
+          <h1 className="mt-6 max-w-[13ch] text-4xl font-extrabold leading-[1.01] tracking-[-0.05em] text-brand-abyssal dark:text-brand-palladian sm:text-5xl lg:text-[4rem] xl:text-[4.45rem]">
             The B2B Bulk Trade Execution Platform.
           </h1>
-          <p className="mt-6 max-w-2xl text-lg font-medium leading-relaxed text-foreground/75 sm:text-xl">
-            OBAOL gives buyers, suppliers, and execution partners one shared system for domestic and international agricultural commodity trade.
+          <p className="mt-6 max-w-[38rem] text-lg font-medium leading-relaxed text-foreground/72 sm:text-xl">
+            OBAOL connects buyers, suppliers, and execution partners across sourcing, verification, documentation, and logistics—so every handoff moves through one accountable workflow.
           </p>
           <HeroCTA />
+
+          <dl className="mt-10 grid max-w-[42rem] grid-cols-3 border-y border-[var(--public-border)]">
+            {heroProof.map((item, index) => (
+              <div key={item.label} className="border-r border-[var(--public-border)] px-3 py-4 first:pl-0 last:border-r-0 last:pr-0 sm:px-5 sm:py-5">
+                <dt className="text-[10px] font-bold uppercase leading-snug tracking-[0.12em] text-foreground/50 sm:text-xs">{item.label}</dt>
+                <dd className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-foreground sm:text-3xl">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        <figure className="relative overflow-hidden rounded-2xl border border-[var(--public-border)] bg-brand-abyssal">
-          <div className="relative aspect-[5/4] sm:aspect-[4/3]">
-            <Image src="/images/hero-bulk-execution-v7.webp" alt="Bulk commodity trade operations coordinated across sourcing, verification, and logistics" fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+        <figure className="relative lg:pl-5 lg:pt-5">
+          <div className="absolute left-0 top-0 hidden h-[calc(100%-1.25rem)] w-[calc(100%-1.25rem)] border border-brand-truffle/35 lg:block dark:border-brand-flame/35" aria-hidden="true" />
+          <div className="relative overflow-hidden rounded-2xl border border-[var(--public-border)] bg-brand-abyssal shadow-[0_24px_60px_-40px_rgba(27,38,50,0.75)]">
+            <div className="relative aspect-[5/4] sm:aspect-[16/11]">
+              <Image src="/images/hero-bulk-execution-v7.webp" alt="Bulk commodity trade operations coordinated across sourcing, verification, and logistics" fill priority sizes="(min-width: 1024px) 54vw, 100vw" className="object-cover" />
+              <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-brand-abyssal/85 to-transparent px-5 pb-14 pt-5 text-brand-palladian">
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em]">OBAOL execution model</span>
+                <span className="rounded-full border border-white/30 bg-brand-abyssal/55 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] backdrop-blur-sm">10 connected stages</span>
+              </div>
+              <div className="absolute bottom-4 left-4 max-w-[17rem] border-l-2 border-brand-flame bg-brand-abyssal/88 px-4 py-3 text-brand-palladian backdrop-blur-md sm:bottom-5 sm:left-5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-flame">Shared execution record</p>
+                <p className="mt-1 text-sm font-bold leading-snug">Every stage keeps its owner, evidence, and next handoff visible.</p>
+              </div>
+            </div>
+
+            <figcaption className="grid grid-cols-2 border-t border-white/15 bg-brand-abyssal text-brand-palladian sm:grid-cols-4">
+              {phaseSummary.map((phase) => (
+                <div key={phase.label} className="border-b border-r border-white/15 px-4 py-4 even:border-r-0 sm:border-b-0 sm:even:border-r sm:last:border-r-0">
+                  <span className="text-[9px] font-bold tabular-nums tracking-[0.16em] text-brand-flame">{phase.number}</span>
+                  <p className="mt-1 text-sm font-extrabold">{phase.label}</p>
+                  <p className="mt-0.5 text-[10px] font-medium text-brand-palladian/55">{phase.detail}</p>
+                </div>
+              ))}
+            </figcaption>
           </div>
-          <figcaption className="grid gap-2 border-t border-white/15 bg-brand-abyssal px-5 py-4 text-brand-palladian sm:grid-cols-[1fr_auto] sm:items-center">
-            <span className="text-sm font-bold">A visible operating record from requirement to receipt</span>
-            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-palladian/60">India-first · export-ready</span>
-          </figcaption>
         </figure>
       </div>
     </section>

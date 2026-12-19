@@ -97,6 +97,15 @@
   text-wrap: balance;
 }
 
+.obaol-public .home-hero-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--public-border) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--public-border) 30%, transparent) 1px, transparent 1px);
+  background-position: center;
+  background-size: 88px 88px;
+  mask-image: linear-gradient(to bottom, black, transparent 88%);
+}
+
 .obaol-public .home-section { content-visibility: auto; contain-intrinsic-size: 760px; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -101,7 +101,7 @@ test("homepage hero leads with one coordinated platform while preserving registr
 
   for (const phrase of [
     "One platform · every trade role",
-    "buyers, suppliers, and execution partners one shared system",
+    "OBAOL connects buyers, suppliers, and execution partners across sourcing, verification, documentation, and logistics",
   ]) assert.equal(hero.includes(phrase), true);
   assert.equal(hero.includes("/images/hero-bulk-execution-v7.webp"), true);
   assert.equal(hero.includes('from "next/image"'), true);

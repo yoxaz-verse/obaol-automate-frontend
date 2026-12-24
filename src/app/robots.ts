@@ -24,6 +24,7 @@ export default function robots(): MetadataRoute.Robots {
           "/faq",
           "/privacy-policy",
           "/terms-and-conditions",
+          "/delete-account",
           "/disclaimer",
           "/trust",
         ],

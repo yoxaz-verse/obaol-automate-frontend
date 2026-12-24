@@ -54,7 +54,7 @@ export default function PhoneField({
   return (
     <div className={`w-full ${className || ""}`}>
       {label && showVisualLabel && (
-        <div data-onboarding-phone-label className="mb-1.5 px-2 text-[10px] font-black uppercase tracking-widest text-default-400">
+        <div data-onboarding-phone-label className="mb-1.5 px-2 text-[10px] font-black uppercase tracking-widest text-foreground/80">
           {label}
           {isRequired ? <span aria-hidden="true" className="ml-0.5 text-danger">*</span> : null}
         </div>
@@ -73,7 +73,7 @@ export default function PhoneField({
             autoComplete: "off",
             classNames: {
               inputWrapper: "shadow-none bg-transparent border-none min-h-[44px] h-[44px] px-3 ring-0 outline-none data-[focus=true]:bg-obaol-500/5 group-data-[focus=true]:border-none shadow-none",
-              input: "text-xs font-black tracking-widest selection:bg-obaol-500/20 selection:text-obaol-600 outline-none ring-0",
+              input: "text-xs font-black tracking-widest text-foreground selection:bg-obaol-500/20 selection:text-obaol-600 outline-none ring-0",
             }
           }}
           disabledKeys={[]}
@@ -117,7 +117,7 @@ export default function PhoneField({
             className="w-full"
             classNames={{
               inputWrapper: "bg-transparent border-none min-h-[44px] h-[44px] px-4 shadow-none ring-0 outline-none data-[focus=true]:bg-obaol-500/5 group-data-[focus=true]:border-none shadow-none",
-              input: "text-sm font-black tracking-widest placeholder:text-default-300 selection:bg-obaol-500/30 selection:text-obaol-600 outline-none ring-0",
+              input: "text-sm font-black tracking-widest text-foreground placeholder:text-default-500 selection:bg-obaol-500/30 selection:text-obaol-600 outline-none ring-0",
             }}
             onValueChange={(next) => {
               const national = String(next || "").replace(/\D/g, "");

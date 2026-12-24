@@ -1073,7 +1073,10 @@ html {
   color: #334155 !important;
 }
 
-.dark .onboarding-form [data-slot="label"] { color: #e2e8f0 !important; }
+.dark .onboarding-form [data-slot="label"],
+.dark .onboarding-form [data-onboarding-phone-label] {
+  color: #e2e8f0 !important;
+}
 
 .onboarding-form :is(input, textarea) {
   font-size: .9375rem !important;

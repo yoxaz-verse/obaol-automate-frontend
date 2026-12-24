@@ -1593,40 +1593,48 @@ export default function AssociateOnboardingForm({ mode = "auth" }: { mode?: "aut
 
                   <div className="md:col-span-2">
                     <div className={`rounded-xl border p-4 transition-colors ${errors.legalConsent ? "border-danger-500 bg-danger-500/5" : "border-default-200 bg-content1/40"}`}>
-                      <Checkbox
-                        isSelected={hasAcceptedLegalTerms}
-                        isRequired
-                        onValueChange={(isSelected) => {
-                          setHasAcceptedLegalTerms(isSelected);
-                          if (isSelected && errors.legalConsent) {
-                            setErrors((prev) => ({ ...prev, legalConsent: "" }));
-                          }
-                        }}
-                        isInvalid={Boolean(errors.legalConsent)}
-                        aria-describedby={errors.legalConsent ? "associate-legal-consent-error" : undefined}
-                        classNames={{ label: "text-sm leading-6 text-foreground/80" }}
-                      >
-                        I agree to the{" "}
-                        <Link
-                          href="/terms-and-conditions"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(event) => event.stopPropagation()}
-                          className="font-semibold text-obaol-600 underline underline-offset-2"
-                        >
-                          Terms &amp; Conditions
-                        </Link>{" "}
-                        and{" "}
-                        <Link
-                          href="/privacy-policy"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(event) => event.stopPropagation()}
-                          className="font-semibold text-obaol-600 underline underline-offset-2"
-                        >
-                          Privacy Policy
-                        </Link><span aria-hidden="true" className="ml-0.5 text-danger">*</span>
-                      </Checkbox>
+                      <div className="flex items-start gap-2.5">
+                        <Checkbox
+                          id="associate-legal-consent-checkbox"
+                          aria-label="Agree to Terms and Conditions and Privacy Policy"
+                          isSelected={hasAcceptedLegalTerms}
+                          isRequired
+                          onValueChange={(isSelected) => {
+                            setHasAcceptedLegalTerms(isSelected);
+                            if (isSelected && errors.legalConsent) {
+                              setErrors((prev) => ({ ...prev, legalConsent: "" }));
+                            }
+                          }}
+                          isInvalid={Boolean(errors.legalConsent)}
+                          aria-describedby={errors.legalConsent ? "associate-legal-consent-error" : undefined}
+                          className="shrink-0 pt-0.5"
+                        />
+                        <p className="text-sm leading-6 text-foreground/85">
+                          <label htmlFor="associate-legal-consent-checkbox" className="cursor-pointer select-none">
+                            I agree to the{" "}
+                          </label>
+                          <Link
+                            href="/terms-and-conditions"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-obaol-600 underline underline-offset-4 transition-colors hover:text-obaol-500 dark:text-obaol-400"
+                          >
+                            Terms &amp; Conditions
+                          </Link>{" "}
+                          <label htmlFor="associate-legal-consent-checkbox" className="cursor-pointer select-none">
+                            and{" "}
+                          </label>
+                          <Link
+                            href="/privacy-policy"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-obaol-600 underline underline-offset-4 transition-colors hover:text-obaol-500 dark:text-obaol-400"
+                          >
+                            Privacy Policy
+                          </Link>
+                          <span aria-hidden="true" className="ml-0.5 text-danger">*</span>
+                        </p>
+                      </div>
                       {errors.legalConsent ? (
                         <p id="associate-legal-consent-error" className="mt-2 pl-7 text-xs font-semibold text-danger-500">
                           {errors.legalConsent}

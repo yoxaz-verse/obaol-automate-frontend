@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/trade-finance`, priority: 0.8, changeFrequency: "monthly" },
     { url: `${baseUrl}/privacy-policy`, priority: 0.5, changeFrequency: "yearly" },
     { url: `${baseUrl}/terms-and-conditions`, priority: 0.5, changeFrequency: "yearly" },
+    { url: `${baseUrl}/delete-account`, priority: 0.4, changeFrequency: "yearly" },
     { url: `${baseUrl}/disclaimer`, priority: 0.4, changeFrequency: "yearly" },
     { url: `${baseUrl}/trust`, priority: 0.6, changeFrequency: "monthly" },
   ];

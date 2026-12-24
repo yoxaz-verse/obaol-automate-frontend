@@ -2,7 +2,7 @@
 
 import { useContext } from "react";
 import Link from "next/link";
-import { FiArrowRight, FiBell, FiBookOpen, FiBriefcase, FiCommand, FiDatabase, FiEdit3, FiLock, FiMail, FiSettings, FiUser } from "react-icons/fi";
+import { FiArrowRight, FiBell, FiBookOpen, FiBriefcase, FiCommand, FiDatabase, FiEdit3, FiLock, FiMail, FiSettings, FiTrash2, FiUser } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import PageHeader from "@/components/ui/PageHeader";
 import { DashboardPage, DashboardPanel, DashboardSectionHeader } from "@/components/dashboard/DashboardUI";
@@ -82,6 +82,13 @@ const settingsLinks = [
     description: "Customize the quick commands used to navigate your dashboard.",
     href: "/dashboard/shortcuts",
     icon: FiCommand,
+    associateOnly: false,
+  },
+  {
+    title: "Account & Data Deletion",
+    description: "Request permanent deletion of your account or selective removal of personal data.",
+    href: "/delete-account",
+    icon: FiTrash2,
     associateOnly: false,
   },
 ];

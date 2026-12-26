@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FaApple, FaWindows } from "react-icons/fa";
+import { FaApple, FaAppStore, FaAppStoreIos, FaGooglePlay, FaWindows } from "react-icons/fa";
 import { FiArrowDown, FiArrowRight, FiGlobe, FiShield } from "react-icons/fi";
 
 const WINDOWS_DOWNLOAD_URL = process.env.NEXT_PUBLIC_WINDOWS_DESKTOP_URL
@@ -16,6 +16,14 @@ function trackDownload(platform: DownloadPlatform) {
   const windowWithDataLayer = window as Window & { dataLayer?: Array<Record<string, unknown>> };
   windowWithDataLayer.dataLayer?.push(event);
 }
+
+const platforms = [
+  { label: "App Store", icon: FaAppStoreIos },
+  { label: "Google Play Store", icon: FaGooglePlay },
+  { label: "Mac App Store", icon: FaAppStore },
+  { label: "macOS", icon: FaApple },
+  { label: "Windows", icon: FaWindows },
+];
 
 const downloads = [
   {
@@ -58,6 +66,15 @@ export default function DesktopDownloadSection() {
             Install the desktop beta for workspace notifications, or continue securely in your browser.
           </p>
         </div>
+
+        <ul aria-label="Platforms and app stores" className="mt-4 flex flex-wrap gap-2 md:mt-6">
+          {platforms.map(({ label, icon: Icon }) => (
+            <li key={label} className="inline-flex items-center gap-2 rounded-lg border border-default-200 bg-background/80 px-3 py-2 text-xs font-semibold text-foreground">
+              <Icon aria-hidden="true" className="text-base" />
+              {label}
+            </li>
+          ))}
+        </ul>
 
         <div className="mt-4 grid gap-2.5 md:mt-7 md:grid-cols-3 md:gap-4">
           <article className={`${cardClassName} order-1 md:order-3`}>

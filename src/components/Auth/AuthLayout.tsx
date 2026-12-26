@@ -254,9 +254,9 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, subtitle, children, topC
 
                 {/* Right side: account form */}
                 <div className="auth-scroll-region relative flex min-h-screen min-h-[100dvh] w-full flex-col overflow-y-auto bg-transparent custom-scrollbar lg:w-7/12">
-                    <div className={`relative z-10 flex flex-grow justify-center p-4 lg:px-8 lg:pb-8 xl:px-10 xl:pb-10 ${stableContentTop ? "items-start lg:pt-[clamp(4rem,14vh,10rem)]" : "items-center lg:pt-8 xl:pt-10"}`}>
+                    <div className={`relative z-10 flex flex-grow justify-center p-4 lg:px-8 lg:pb-8 xl:px-10 xl:pb-10 ${stableContentTop ? "items-start py-6 lg:pt-[clamp(4rem,14vh,10rem)]" : "items-center lg:pt-8 xl:pt-10"}`}>
                         <div
-                            className={`w-full ${cardMaxWidthClass} relative`}
+                            className={`w-full ${cardMaxWidthClass} relative ${stableContentTop ? "my-auto lg:my-0" : ""}`}
                         >
                             {/* Card Decoration */}
                             <div className="absolute left-1/2 top-0 -z-10 hidden h-[120%] w-[120%] -translate-x-1/2 rounded-full bg-obaol-500/[0.04] blur-[120px] lg:block" />
@@ -274,7 +274,13 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, subtitle, children, topC
                                     <div className="absolute right-0 top-0 -mr-20 -mt-20 hidden h-40 w-40 rounded-full bg-obaol-500/10 opacity-0 blur-[80px] transition-opacity duration-1000 group-hover:opacity-100 lg:block" />
 
                                     {onboarding && leftPanel && <MobileOnboardingGuidance leftPanel={leftPanel} />}
-                                    <div className="relative mb-4">
+                                    {stableContentTop && (
+                                        <div className="mx-auto mb-6 flex w-fit justify-center lg:hidden">
+                                            <Image src="/logo-dark.png" alt="OBAOL" width={144} height={40} className="hidden h-auto object-contain dark:block" />
+                                            <Image src="/logo-light.png" alt="OBAOL" width={144} height={40} className="h-auto object-contain dark:hidden" />
+                                        </div>
+                                    )}
+                                    <div className={`relative mb-4 ${stableContentTop ? "text-center lg:text-left" : ""}`}>
                                         <h1 className="text-2xl font-bold leading-none tracking-tight text-brand-abyssal dark:text-foreground lg:text-3xl">
                                             {title}
                                         </h1>

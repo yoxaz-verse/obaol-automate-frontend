@@ -397,3 +397,53 @@ test("typing and feedback updates do not move the auth controls", async ({ page 
   expect(await email.boundingBox()).toEqual(initialEmail);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("the mobile shell starts Google only after tapping its native button", async ({ browser }, testInfo) => {
+  const context = await browser.newContext({
+    baseURL: testInfo.project.use.baseURL,
+    userAgent: "Mozilla/5.0 OBAOL-Mobile/1.0",
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    const page = await context.newPage();
+    await page.route(/\/verify-token(?:\?.*)?$/, (route) => route.fulfill({ status: 401, json: { success: false } }));
+    let webGoogleRequests = 0;
+    await page.route("https://accounts.google.com/gsi/client", (route) => {
+      webGoogleRequests += 1;
+      return route.abort();
+    });
+    await page.goto("/auth");
+    const google = page.getByRole("button", { name: "Continue with Google" });
+    await expect(google).toBeVisible();
+    await expect(page.getByRole("img", { name: "OBAOL", exact: true }).filter({ visible: true })).toBeVisible();
+    expect(webGoogleRequests).toBe(0);
+    await expect(page.getByLabel("Email address")).not.toBeFocused();
+    const card = await page.getByTestId("auth-card").boundingBox();
+    expect(Math.abs(card.y + card.height / 2 - 422)).toBeLessThan(12);
+
+    // The WebView bridge can appear after the page has rendered.
+    await page.evaluate(() => {
+      window.nativeAuthCalls = [];
+      window.flutter_inappwebview = {
+        callHandler(name, payload) {
+          window.nativeAuthCalls.push({ name, payload });
+          return Promise.resolve({ ok: false, error: "Sign-in was cancelled." });
+        },
+      };
+    });
+    await google.click();
+    await expect(page.getByTestId("auth-status-region")).toHaveText("Sign-in was cancelled.");
+    expect(await page.evaluate(() => window.nativeAuthCalls)).toEqual([
+      { name: "obaolAuth", payload: { provider: "google", role: "Associate", intent: "login", rememberMe: true } },
+    ]);
+    await expect(page).toHaveURL(/\/auth$/);
+    expect(webGoogleRequests).toBe(0);
+
+    await page.setViewportSize({ width: 390, height: 320 });
+    const email = page.getByLabel("Email address");
+    await email.focus();
+    await expect(email).toBeInViewport();
+  } finally {
+    await context.close();
+  }
+});

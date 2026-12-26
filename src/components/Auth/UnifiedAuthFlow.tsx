@@ -10,13 +10,13 @@ import { postData } from "@/core/api/apiHandler";
 import { clearGoogleButton, loadGoogleGsi, renderGoogleButton } from "@/utils/googleGsi";
 import { AuthMode, AuthStatus, PublicAuthRole, authDestination, formatAuthCountdown, isValidEmail, normalizeAuthError, safeDashboardReturnTo } from "@/utils/unifiedAuth";
 import AuthLayout from "./AuthLayout";
-import { isObaolMobileShell } from "@/utils/mobileAuthBridge";
+import { isObaolMobileShell, requestMobileAuth } from "@/utils/mobileAuthBridge";
 
 type Stage = "email" | "methods" | "role" | "otp";
 type PostAuthPhase = "idle" | "verifying" | "redirecting" | "delayed";
 type Props = { initialMode?: AuthMode; initialRole?: PublicAuthRole; prefill?: string; intent?: string; returnTo?: string };
 
-const fieldClass = "h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-brand-abyssal outline-none transition focus:border-obaol-500 focus:ring-2 focus:ring-obaol-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:bg-white/[0.04] dark:text-brand-palladian";
+const fieldClass = "h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-brand-abyssal outline-none lg:text-sm transition focus:border-obaol-500 focus:ring-2 focus:ring-obaol-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:bg-white/[0.04] dark:text-brand-palladian";
 const primaryClass = "inline-flex h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-obaol-400 to-obaol-600 px-5 text-sm font-black text-obaol-950 shadow-lg shadow-obaol-500/15 transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obaol-500 disabled:cursor-not-allowed disabled:opacity-55";
 const secondaryClass = "inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 transition hover:border-obaol-500/60 hover:bg-obaol-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obaol-500 disabled:opacity-55 dark:border-white/15 dark:bg-white/[0.03] dark:text-white dark:hover:bg-white/[0.07]";
 
@@ -41,6 +41,8 @@ export default function UnifiedAuthFlow({ initialRole = "Associate", prefill = "
   const [googleReady, setGoogleReady] = useState(false);
   const [googleError, setGoogleError] = useState("");
   const [pendingGoogleCredential, setPendingGoogleCredential] = useState("");
+  const [mobileShell, setMobileShell] = useState<boolean | null>(null);
+  const [nativeGoogleSignup, setNativeGoogleSignup] = useState(false);
   const [isDesktopApp, setIsDesktopApp] = useState(false);
   const [postAuthPhase, setPostAuthPhase] = useState<PostAuthPhase>("idle");
   const [redirectDestination, setRedirectDestination] = useState("/dashboard");
@@ -92,11 +94,14 @@ export default function UnifiedAuthFlow({ initialRole = "Associate", prefill = "
   }, [postAuthPhase]);
 
   useEffect(() => {
-    emailRef.current?.focus();
+    if (emailRef.current) setEmail(emailRef.current.value);
+    const isMobile = isObaolMobileShell();
+    setMobileShell(isMobile);
+    if (!isMobile && window.matchMedia("(min-width: 1024px)").matches) emailRef.current?.focus();
     try { setPasskeySupported(browserSupportsWebAuthn()); } catch { setPasskeySupported(false); }
     const desktopApp = typeof window !== "undefined" && Boolean(window.obaolDesktop?.isDesktop);
     setIsDesktopApp(desktopApp);
-    if (desktopApp || isObaolMobileShell()) {
+    if (desktopApp || isMobile) {
       setRememberMe(true);
     }
   }, []);
@@ -164,8 +169,32 @@ export default function UnifiedAuthFlow({ initialRole = "Associate", prefill = "
     }
   };
 
+  const handleNativeGoogle = async (intent: "login" | "register") => {
+    if (isBusy) return;
+    setBusy("google");
+    setStatus(null);
+    try {
+      const result = await requestMobileAuth({ provider: "google", role, intent, rememberMe });
+      if (result.ok === true) return; // The native shell installs the session and opens the next page.
+      if (intent === "login" && result.code === "ACCOUNT_NOT_FOUND") {
+        setNativeGoogleSignup(true);
+        setMode("signup");
+        setEmail("");
+        setStage("role");
+        setStatus({ tone: "info", message: "Choose an account type to continue with Google." });
+      } else {
+        setStatus({ tone: "error", message: result.error });
+      }
+    } catch {
+      setStatus({ tone: "error", message: "Google sign-in could not be completed. Please try again." });
+    } finally {
+      setBusy("");
+    }
+  };
+
   const startNewAccount = async () => {
     if (isBusy) return;
+    if (nativeGoogleSignup) return handleNativeGoogle("register");
     setBusy("signup");
     setStatus(null);
     try {
@@ -302,7 +331,7 @@ export default function UnifiedAuthFlow({ initialRole = "Associate", prefill = "
   }, [finishAuthentication, redirectExistingAccountToSignIn]);
 
   useEffect(() => {
-    if (!googleClientId || stage !== "email") return;
+    if (mobileShell !== false || !googleClientId || stage !== "email") return;
     let active = true;
     loadGoogleGsi().then(async () => {
       if (!active) return;
@@ -310,7 +339,7 @@ export default function UnifiedAuthFlow({ initialRole = "Associate", prefill = "
       await renderGoogleButton({ containerId: googleContainerId, clientId: googleClientId, width: 340, maxRetries: 6, retryDelayMs: 120, callback: handleGoogleCredential });
     }).catch(() => active && setGoogleError("Google sign-in is temporarily unavailable."));
     return () => { active = false; clearGoogleButton(googleContainerId); };
-  }, [googleClientId, handleGoogleCredential, stage]);
+  }, [googleClientId, handleGoogleCredential, mobileShell, stage]);
 
   const otpRemaining = otpExpiresAt - now;
   const resendRemaining = resendAt - now;
@@ -369,10 +398,14 @@ export default function UnifiedAuthFlow({ initialRole = "Associate", prefill = "
               <label htmlFor={emailId} className="mb-2 block text-xs font-bold text-slate-700 dark:text-white/70">Email address</label>
               <input ref={emailRef} id={emailId} className={fieldClass} type="email" value={email} autoComplete="email webauthn" placeholder="name@example.com" disabled={isBusy} onChange={(event) => { setEmail(event.target.value); setStatus(null); }} required />
             </div>
-            <button data-testid="auth-submit" className={primaryClass} disabled={isBusy || !isValidEmail(email)} type="submit">{busy === "identify" ? "Checking…" : "Continue with email"}</button>
+            <button data-testid="auth-submit" className={primaryClass} disabled={mobileShell === null || isBusy || !isValidEmail(email)} type="submit">{busy === "identify" ? "Checking…" : "Continue with email"}</button>
             <div className="relative py-0.5 text-center text-[10px] font-bold uppercase tracking-widest text-slate-400 lg:py-1"><span className="relative z-10 lg:bg-white lg:px-3 lg:dark:bg-content1">or</span><span className="absolute left-0 top-1/2 hidden h-px w-full bg-slate-200 dark:bg-white/10 lg:block" /></div>
             <div className="min-h-[52px] lg:rounded-xl lg:border lg:border-slate-200 lg:p-1.5 lg:dark:border-white/10">
-              {googleClientId ? <><div id={googleContainerId} data-testid="google-auth-button" className="mx-auto flex min-h-10 w-full max-w-[340px] justify-center overflow-hidden rounded-full" />{!googleReady && !googleError && <div className="mx-auto h-10 max-w-[340px] animate-pulse rounded-full bg-slate-100 dark:bg-white/[0.05]" />}</> : <p className="py-3 text-center text-xs text-slate-500">Google sign-in is not configured.</p>}
+              {mobileShell === true ? (
+                <button type="button" data-testid="google-auth-button" className={`${secondaryClass} mx-auto flex max-w-[340px] rounded-full text-sm`} disabled={isBusy} onClick={() => void handleNativeGoogle("login")}>
+                  {busy === "google" ? "Opening Google…" : "Continue with Google"}
+                </button>
+              ) : mobileShell === null ? null : googleClientId ? <><div id={googleContainerId} data-testid="google-auth-button" className="mx-auto flex min-h-10 w-full max-w-[340px] justify-center overflow-hidden rounded-full" />{!googleReady && !googleError && <div className="mx-auto h-10 max-w-[340px] animate-pulse rounded-full bg-slate-100 dark:bg-white/[0.05]" />}</> : <p className="py-3 text-center text-xs text-slate-500">Google sign-in is not configured.</p>}
               {googleError && <p className="py-2 text-center text-xs text-red-600">{googleError}</p>}
             </div>
           </form>
@@ -380,7 +413,7 @@ export default function UnifiedAuthFlow({ initialRole = "Associate", prefill = "
 
         {stage === "role" && (
           <div className="space-y-4" data-testid="account-type-step">
-            <button type="button" onClick={() => { setStage("email"); setMode("signin"); setPendingGoogleCredential(""); setStatus(null); }} className="inline-flex items-center gap-2 text-xs font-bold text-obaol-700 dark:text-obaol-300"><FiArrowLeft /> Change email</button>
+            <button type="button" onClick={() => { setStage("email"); setMode("signin"); setPendingGoogleCredential(""); setNativeGoogleSignup(false); setStatus(null); }} className="inline-flex items-center gap-2 text-xs font-bold text-obaol-700 dark:text-obaol-300"><FiArrowLeft /> {nativeGoogleSignup ? "Back to sign-in" : "Change email"}</button>
             {email && <div className="rounded-xl border border-slate-200 px-4 py-3 dark:border-white/10"><span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Creating an account for</span><span className="block truncate text-sm font-bold">{email}</span></div>}
             <fieldset>
               <legend className="mb-2 text-xs font-black uppercase tracking-wider text-slate-600 dark:text-white/65">Account type</legend>
@@ -394,7 +427,7 @@ export default function UnifiedAuthFlow({ initialRole = "Associate", prefill = "
                 ))}
               </div>
             </fieldset>
-            <button className={primaryClass} type="button" disabled={isBusy} onClick={startNewAccount}>{busy === "signup" ? "Preparing onboarding…" : "Continue to verification"}</button>
+            <button className={primaryClass} type="button" disabled={isBusy} onClick={startNewAccount}>{busy === "google" ? "Opening Google…" : busy === "signup" ? "Preparing onboarding…" : nativeGoogleSignup ? "Continue with Google" : "Continue to verification"}</button>
           </div>
         )}
 

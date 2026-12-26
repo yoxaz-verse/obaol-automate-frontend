@@ -1,5 +1,5 @@
 export type MobileAuthRequest = { provider: "google" | "apple"; role: "Associate" | "Operator"; intent: "login" | "register"; rememberMe: boolean };
-export type MobileAuthResult = { ok: true; next?: string } | { ok: false; error: string };
+export type MobileAuthResult = { ok: true; next?: string } | { ok: false; error: string; code?: string };
 type FlutterBridge = { callHandler: (name: string, payload: MobileAuthRequest) => Promise<MobileAuthResult> };
 
 declare global {
@@ -9,11 +9,11 @@ declare global {
   }
 }
 
-export const isObaolMobileShell = () => typeof window !== "undefined" && /OBAOL-Mobile\//.test(window.navigator.userAgent) && Boolean(window.flutter_inappwebview?.callHandler);
+export const isObaolMobileShell = () => typeof window !== "undefined" && /OBAOL-Mobile\//.test(window.navigator.userAgent);
 
 export const requestMobileAuth = async (request: MobileAuthRequest): Promise<MobileAuthResult> => {
-  if (!isObaolMobileShell()) return { ok: false, error: "The native authentication bridge is unavailable." };
-  return window.flutter_inappwebview!.callHandler("obaolAuth", request);
+  if (!isObaolMobileShell() || !window.flutter_inappwebview?.callHandler) return { ok: false, error: "The native authentication bridge is unavailable." };
+  return window.flutter_inappwebview.callHandler("obaolAuth", request);
 };
 
 let appleScriptPromise: Promise<void> | null = null;

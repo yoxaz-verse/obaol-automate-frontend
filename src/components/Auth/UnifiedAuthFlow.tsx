@@ -402,9 +402,11 @@ export default function UnifiedAuthFlow({ initialRole = "Associate", prefill = "
             <div className="relative py-0.5 text-center text-[10px] font-bold uppercase tracking-widest text-slate-400 lg:py-1"><span className="relative z-10 lg:bg-white lg:px-3 lg:dark:bg-content1">or</span><span className="absolute left-0 top-1/2 hidden h-px w-full bg-slate-200 dark:bg-white/10 lg:block" /></div>
             <div className="min-h-[52px] lg:rounded-xl lg:border lg:border-slate-200 lg:p-1.5 lg:dark:border-white/10">
               {mobileShell === true ? (
-                <button type="button" data-testid="google-auth-button" className={`${secondaryClass} mx-auto flex max-w-[340px] rounded-full text-sm`} disabled={isBusy} onClick={() => void handleNativeGoogle("login")}>
-                  {busy === "google" ? "Opening Google…" : "Continue with Google"}
-                </button>
+                <div className="flex justify-center">
+                  <button type="button" data-testid="google-auth-button" className={`${secondaryClass} max-w-[340px] rounded-full text-sm`} disabled={isBusy} onClick={() => void handleNativeGoogle("login")}>
+                    {busy === "google" ? "Opening Google…" : "Continue with Google"}
+                  </button>
+                </div>
               ) : mobileShell === null ? null : googleClientId ? <><div id={googleContainerId} data-testid="google-auth-button" className="mx-auto flex min-h-10 w-full max-w-[340px] justify-center overflow-hidden rounded-full" />{!googleReady && !googleError && <div className="mx-auto h-10 max-w-[340px] animate-pulse rounded-full bg-slate-100 dark:bg-white/[0.05]" />}</> : <p className="py-3 text-center text-xs text-slate-500">Google sign-in is not configured.</p>}
               {googleError && <p className="py-2 text-center text-xs text-red-600">{googleError}</p>}
             </div>

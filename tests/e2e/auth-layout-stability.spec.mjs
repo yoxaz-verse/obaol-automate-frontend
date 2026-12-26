@@ -402,7 +402,7 @@ test("the mobile shell starts Google only after tapping its native button", asyn
   const context = await browser.newContext({
     baseURL: testInfo.project.use.baseURL,
     userAgent: "Mozilla/5.0 OBAOL-Mobile/1.0",
-    viewport: { width: 390, height: 844 },
+    viewport: { width: 820, height: 844 },
   });
   try {
     const page = await context.newPage();
@@ -420,6 +420,9 @@ test("the mobile shell starts Google only after tapping its native button", asyn
     await expect(page.getByLabel("Email address")).not.toBeFocused();
     const card = await page.getByTestId("auth-card").boundingBox();
     expect(Math.abs(card.y + card.height / 2 - 422)).toBeLessThan(12);
+
+    const googleBox = await google.boundingBox();
+    expect(Math.abs(googleBox.x + googleBox.width / 2 - (card.x + card.width / 2))).toBeLessThan(1);
 
     // The WebView bridge can appear after the page has rendered.
     await page.evaluate(() => {

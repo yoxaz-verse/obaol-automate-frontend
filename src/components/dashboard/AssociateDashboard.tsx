@@ -180,14 +180,14 @@ export default function AssociateDashboard({
       <section aria-label="Dashboard perspective controls" className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-col items-stretch gap-2 sm:items-start">
-            <div role="tablist" aria-label="Dashboard perspective" aria-describedby="dashboard-perspective-help" className="inline-flex rounded-xl border border-default-200 bg-default-100 p-1">
+            <div role="tablist" aria-label="Dashboard perspective" aria-describedby="dashboard-perspective-help" className="grid w-full grid-cols-2 rounded-xl border border-default-200 bg-default-100 p-1 sm:inline-flex sm:w-auto">
               <Button
                 role="tab"
                 aria-selected={perspective === "provided"}
                 isDisabled={!hasProvided}
                 size="sm"
                 variant="light"
-                className={`min-w-28 font-semibold ${perspective === "provided" ? activePerspectiveTab : ""}`}
+                className={`min-w-0 font-semibold sm:min-w-28 ${perspective === "provided" ? activePerspectiveTab : ""}`}
                 onPress={() => onPerspectiveChange("provided")}
               >
                 Providing
@@ -198,7 +198,7 @@ export default function AssociateDashboard({
                 isDisabled={!hasSought}
                 size="sm"
                 variant="light"
-                className={`min-w-28 font-semibold ${perspective === "sought" ? activePerspectiveTab : ""}`}
+                className={`min-w-0 font-semibold sm:min-w-28 ${perspective === "sought" ? activePerspectiveTab : ""}`}
                 onPress={() => onPerspectiveChange("sought")}
               >
                 Seeking

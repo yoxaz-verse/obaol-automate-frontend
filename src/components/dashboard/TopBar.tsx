@@ -143,40 +143,33 @@ const TopBar = ({ username, role, isOnboardingLocked = false }: TopbarProps) => 
     };
   }, [isMobileMenuOpen]);
 
-  // Swipe-to-open / swipe-to-close gesture (ChatGPT-style)
+  // Keep the screen edge available for native browser navigation.
   useEffect(() => {
-    let touchStartX = 0;
-    let touchStartY = 0;
-    const EDGE_ZONE = 40;     // px from left edge to trigger open
-    const SWIPE_THRESHOLD = 60; // min horizontal distance to register swipe
-    const ANGLE_LIMIT = 45;   // max vertical angle to be considered horizontal
+    const drawer = mobileMenuRef.current;
+    if (!isMobileMenuOpen || !drawer) return;
 
-    const onTouchStart = (e: TouchEvent) => {
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
+    let start: Touch | undefined;
+    const onTouchStart = (event: TouchEvent) => {
+      start = event.touches.length === 1 ? event.touches[0] : undefined;
     };
-
-    const onTouchEnd = (e: TouchEvent) => {
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-
-      // Only treat as horizontal swipe if angle is mostly horizontal
-      if (Math.abs(dy) > Math.abs(dx) * Math.tan((ANGLE_LIMIT * Math.PI) / 180)) return;
-
-      if (!isMobileMenuOpen && touchStartX <= EDGE_ZONE && dx > SWIPE_THRESHOLD) {
-        // Swipe right from left edge → open
-        setIsMobileMenuOpen(true);
-      } else if (isMobileMenuOpen && dx < -SWIPE_THRESHOLD) {
-        // Swipe left anywhere → close
-        setIsMobileMenuOpen(false);
-      }
+    const onTouchEnd = (event: TouchEvent) => {
+      const origin = start;
+      start = undefined;
+      const end = event.changedTouches[0];
+      if (!origin || end?.identifier !== origin.identifier) return;
+      const dx = end.clientX - origin.clientX;
+      const dy = end.clientY - origin.clientY;
+      if (dx < -60 && Math.abs(dx) > Math.abs(dy)) setIsMobileMenuOpen(false);
     };
+    const onTouchCancel = () => { start = undefined; };
 
-    document.addEventListener("touchstart", onTouchStart, { passive: true });
-    document.addEventListener("touchend", onTouchEnd, { passive: true });
+    drawer.addEventListener("touchstart", onTouchStart, { passive: true });
+    drawer.addEventListener("touchend", onTouchEnd, { passive: true });
+    drawer.addEventListener("touchcancel", onTouchCancel, { passive: true });
     return () => {
-      document.removeEventListener("touchstart", onTouchStart);
-      document.removeEventListener("touchend", onTouchEnd);
+      drawer.removeEventListener("touchstart", onTouchStart);
+      drawer.removeEventListener("touchend", onTouchEnd);
+      drawer.removeEventListener("touchcancel", onTouchCancel);
     };
   }, [isMobileMenuOpen]);
 

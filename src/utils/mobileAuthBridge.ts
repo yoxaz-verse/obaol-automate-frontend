@@ -1,6 +1,9 @@
 export type MobileAuthRequest = { provider: "google" | "apple"; role: "Associate" | "Operator"; intent: "login" | "register"; rememberMe: boolean };
 export type MobileAuthResult = { ok: true; next?: string } | { ok: false; error: string; code?: string };
-type FlutterBridge = { callHandler: (name: string, payload: MobileAuthRequest) => Promise<MobileAuthResult> };
+type FlutterBridge = {
+  callHandler(name: "obaolAuth", payload: MobileAuthRequest): Promise<MobileAuthResult>;
+  callHandler(name: "obaolPushToken", prompt: boolean): Promise<string | null>;
+};
 
 declare global {
   interface Window {

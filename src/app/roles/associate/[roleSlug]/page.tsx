@@ -70,7 +70,8 @@ const capabilityStatuses = [
 ] as const;
 
 const capabilityColumns = ["Problem", "Solution", "Status"] as const;
-const capabilityRowLayout = "grid gap-3 px-4 py-4 md:grid-cols-[1fr_1.4fr_11rem] md:gap-6 md:px-6";
+const capabilityColumnsLayout = "md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_11rem] md:gap-8 md:px-6 lg:gap-10 lg:px-8";
+const capabilityMobileLabel = "mb-1 block text-xs font-semibold tracking-wide text-[var(--public-muted)] md:hidden";
 
 function CapabilityTable({
   role,
@@ -84,24 +85,31 @@ function CapabilityTable({
       role="table"
       aria-labelledby="capability-status-heading"
       data-testid="associate-capability-sections"
-      className="public-surface-card divide-y divide-default-200/70 rounded-2xl border border-default-200/70 bg-background/80"
+      className="public-surface-card overflow-hidden rounded-2xl border"
     >
-      <div role="row" className={`${capabilityRowLayout} sr-only md:not-sr-only md:grid`}>
+      <div
+        role="row"
+        className={`sr-only md:not-sr-only md:grid md:border-b md:border-[var(--public-border)] md:bg-[var(--public-inset)] md:py-4 ${capabilityColumnsLayout}`}
+      >
         {capabilityColumns.map((column) => (
-          <div key={column} role="columnheader" className="text-sm font-bold text-foreground">
+          <div key={column} role="columnheader" className="text-sm font-bold tracking-wide text-[var(--public-text)]">
             {column}
           </div>
         ))}
       </div>
       {capabilityStatuses.flatMap(({ field, label, badge }) =>
         role[field].map(({ problem, solution }) => (
-          <div key={problem} role="row" className={capabilityRowLayout}>
+          <div
+            key={problem}
+            role="row"
+            className={`grid gap-4 border-b border-default-200/70 px-5 py-5 last:border-b-0 md:py-6 ${capabilityColumnsLayout}`}
+          >
             <div role="cell" className="min-w-0 text-sm font-semibold leading-6 text-foreground md:text-base">
-              <span aria-hidden="true" className="block text-xs font-bold text-foreground/65 md:hidden">Problem</span>
+              <span aria-hidden="true" className={capabilityMobileLabel}>Problem</span>
               {problem}
             </div>
             <div role="cell" className="min-w-0 text-sm leading-6 text-foreground/80 md:text-base">
-              <span aria-hidden="true" className="block text-xs font-bold text-foreground/65 md:hidden">Solution</span>
+              <span aria-hidden="true" className={capabilityMobileLabel}>Solution</span>
               {field === "collaborationOpportunities" && (
                 <strong className="block text-foreground">Share your workflow needs</strong>
               )}
@@ -113,7 +121,7 @@ function CapabilityTable({
               )}
             </div>
             <div role="cell">
-              <span aria-hidden="true" className="mb-1 block text-xs font-bold text-foreground/65 md:hidden">Status</span>
+              <span aria-hidden="true" className={capabilityMobileLabel}>Status</span>
               <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${badge}`}>
                 {label}
               </span>

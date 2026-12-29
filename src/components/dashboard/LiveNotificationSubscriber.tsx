@@ -6,6 +6,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { baseUrl } from "@/core/api/axiosInstance";
 import { notificationRoutes } from "@/core/api/apiRoutes";
 
+import { mobilePushEnabled, updateMobilePush } from "@/utils/mobilePushBridge";
+
 type LiveNotification = {
   _id: string;
   route?: string;
@@ -40,6 +42,22 @@ export default function LiveNotificationSubscriber({ userId }: { userId?: string
 
   useEffect(() => {
     if (!userId) return;
+    const syncPush = () => {
+      if (mobilePushEnabled()) void updateMobilePush(true).catch(() => {});
+    };
+    syncPush();
+    window.addEventListener("obaol-push-refresh", syncPush);
+    window.addEventListener("focus", syncPush);
+    window.addEventListener("flutterInAppWebViewPlatformReady", syncPush);
+    return () => {
+      window.removeEventListener("obaol-push-refresh", syncPush);
+      window.removeEventListener("focus", syncPush);
+      window.removeEventListener("flutterInAppWebViewPlatformReady", syncPush);
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) return;
     if (window.obaolDesktop && "Notification" in window && Notification.permission === "default") {
       void Notification.requestPermission();
     }
@@ -68,7 +86,7 @@ export default function LiveNotificationSubscriber({ userId }: { userId?: string
           });
           desktopNotification.onclick = () => {
             window.obaolDesktop?.focusWindow();
-            if (notification.route?.startsWith("/")) router.push(notification.route);
+            if (notification.route?.startsWith("/dashboard/") && !notification.route.includes("\\")) router.push(notification.route);
             desktopNotification.close();
           };
         }

@@ -529,6 +529,7 @@ export const catalogModerationRoutes = {
 
 export const notificationRoutes = {
   stream: "/notifications/stream",
+  pushDevice: "/notifications/push-device",
   list: "/notifications",
   unreadCount: "/notifications/unread-count",
   unreadSummary: "/notifications/unread-summary",

@@ -12,6 +12,9 @@ import { notificationRoutes } from "@/core/api/apiRoutes";
 import { motion, useReducedMotion } from "framer-motion";
 import { panelTransition } from "@/lib/motion/variants";
 
+import { isObaolMobileShell } from "@/utils/mobileAuthBridge";
+import { mobilePushEnabled, updateMobilePush } from "@/utils/mobilePushBridge";
+
 dayjs.extend(relativeTime);
 
 type NotificationItem = {
@@ -57,6 +60,17 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ onClose }) => {
       return rows as NotificationItem[];
     },
     refetchInterval: 25000,
+  });
+
+  const [pushEnabled, setPushEnabled] = React.useState(mobilePushEnabled);
+  const pushMutation = useMutation({
+    mutationFn: async (enabled: boolean) => {
+      if (!await updateMobilePush(enabled, enabled)) {
+        throw new Error("Device notifications are unavailable. Check notification permissions in your device settings.");
+      }
+      return enabled;
+    },
+    onSuccess: setPushEnabled,
   });
 
   const markReadMutation = useMutation({
@@ -115,6 +129,18 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ onClose }) => {
           Mark all read
         </button>
       </div>
+
+      {isObaolMobileShell() && (
+        <div className="border-b db-border-subtle px-6 py-3">
+          <Button size="sm" variant="flat" isLoading={pushMutation.isPending}
+            onPress={() => pushMutation.mutate(!pushEnabled)}>
+            {pushEnabled ? "Turn off device notifications" : "Enable device notifications"}
+          </Button>
+          {pushMutation.isError && (
+            <p role="alert" className="mt-2 text-xs">Could not update device notifications. Check device permissions and try again.</p>
+          )}
+        </div>
+      )}
 
       <div className="max-h-[480px] overflow-y-auto custom-scrollbar p-3">
         {isLoading ? (

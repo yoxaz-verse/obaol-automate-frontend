@@ -2,6 +2,7 @@ import { FiCheckCircle, FiFileText, FiLink, FiMapPin, FiShield, FiTruck, FiUsers
 import Header from "@/components/home/header";
 import HeroSection, { HERO_STAGES } from "@/components/home/HeroSectionServer";
 import DesktopDownloadSection from "@/components/home/DesktopDownloadSection";
+import JoinRolesSection from "@/components/home/JoinRolesSection";
 import WorkflowExplorer from "@/components/home/WorkflowExplorer";
 import PerspectiveGateway from "@/components/home/PerspectiveGateway";
 import CTASection from "@/components/home/ctasection";
@@ -25,6 +26,7 @@ export default function HomeContent() {
     <>
       <Header />
       <HeroSection />
+      <JoinRolesSection />
       <DesktopDownloadSection />
 
       <section aria-labelledby="shared-system-heading" className="home-section border-b border-[var(--public-border)] bg-[var(--public-surface)]">

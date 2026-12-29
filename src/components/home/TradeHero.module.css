@@ -1,0 +1,112 @@
+.hero {
+  --trade-hero-halo: #dce7ef;
+  background:
+    radial-gradient(ellipse at 78% 67%, var(--trade-hero-halo), transparent 55%),
+    var(--public-bg);
+}
+
+:global(.dark) .hero {
+  --trade-hero-halo: #162e49;
+}
+
+.scene {
+  position: relative;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.artwork {
+  position: relative;
+  isolation: isolate;
+  pointer-events: none;
+  aspect-ratio: 1.6;
+}
+
+.artwork::before {
+  position: absolute;
+  inset: -8% -5% -8%;
+  content: "";
+  background:
+    radial-gradient(ellipse at 49% 42%, #477dba42, transparent 62%),
+    radial-gradient(ellipse at 67% 77%, #d4804348, transparent 42%),
+    radial-gradient(ellipse at 51% 92%, #0717275c, transparent 46%);
+  mask-image: radial-gradient(ellipse at center, #000 42%, transparent 73%);
+  z-index: -1;
+}
+
+.globe {
+  position: absolute;
+  top: 9%;
+  left: 23.5%;
+  width: 53%;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 12px #77b3fa81);
+}
+
+.scenePoster {
+  object-fit: contain;
+}
+
+.sceneMotion {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  visibility: hidden;
+}
+
+.sceneMotion canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sceneMotion[data-live="true"] {
+  visibility: visible;
+}
+
+.sceneMotion[data-live="true"] + .scenePoster {
+  opacity: 0;
+}
+
+.foreground {
+  z-index: 3;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 13px 14px #07132363);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sceneMotion[data-live="true"] {
+    visibility: hidden;
+  }
+
+  .sceneMotion[data-live="true"] + .scenePoster {
+    opacity: 1;
+  }
+}
+
+.sceneCaption {
+  position: relative;
+  z-index: 6;
+  min-height: 2.25rem;
+  display: flex;
+  align-items: center;
+}
+
+.routeLabel {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .2rem .55rem;
+  font-size: .78rem;
+  font-weight: 650;
+}
+
+.routeLabel span {
+  color: #a35139;
+  font-size: .69rem;
+}
+
+:global(.dark) .routeLabel span {
+  color: #ffc17e;
+}

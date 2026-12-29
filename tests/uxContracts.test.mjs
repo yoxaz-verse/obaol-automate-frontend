@@ -101,7 +101,6 @@ test("homepage hero leads with one coordinated platform while preserving registr
 
   for (const phrase of [
     "One platform · every trade role",
-    "The Agro Bulk Trade Execution Platform.",
     "OBAOL connects buyers, suppliers, and execution partners across agro sourcing, quality verification, documentation, and logistics",
   ]) assert.equal(hero.includes(phrase), true);
   for (const phrase of ["Agro commodities", "Domestic + export", "Web + desktop", "OBAOL for Windows"]) {
@@ -110,8 +109,11 @@ test("homepage hero leads with one coordinated platform while preserving registr
   assert.equal(hero.includes("connected execution stages"), false);
   assert.equal(hero.includes("participant groups aligned"), false);
   assert.equal(hero.includes("shared operating record"), false);
-  assert.equal(hero.includes("Agro commodity execution"), true);
-  assert.equal(hero.includes("/images/hero-bulk-execution-v7.webp"), true);
+  assert.match(hero, /The <span[^>]*>Agro Bulk Trade<\/span> Execution Platform\./);
+  assert.equal(hero.includes("/images/trade-hero/freight-foreground-cardamom.webp"), true);
+  assert.equal(hero.includes("/images/trade-hero/export-globe-still.webp"), true);
+  const tradeScene = read("../src/components/home/HeroTradeScene.tsx");
+  assert.equal(tradeScene.includes("Mumbai · Kochi · Mundra"), true);
   assert.equal(hero.includes('from "next/image"'), true);
   assert.equal(heroCta.includes("Explore the workflow"), true);
   assert.equal(heroCta.includes("Join the platform"), true);

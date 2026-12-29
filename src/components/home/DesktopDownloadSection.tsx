@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FaApple, FaAppStoreIos, FaGooglePlay, FaWindows } from "react-icons/fa";
 import { FiArrowDown, FiArrowRight, FiGlobe, FiShield } from "react-icons/fi";
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@/utils/mobileAppStores";
 
 const WINDOWS_DOWNLOAD_URL = process.env.NEXT_PUBLIC_WINDOWS_DESKTOP_URL
   || "https://github.com/yoxaz-verse/obaol-automate-desktop/releases/latest/download/OBAOL-Supreme-Windows-x64.exe";
@@ -20,12 +21,12 @@ function trackDownload(platform: DownloadPlatform) {
 
 const appStore = {
   label: "App Store",
-  href: "https://apps.apple.com/in/app/obaol/id6851210203",
+  href: APP_STORE_URL,
   icon: FaAppStoreIos,
 };
 const playStore = {
   label: "Google Play Store",
-  href: "https://play.google.com/store/apps/details?id=com.obaol.app&hl=en_IN",
+  href: GOOGLE_PLAY_URL,
   icon: FaGooglePlay,
 };
 

@@ -2,9 +2,15 @@
 
 import Link from "next/link";
 import { MdEmail } from "react-icons/md";
-import { FaLinkedin, FaArrowRight } from "react-icons/fa";
+import { FaApple, FaGooglePlay, FaLinkedin } from "react-icons/fa";
 import { FiArrowUp } from "react-icons/fi";
 import { BUSINESS_IDENTITY } from "@/utils/businessIdentity";
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@/utils/mobileAppStores";
+
+const mobileDownloads = [
+  { href: GOOGLE_PLAY_URL, prompt: "Get it on", store: "Google Play", icon: FaGooglePlay },
+  { href: APP_STORE_URL, prompt: "Download on the", store: "App Store", icon: FaApple },
+];
 
 export default function Footer() {
   const windowsDownloadUrl = process.env.NEXT_PUBLIC_WINDOWS_DESKTOP_URL
@@ -38,6 +44,23 @@ export default function Footer() {
             <p className="mt-6 text-default-500 text-lg leading-relaxed max-w-md">
               The execution-focused agro trade infrastructure. We build systems that reduce risk, enforce discipline, and ensure real-world trade completion.
             </p>
+
+            <div className="mt-8">
+              <h4 className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-foreground">Download</h4>
+              <ul className="flex flex-wrap gap-3">
+                {mobileDownloads.map(({ href, prompt, store, icon: Icon }) => (
+                  <li key={store}>
+                    <a href={href} className="inline-flex min-h-12 min-w-36 items-center gap-2.5 rounded-lg border border-default-500 bg-black px-3 py-2 text-white transition-colors hover:border-obaol-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obaol-500">
+                      <Icon aria-hidden="true" className="shrink-0 text-xl" />
+                      <span className="flex flex-col">
+                        <span className="text-[10px] leading-tight">{prompt}</span>
+                        <span className="text-sm font-semibold leading-tight">{store}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             <div className="mt-10 flex flex-col gap-6">
               <div className="flex items-center gap-4 group">

@@ -7,6 +7,7 @@ import ThemedContentWrapper from "@/components/layout/ThemedContentWrapper";
 import { getPublishedRoleScenarios } from "@/data/realLifeScenarios";
 import { buildMetadata, buildWebPageJsonLd } from "@/utils/seo";
 import {
+  type AssociateRoleDefinition,
   associateRoleGroups,
   associateRoleSlugs,
   getAssociateRoleBySlug,
@@ -18,13 +19,11 @@ import {
   FiBriefcase,
   FiCheck,
   FiCheckCircle,
-  FiClock,
   FiHelpCircle,
   FiMapPin,
   FiShield,
   FiStar,
   FiUsers,
-  FiZap,
 } from "react-icons/fi";
 
 type Params = { roleSlug: string };
@@ -52,105 +51,79 @@ export function generateMetadata({ params }: { params: Params }): Metadata {
   });
 }
 
-type CapabilityTone = "emerald" | "amber" | "purple";
-
-const toneStyles: Record<
-  CapabilityTone,
+const capabilityStatuses = [
   {
-    border: string;
-    bgGradient: string;
-    badgeBorder: string;
-    badgeBg: string;
-    badgeText: string;
-    iconBg: string;
-    iconText: string;
-    hoverBorder: string;
-    hoverIconBg: string;
-    pillBg: string;
-    pillText: string;
-    label: string;
-  }
-> = {
-  emerald: {
-    border: "border-emerald-500/25 dark:border-emerald-500/35",
-    bgGradient:
-      "from-emerald-500/[0.06] via-emerald-500/[0.01] to-background",
-    badgeBorder: "border-emerald-500/30",
-    badgeBg: "bg-emerald-500/10",
-    badgeText: "text-emerald-600 dark:text-emerald-400",
-    iconBg: "bg-emerald-500/15 border-emerald-500/20 text-emerald-600 dark:text-emerald-400",
-    iconText: "text-emerald-500",
-    hoverBorder: "hover:border-emerald-500/40",
-    hoverIconBg: "group-hover:bg-emerald-500 group-hover:text-white",
-    pillBg: "bg-emerald-500/10 border-emerald-500/20",
-    pillText: "text-emerald-600 dark:text-emerald-400",
-    label: "Live Capability",
+    field: "availableNow",
+    label: "Live capability",
+    badge: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
   },
-  amber: {
-    border: "border-amber-500/25 dark:border-amber-500/35",
-    bgGradient: "from-amber-500/[0.06] via-amber-500/[0.01] to-background",
-    badgeBorder: "border-amber-500/30",
-    badgeBg: "bg-amber-500/10",
-    badgeText: "text-amber-600 dark:text-amber-400",
-    iconBg: "bg-amber-500/15 border-amber-500/20 text-amber-600 dark:text-amber-400",
-    iconText: "text-amber-500",
-    hoverBorder: "hover:border-amber-500/40",
-    hoverIconBg: "group-hover:bg-amber-500 group-hover:text-white",
-    pillBg: "bg-amber-500/10 border-amber-500/20",
-    pillText: "text-amber-600 dark:text-amber-400",
-    label: "In Engineering",
+  {
+    field: "comingNext",
+    label: "Planned",
+    badge: "border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-400",
   },
-  purple: {
-    border: "border-purple-500/25 dark:border-purple-500/35",
-    bgGradient: "from-purple-500/[0.06] via-purple-500/[0.01] to-background",
-    badgeBorder: "border-purple-500/30",
-    badgeBg: "bg-purple-500/10",
-    badgeText: "text-purple-600 dark:text-purple-400",
-    iconBg: "bg-purple-500/15 border-purple-500/20 text-purple-600 dark:text-purple-400",
-    iconText: "text-purple-500",
-    hoverBorder: "hover:border-purple-500/40",
-    hoverIconBg: "group-hover:bg-purple-500 group-hover:text-white",
-    pillBg: "bg-purple-500/10 border-purple-500/20",
-    pillText: "text-purple-600 dark:text-purple-400",
-    label: "Co-Development",
+  {
+    field: "collaborationOpportunities",
+    label: "Open to collaboration",
+    badge: "border-purple-500/25 bg-purple-500/10 text-purple-700 dark:text-purple-300",
   },
-};
+] as const;
 
-const CapabilityFeatureGrid = ({
-  items,
-  tone = "emerald",
+const capabilityColumns = ["Problem", "Solution", "Status"] as const;
+const capabilityRowLayout = "grid gap-3 px-4 py-4 md:grid-cols-[1fr_1.4fr_11rem] md:gap-6 md:px-6";
+
+function CapabilityTable({
+  role,
+  registrationHref,
 }: {
-  items: string[];
-  tone?: CapabilityTone;
-}) => {
-  const style = toneStyles[tone];
+  role: AssociateRoleDefinition;
+  registrationHref: string;
+}) {
   return (
-    <div className="grid gap-3.5 sm:grid-cols-1">
-      {items.map((item) => (
-        <div
-          key={item}
-          className={`group relative flex items-start gap-4 rounded-2xl border border-default-200/70 bg-background/80 p-4 shadow-2xs backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-background hover:shadow-md ${style.hoverBorder}`}
-        >
-          <div
-            className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ${style.iconBg} ${style.hoverIconBg}`}
-          >
-            <FiCheck className="h-4 w-4 stroke-[3]" />
+    <div
+      role="table"
+      aria-labelledby="capability-status-heading"
+      data-testid="associate-capability-sections"
+      className="public-surface-card divide-y divide-default-200/70 rounded-2xl border border-default-200/70 bg-background/80"
+    >
+      <div role="row" className={`${capabilityRowLayout} sr-only md:not-sr-only md:grid`}>
+        {capabilityColumns.map((column) => (
+          <div key={column} role="columnheader" className="text-sm font-bold text-foreground">
+            {column}
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold leading-6 text-foreground/85 md:text-base">
-              {item}
-            </p>
+        ))}
+      </div>
+      {capabilityStatuses.flatMap(({ field, label, badge }) =>
+        role[field].map(({ problem, solution }) => (
+          <div key={problem} role="row" className={capabilityRowLayout}>
+            <div role="cell" className="min-w-0 text-sm font-semibold leading-6 text-foreground md:text-base">
+              <span aria-hidden="true" className="block text-xs font-bold text-foreground/65 md:hidden">Problem</span>
+              {problem}
+            </div>
+            <div role="cell" className="min-w-0 text-sm leading-6 text-foreground/80 md:text-base">
+              <span aria-hidden="true" className="block text-xs font-bold text-foreground/65 md:hidden">Solution</span>
+              {field === "collaborationOpportunities" && (
+                <strong className="block text-foreground">Share your workflow needs</strong>
+              )}
+              {solution}
+              {field === "collaborationOpportunities" && (
+                <Link href={registrationHref} className="mt-2 block w-fit font-semibold text-foreground underline underline-offset-4">
+                  Register and discuss collaboration
+                </Link>
+              )}
+            </div>
+            <div role="cell">
+              <span aria-hidden="true" className="mb-1 block text-xs font-bold text-foreground/65 md:hidden">Status</span>
+              <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${badge}`}>
+                {label}
+              </span>
+            </div>
           </div>
-          <span
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${style.pillBg} ${style.pillText}`}
-          >
-            {style.label}
-          </span>
-        </div>
-      ))}
+        )),
+      )}
     </div>
   );
-};
+}
 
 export default async function AssociateRoleDetailPage({
   params,
@@ -337,129 +310,13 @@ export default async function AssociateRoleDetailPage({
             className="public-standard-section border-y border-default-200/60 bg-content1/30 py-16"
           >
             <div className="container mx-auto max-w-6xl px-4 public-layout-container">
-              <div className="mb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-                <div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/25 bg-orange-500/10 px-3.5 py-1 text-xs font-black uppercase tracking-[0.2em] text-orange-500">
-                    <FiZap className="h-3.5 w-3.5" /> Clear capability status
-                  </span>
-                  <h2
-                    id="capability-status-heading"
-                    className="mt-3 text-3xl font-black tracking-tight md:text-5xl"
-                  >
-                    Features for {role.displayName}
-                  </h2>
-                </div>
-                <p className="text-sm font-medium text-foreground/60 max-w-md">
-                  Transparent breakdown of live capabilities, active engineering roadmap goals, and co-development opportunities.
-                </p>
-              </div>
-
-              <div
-                className="space-y-6"
-                data-testid="associate-capability-sections"
+              <h2
+                id="capability-status-heading"
+                className="mb-6 text-3xl font-black tracking-tight md:text-5xl"
               >
-                {/* Available now */}
-                <article className="public-surface-card relative overflow-hidden rounded-[2rem] border border-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.05] via-emerald-500/[0.01] to-background p-7 md:p-9 shadow-sm transition-all hover:shadow-md">
-                  <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-                    <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs">
-                          <FiCheckCircle className="h-6 w-6" />
-                        </div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                          Available now
-                        </span>
-                      </div>
-                      <h3 className="text-2xl font-black tracking-tight text-foreground">
-                        Working OBAOL capabilities
-                      </h3>
-                      <p className="mt-3 text-sm leading-6 text-foreground/65">
-                        Features registered companies can use today in their live workspace.
-                      </p>
-                      <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                        <span>{role.availableNow.length} Active {role.availableNow.length === 1 ? 'Feature' : 'Features'}</span>
-                      </div>
-                    </div>
-                    <CapabilityFeatureGrid
-                      items={role.availableNow}
-                      tone="emerald"
-                    />
-                  </div>
-                </article>
-
-                {/* Coming next */}
-                <article className="public-surface-card relative overflow-hidden rounded-[2rem] border border-amber-500/25 bg-gradient-to-br from-amber-500/[0.05] via-amber-500/[0.01] to-background p-7 md:p-9 shadow-sm transition-all hover:shadow-md">
-                  <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-                    <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20 shadow-2xs">
-                          <FiClock className="h-6 w-6" />
-                        </div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                          Coming next
-                        </span>
-                      </div>
-                      <h3 className="text-2xl font-black tracking-tight text-foreground">
-                        Planned improvements
-                      </h3>
-                      <p className="mt-3 text-sm leading-6 text-foreground/65">
-                        Planned or partial capabilities—not live-feature promises.
-                      </p>
-                      <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-                        <span>{role.comingNext.length} Roadmap {role.comingNext.length === 1 ? 'Item' : 'Items'}</span>
-                      </div>
-                    </div>
-                    {role.comingNext.length > 0 ? (
-                      <CapabilityFeatureGrid
-                        items={role.comingNext}
-                        tone="amber"
-                      />
-                    ) : (
-                      <div className="rounded-2xl border border-dashed border-default-200/80 bg-background/50 p-6 text-center">
-                        <p className="text-sm font-medium text-foreground/65">
-                          No role-specific roadmap item is being announced at this time.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </article>
-
-                {/* Collaborate with OBAOL */}
-                <article className="public-surface-card relative overflow-hidden rounded-[2rem] border border-purple-500/25 bg-gradient-to-br from-purple-500/[0.05] via-purple-500/[0.01] to-background p-7 md:p-9 shadow-sm transition-all hover:shadow-md">
-                  <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-                    <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/20 shadow-2xs">
-                          <FiZap className="h-6 w-6" />
-                        </div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
-                          Collaborate with OBAOL
-                        </span>
-                      </div>
-                      <h3 className="text-2xl font-black tracking-tight text-foreground">
-                        Build the next workflow together
-                      </h3>
-                      <p className="mt-3 text-sm leading-6 text-foreground/65">
-                        Partnerships begin with capability review and discussion.
-                      </p>
-                      <div className="mt-6">
-                        <Link
-                          href={registrationHref}
-                          className="public-button public-button--primary group inline-flex items-center gap-2 shadow-md shadow-orange-500/20"
-                        >
-                          Register and discuss collaboration{" "}
-                          <FiArrowRight className="transition-transform group-hover:translate-x-1" />
-                        </Link>
-                      </div>
-                    </div>
-                    <CapabilityFeatureGrid
-                      items={role.collaborationOpportunities}
-                      tone="purple"
-                    />
-                  </div>
-                </article>
-              </div>
+                Features for {role.displayName}
+              </h2>
+              <CapabilityTable role={role} registrationHref={registrationHref} />
             </div>
           </section>
 

@@ -12,6 +12,8 @@ export interface AssociateRoleJourney {
   completionTitle: string;
   completionDescription: string;
 }
+type AssociateCapability = { problem: string; solution: string };
+
 export interface AssociateRoleDefinition {
   slug: string;
   displayName: string;
@@ -26,9 +28,9 @@ export interface AssociateRoleDefinition {
   workflow: string[];
   platformBenefits: string[];
   cardFeatures: [string, string];
-  availableNow: string[];
-  comingNext: string[];
-  collaborationOpportunities: string[];
+  availableNow: AssociateCapability[];
+  comingNext: AssociateCapability[];
+  collaborationOpportunities: AssociateCapability[];
   prerequisites: string[];
   ctaLabel: string;
   registrationIntent: AssociateParticipationMode;
@@ -283,93 +285,438 @@ const roles: AssociateRoleBase[] = [
 const capabilityStatusBySlug: Record<string, Pick<AssociateRoleDefinition, "cardFeatures" | "availableNow" | "comingNext" | "collaborationOpportunities">> = {
   traders: {
     cardFeatures: ["Product catalogue and samples", "Buying and selling enquiries"],
-    availableNow: ["Browse the product catalogue and use suitable listed products in your own buyer or supplier conversations", "Raise buying enquiries or respond to selling opportunities while keeping the trade linked to your company", "Request samples and coordinate the selected trade through its execution milestones"],
-    comingNext: ["Broader automation for matching trader demand with suitable verified supply"],
-    collaborationOpportunities: ["Work with OBAOL operators on buyer discovery, supplier coordination, and repeat trading programmes"],
+    availableNow: [
+      {
+        problem: "Suitable products are hard to find.",
+        solution: "Browse the product catalogue and use suitable listed products in your own buyer or supplier conversations.",
+      },
+      {
+        problem: "Buying and selling conversations get scattered.",
+        solution: "Raise buying enquiries or respond to selling opportunities while keeping the trade linked to your company.",
+      },
+      {
+        problem: "Samples and trade milestones are hard to follow.",
+        solution: "Request samples and coordinate the selected trade through its execution milestones.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Matching demand with verified supply takes time.",
+        solution: "Broader automation for matching trader demand with suitable verified supply.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Repeat trades need a workflow that fits your buyers and suppliers.",
+        solution: "Tell us how you find buyers, coordinate suppliers, or run repeat trades. We’ll explore a workflow with you.",
+      },
+    ],
   },
   importers: {
     cardFeatures: ["Incoming product workspace", "Import execution coordination"],
-    availableNow: ["Use the importer workspace to record incoming products, shipment details, and expected arrival context", "Create sourcing enquiries, review catalogue supply, and request samples before confirming a purchase", "Coordinate freight, customs, warehouse, and destination-side milestones in the connected workflow"],
-    comingNext: ["Automated advance booking and reservation against incoming inventory"],
-    collaborationOpportunities: ["Discuss recurring import programmes, destination distribution, and new importer-service workflows with OBAOL"],
+    availableNow: [
+      {
+        problem: "Shipment details and arrival dates are scattered.",
+        solution: "Record incoming products, shipment details, and expected arrivals in the importer workspace.",
+      },
+      {
+        problem: "Buyers need to assess supply before committing.",
+        solution: "Create sourcing enquiries, review catalogue supply, and request samples before confirming a purchase.",
+      },
+      {
+        problem: "Freight, customs, and storage handoffs are hard to coordinate.",
+        solution: "Coordinate freight, customs, warehouse, and destination-side milestones in the connected workflow.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Buyers need to reserve stock before it arrives.",
+        solution: "Automated advance booking and reservation against incoming inventory.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your import or distribution workflow may have specific requirements.",
+        solution: "Share how you manage recurring imports, destination distribution, or another importer workflow. We’ll explore what OBAOL could build with you.",
+      },
+    ],
   },
   exporters: {
     cardFeatures: ["Export-ready product discovery", "Buyer enquiry responses"],
-    availableNow: ["Browse export-suitable commodity listings, including organic and other differentiated products", "Respond to genuine buyer enquiries and request or coordinate samples before commercial confirmation", "Track quality, packaging, documents, freight, and shipment activity around the trade"],
-    comingNext: ["Expanded international buyer matching and export-market discovery automation"],
-    collaborationOpportunities: ["Work with OBAOL on buyer discovery and export programmes for products that meet the required quality and documentation standards"],
+    availableNow: [
+      {
+        problem: "Export-ready products are hard to find.",
+        solution: "Browse export-suitable commodity listings, including organic and other differentiated products.",
+      },
+      {
+        problem: "Buyer enquiries and samples are hard to manage together.",
+        solution: "Respond to genuine buyer enquiries and request or coordinate samples before commercial confirmation.",
+      },
+      {
+        problem: "Export teams must coordinate documents, quality, and shipment.",
+        solution: "Track quality, packaging, documents, freight, and shipment activity around the trade.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Finding buyers in new markets takes time.",
+        solution: "Expanded international buyer matching and export-market discovery automation.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your products or target markets may need a tailored export workflow.",
+        solution: "Share your buyer discovery or export needs, including any quality or documentation requirements.",
+      },
+    ],
   },
   suppliers: {
     cardFeatures: ["Verified product listings", "Buyer enquiries and samples"],
-    availableNow: ["List products and maintain the product, origin, quantity, and company information buyers need", "Respond to relevant enquiries and manage sample requests linked to interested buyers", "Coordinate quality, packaging, dispatch, and other fulfilment milestones after confirmation"],
-    comingNext: ["More automated promotion of qualified supply to matching buyer requirements"],
-    collaborationOpportunities: ["Ask OBAOL to review differentiated supply for buyer-discovery and managed selling initiatives"],
+    availableNow: [
+      {
+        problem: "Buyers lack consistent product and supply details.",
+        solution: "List products and maintain the product, origin, quantity, and company information buyers need.",
+      },
+      {
+        problem: "Buyer enquiries and sample requests are hard to track.",
+        solution: "Respond to relevant enquiries and manage sample requests linked to interested buyers.",
+      },
+      {
+        problem: "Quality, packing, and dispatch updates get scattered.",
+        solution: "Coordinate quality, packaging, dispatch, and other fulfilment milestones after confirmation.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Qualified supply is hard to put in front of the right buyers.",
+        solution: "More automated promotion of qualified supply to matching buyer requirements.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your products may need a tailored way to reach buyers.",
+        solution: "Tell us what makes your supply distinctive and where you need help reaching buyers or managing sales.",
+      },
+    ],
   },
   "procurement-partners": {
     cardFeatures: ["Structured sourcing enquiries", "Supplier response review"],
-    availableNow: ["Record the company’s sourcing capabilities and create structured procurement enquiries", "Review supplier responses, samples, and supporting product information", "Coordinate selected supply with quality, packaging, logistics, and other execution providers"],
-    comingNext: ["Location-aware assignment of suitable on-ground procurement work"],
-    collaborationOpportunities: ["Build managed procurement programmes with OBAOL for specific commodities, origins, or recurring requirements"],
+    availableNow: [
+      {
+        problem: "Sourcing requirements are hard to communicate clearly.",
+        solution: "Record the company’s sourcing capabilities and create structured procurement enquiries.",
+      },
+      {
+        problem: "Supplier offers and samples are hard to compare.",
+        solution: "Review supplier responses, samples, and supporting product information.",
+      },
+      {
+        problem: "Selected supply needs coordinated service handoffs.",
+        solution: "Coordinate selected supply with quality, packaging, logistics, and other execution providers.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Local procurement jobs are hard to assign.",
+        solution: "Location-aware assignment of suitable on-ground procurement work.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your origin, commodity, or recurring purchase may need a tailored workflow.",
+        solution: "Share what you source, where you source it, and what makes your procurement process different.",
+      },
+    ],
   },
   "warehouse-owners": {
     cardFeatures: ["Warehouse facility listings", "Direct rental coordination"],
-    availableNow: ["List warehouse locations, facility details, storage capabilities, and contact information", "Become discoverable to companies looking for storage near an origin, port, or destination", "Coordinate rental requirements directly with interested businesses"],
-    comingNext: ["Automated warehouse availability, pricing, and in-platform booking"],
-    collaborationOpportunities: ["Work with OBAOL to onboard facility data and design connected storage and handling workflows"],
+    availableNow: [
+      {
+        problem: "Customers need reliable information about your facilities.",
+        solution: "List warehouse locations, facility details, storage capabilities, and contact information.",
+      },
+      {
+        problem: "Businesses struggle to find storage near key locations.",
+        solution: "Become discoverable to companies looking for storage near an origin, port, or destination.",
+      },
+      {
+        problem: "Storage requirements need direct coordination.",
+        solution: "Coordinate rental requirements directly with interested businesses.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Checking availability and booking space takes time.",
+        solution: "Automated warehouse availability, pricing, and in-platform booking.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your storage or handling process may need a tailored workflow.",
+        solution: "Tell us how you onboard facilities, store goods, or handle inventory so we can explore a workflow with you.",
+      },
+    ],
   },
   "inland-transportation": {
     cardFeatures: ["Matched transport opportunities", "Execution bidding"],
-    availableNow: ["Register route coverage, vehicle capabilities, and operating locations", "Review matched execution opportunities and submit service bids", "Coordinate awarded pickup, transit, delivery, and exception milestones"],
-    comingNext: ["Richer live movement tracking and automated route-capacity matching"],
-    collaborationOpportunities: ["Discuss recurring first-mile, port, warehouse, and last-mile transport programmes with OBAOL"],
+    availableNow: [
+      {
+        problem: "Shippers need to know which routes and vehicles you cover.",
+        solution: "Register route coverage, vehicle capabilities, and operating locations.",
+      },
+      {
+        problem: "Relevant transport jobs are hard to find and bid on.",
+        solution: "Review matched execution opportunities and submit service bids.",
+      },
+      {
+        problem: "Pickup, delivery, and exceptions are hard to track together.",
+        solution: "Coordinate awarded pickup, transit, delivery, and exception milestones.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Route capacity and shipment movement change quickly.",
+        solution: "Richer live movement tracking and automated route-capacity matching.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your recurring routes may need a tailored transport workflow.",
+        solution: "Share your first-mile, port, warehouse, or last-mile needs so we can explore a workflow for your routes.",
+      },
+    ],
   },
   "freight-forwarders": {
     cardFeatures: ["International freight requests", "Lane-based service bidding"],
-    availableNow: ["Publish supported lanes, transport modes, cargo capabilities, and service locations", "Review matched international freight requirements and submit bids through the execution panel", "Coordinate bookings, shipment milestones, documents, and partner handoffs for awarded work"],
-    comingNext: ["Deeper carrier schedule, rate, and shipment-tracking integrations"],
-    collaborationOpportunities: ["Partner with OBAOL on priority lanes, recurring shipments, and connected freight operations"],
+    availableNow: [
+      {
+        problem: "Shippers need to understand your lanes and cargo capabilities.",
+        solution: "Publish supported lanes, transport modes, cargo capabilities, and service locations.",
+      },
+      {
+        problem: "Suitable freight opportunities are hard to find.",
+        solution: "Review matched international freight requirements and submit bids through the execution panel.",
+      },
+      {
+        problem: "Booking, documents, and handoffs span several parties.",
+        solution: "Coordinate bookings, shipment milestones, documents, and partner handoffs for awarded work.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Carrier schedules, rates, and tracking are spread across systems.",
+        solution: "Deeper carrier schedule, rate, and shipment-tracking integrations.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your regular freight lanes may need a tailored workflow.",
+        solution: "Tell us about your priority lanes and recurring shipments so we can explore a workflow with you.",
+      },
+    ],
   },
   "logistics-providers": {
     cardFeatures: ["Multi-leg service opportunities", "Milestone coordination"],
-    availableNow: ["Register the company’s genuine logistics functions, service areas, and operating locations", "Review capability-matched execution requirements and submit bids", "Manage accepted multi-leg work, handoffs, milestones, and exceptions"],
-    comingNext: ["Expanded orchestration and tracking across multi-provider logistics plans"],
-    collaborationOpportunities: ["Design integrated logistics programmes with OBAOL for repeat commodity movements"],
+    availableNow: [
+      {
+        problem: "Companies need to know which logistics services you cover.",
+        solution: "Register the company’s genuine logistics functions, service areas, and operating locations.",
+      },
+      {
+        problem: "Relevant logistics work is hard to identify and bid on.",
+        solution: "Review capability-matched execution requirements and submit bids.",
+      },
+      {
+        problem: "Multi-leg shipments are hard to coordinate across handoffs.",
+        solution: "Manage accepted multi-leg work, handoffs, milestones, and exceptions.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Tracking across multiple providers takes manual work.",
+        solution: "Expanded orchestration and tracking across multi-provider logistics plans.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your repeat commodity movements may need a tailored logistics workflow.",
+        solution: "Share how you coordinate recurring commodity shipments so we can explore a workflow with your team.",
+      },
+    ],
   },
   "packaging-companies": {
     cardFeatures: ["Packaging requirements", "Readiness and handoffs"],
-    availableNow: ["Register packaging formats, materials, facilities, and operating locations", "Review packaging requirements linked to active execution and submit a service bid", "Coordinate accepted packing, readiness, and warehouse or transport handoffs"],
-    comingNext: ["More detailed packaging specification templates and capacity matching"],
-    collaborationOpportunities: ["Work with OBAOL on commodity-specific, export-ready, or sustainable packaging programmes"],
+    availableNow: [
+      {
+        problem: "Buyers need to know which packaging materials and formats you offer.",
+        solution: "Register packaging formats, materials, facilities, and operating locations.",
+      },
+      {
+        problem: "Packaging jobs are hard to find and quote for.",
+        solution: "Review packaging requirements linked to active execution and submit a service bid.",
+      },
+      {
+        problem: "Packing readiness and dispatch handoffs are hard to coordinate.",
+        solution: "Coordinate accepted packing, readiness, and warehouse or transport handoffs.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Matching packaging specs with available capacity takes time.",
+        solution: "More detailed packaging specification templates and capacity matching.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your commodity or market may need a tailored packaging workflow.",
+        solution: "Share your commodity, export, or sustainability requirements so we can explore a packaging workflow.",
+      },
+    ],
   },
   "quality-testing-labs": {
     cardFeatures: ["Testing capability listings", "Sample and report workflows"],
-    availableNow: ["List laboratory locations, supported tests, accreditations, and accepted commodities", "Review matched sampling or quality requirements through the execution workflow", "Coordinate sample receipt, testing progress, reports, and quality milestones"],
-    comingNext: ["Expanded structured result exchange and laboratory-system integrations"],
-    collaborationOpportunities: ["Collaborate with OBAOL on testing panels, new quality protocols, and digitally connected reports"],
+    availableNow: [
+      {
+        problem: "Customers need to find labs with the right tests and accreditations.",
+        solution: "List laboratory locations, supported tests, accreditations, and accepted commodities.",
+      },
+      {
+        problem: "Sampling and testing requests are hard to route.",
+        solution: "Review matched sampling or quality requirements through the execution workflow.",
+      },
+      {
+        problem: "Sample receipt, progress, and reports are hard to track together.",
+        solution: "Coordinate sample receipt, testing progress, reports, and quality milestones.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Sharing results across lab and trade systems takes manual work.",
+        solution: "Expanded structured result exchange and laboratory-system integrations.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your testing panels or quality protocols may need a tailored workflow.",
+        solution: "Tell us about your testing panels, protocols, or reports so we can explore how to connect them to OBAOL.",
+      },
+    ],
   },
   "customs-clearance-agencies": {
     cardFeatures: ["Clearance requirements", "Document and release tracking"],
-    availableNow: ["Register supported ports, jurisdictions, clearance services, and company credentials", "Review matched clearance requirements and participate through execution bidding", "Coordinate filings, document status, customs progress, and release handoffs for awarded work"],
-    comingNext: ["Deeper customs-status automation and structured filing integrations"],
-    collaborationOpportunities: ["Work with OBAOL on repeat import or export clearance programmes and port-specific operating flows"],
+    availableNow: [
+      {
+        problem: "Traders need to find agencies that cover their ports and procedures.",
+        solution: "Register supported ports, jurisdictions, clearance services, and company credentials.",
+      },
+      {
+        problem: "Relevant clearance jobs are hard to find and bid on.",
+        solution: "Review matched clearance requirements and participate through execution bidding.",
+      },
+      {
+        problem: "Filings, document updates, and cargo release are hard to track together.",
+        solution: "Coordinate filings, document status, customs progress, and release handoffs for awarded work.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Customs status and filings need manual updates.",
+        solution: "Deeper customs-status automation and structured filing integrations.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your ports or repeat shipments may need a tailored clearance workflow.",
+        solution: "Share your recurring shipments or port procedures so we can explore a workflow with you.",
+      },
+    ],
   },
   "finance-partners": {
     cardFeatures: ["Trade-linked finance context", "Provider-led due diligence"],
-    availableNow: ["Register the finance company, supported markets, and trade-finance capabilities", "Review eligible execution-linked requirements with the available trade context", "Coordinate authorized documents and provider-led diligence around a potential transaction"],
-    comingNext: ["Broader finance-opportunity routing and structured decision-status workflows"],
-    collaborationOpportunities: ["Develop trade-specific finance programmes with OBAOL, subject to independent diligence, pricing, and approval"],
+    availableNow: [
+      {
+        problem: "Businesses need to find finance providers that cover their market.",
+        solution: "Register the finance company, supported markets, and trade-finance capabilities.",
+      },
+      {
+        problem: "Providers need trade context to assess finance requests.",
+        solution: "Review eligible execution-linked requirements with the available trade context.",
+      },
+      {
+        problem: "Documents and diligence are hard to coordinate.",
+        solution: "Coordinate authorized documents and provider-led diligence around a potential transaction.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Routing requests and tracking decisions takes manual work.",
+        solution: "Broader finance-opportunity routing and structured decision-status workflows.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your trade finance programme may need a tailored workflow.",
+        solution: "Share your programme needs. We can explore a workflow with you, subject to your own diligence, pricing, and approval.",
+      },
+    ],
   },
   "insurance-partners": {
     cardFeatures: ["Trade coverage requirements", "Provider-led assessment"],
-    availableNow: ["Register supported insurance products, markets, and cargo or trade-risk capabilities", "Review suitable coverage requirements in the context of an active trade or shipment", "Coordinate assessment and policy documentation under the provider’s own process"],
-    comingNext: ["Broader automated routing of eligible trades to suitable coverage providers"],
-    collaborationOpportunities: ["Develop cargo or trade-risk coverage programmes with OBAOL, subject to underwriting and policy terms"],
+    availableNow: [
+      {
+        problem: "Businesses need to find providers that cover their trade risks.",
+        solution: "Register supported insurance products, markets, and cargo or trade-risk capabilities.",
+      },
+      {
+        problem: "Providers need shipment context to assess coverage needs.",
+        solution: "Review suitable coverage requirements in the context of an active trade or shipment.",
+      },
+      {
+        problem: "Risk assessment and policy documents are hard to coordinate.",
+        solution: "Coordinate assessment and policy documentation under the provider’s own process.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Routing eligible trades to suitable providers takes time.",
+        solution: "Broader automated routing of eligible trades to suitable coverage providers.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your cargo or trade risks may require a tailored coverage workflow.",
+        solution: "Share your coverage requirements. We can explore a workflow with you, subject to underwriting and policy terms.",
+      },
+    ],
   },
   "agritech-companies": {
     cardFeatures: ["Agritech capability profiles", "Trade workflow pilots"],
-    availableNow: ["Register a specific agritech capability and the commodities, markets, and locations it supports", "Present relevant preparation, testing, traceability, quality, or execution services", "Review aligned service requirements and coordinate agreed delivery within a trade workflow"],
-    comingNext: ["Deeper data exchange and platform integrations for approved agritech capabilities"],
-    collaborationOpportunities: ["Pilot pre-trade, in-trade, or post-trade technology with OBAOL to improve preparation, quality, traceability, or execution"],
+    availableNow: [
+      {
+        problem: "Trade teams need to know which agritech services fit their operation.",
+        solution: "Register a specific agritech capability and the commodities, markets, and locations it supports.",
+      },
+      {
+        problem: "Relevant technology services are hard to discover.",
+        solution: "Present relevant preparation, testing, traceability, quality, or execution services.",
+      },
+      {
+        problem: "Agreed technology services are hard to coordinate within a trade.",
+        solution: "Review aligned service requirements and coordinate agreed delivery within a trade workflow.",
+      },
+    ],
+    comingNext: [
+      {
+        problem: "Data exchange across platforms takes manual work.",
+        solution: "Deeper data exchange and platform integrations for approved agritech capabilities.",
+      },
+    ],
+    collaborationOpportunities: [
+      {
+        problem: "Your technology may address a gap in the trade workflow.",
+        solution: "Share a traceability, quality, or execution problem your technology could solve. We can explore a pilot together.",
+      },
+    ],
   },
 };
 

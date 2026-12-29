@@ -485,15 +485,15 @@ test("associate directory exposes participation paths, grouped roles, and role g
   await expect(page.getByRole("heading", { name: "Is this your business?" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "What your company is responsible for" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "How the workflow starts on OBAOL" })).toHaveCount(0);
-  await expect(page.getByText("Available now", { exact: true })).toBeVisible();
-  await expect(page.getByText("Coming next", { exact: true })).toBeVisible();
-  await expect(page.getByText("Collaborate with OBAOL", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "What to prepare for registration" })).toHaveCount(0);
-  const capabilitySections = page.getByTestId("associate-capability-sections").locator("article");
-  await expect(capabilitySections).toHaveCount(3);
-  await expect(capabilitySections.nth(0)).toContainText("Available now");
-  await expect(capabilitySections.nth(1)).toContainText("Coming next");
-  await expect(capabilitySections.nth(2)).toContainText("Collaborate with OBAOL");
+  const capabilityTable = page.getByRole("table", { name: "Features for Traders" });
+  for (const name of ["Problem", "Solution", "Status"]) {
+    await expect(capabilityTable.getByRole("columnheader", { name })).toHaveCount(1);
+  }
+  await expect(capabilityTable.getByText("Live capability", { exact: true })).toHaveCount(3);
+  await expect(capabilityTable.getByText("Planned", { exact: true })).toBeVisible();
+  await expect(capabilityTable.getByText("Open to collaboration", { exact: true })).toBeVisible();
+  await expect(capabilityTable.getByText("Share your workflow needs", { exact: true })).toBeVisible();
   const capabilityBox = await page.getByRole("heading", { name: "Features for Traders" }).boundingBox();
   const qualificationBox = await page.getByRole("heading", { name: "Is this your business?" }).boundingBox();
   expect(capabilityBox.y).toBeLessThan(qualificationBox.y);

@@ -31,27 +31,20 @@ const iconByRoleKey: Record<AssociateRoleIconKey, JSX.Element> = {
   finance: <FiDollarSign />, procurement: <FiGrid />,
 };
 
-const participationPaths = [
-  { key: "TRADE", title: "Commodity trade", text: "Buy, sell, import, export, or source commodities through one verified company profile.", icon: <FiBriefcase /> },
-  { key: "LOGISTICS", title: "Logistics & movement", text: "Support storage, packaging, inland transport, freight, and execution handoffs.", icon: <FiTruck /> },
-  { key: "ASSURANCE", title: "Quality & compliance", text: "Provide testing, inspection, customs, documentation, and trade-readiness services.", icon: <FiShield /> },
-  { key: "ENABLEMENT", title: "Finance & technology", text: "Enable trade through funding, risk protection, procurement, and specialist technology.", icon: <FiCpu /> },
-];
-
 export default function AssociateRolePage() {
   return (
     <section className="min-h-screen bg-background text-foreground selection:bg-orange-500/30">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }} />
       <Header />
       <ThemedContentWrapper>
-        <main>
+        <main className="public-associate">
           <section className="public-hero relative overflow-hidden">
             <div className="absolute right-0 top-0 h-80 w-80 rounded-full bg-orange-500/10 blur-[110px] public-decoration" />
             <div className="container mx-auto max-w-7xl px-4 public-layout-container relative z-10">
               <Link href="/roles" className="public-back-link group">
                 <FiArrowLeft className="transition-transform group-hover:-translate-x-1" /> Back to Roles
               </Link>
-              <div className="public-hero-content max-w-4xl space-y-6">
+              <div className="public-hero-content max-w-4xl space-y-4">
                 <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/5 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-orange-500">
                   <FiShield /> Verified business accounts
                 </div>
@@ -61,7 +54,7 @@ export default function AssociateRolePage() {
                 </p>
                 <div className="flex flex-wrap gap-3 pt-2">
                   <Link href="/auth/register" className="public-button public-button--primary group">Register your company <FiArrowRight className="transition-transform group-hover:translate-x-1" /></Link>
-                  <a href="#choose-path" className="public-button public-button--secondary">Find your company&apos;s role</a>
+                  <a href="#directory" className="public-button public-button--secondary">Find your company&apos;s role</a>
                 </div>
                 <p className="max-w-3xl text-sm leading-6 text-foreground/60">
                   Associate accounts belong to companies. If you are joining as an individual to build relationships and coordinate execution, explore the <Link href="/roles/operator" className="font-bold text-orange-500 underline underline-offset-4">Operator role</Link>.
@@ -70,83 +63,67 @@ export default function AssociateRolePage() {
             </div>
           </section>
 
-          <section id="choose-path" aria-labelledby="participation-heading" className="public-standard-section border-y border-default-200/60 bg-content1/30 scroll-mt-24">
+          <section id="directory" aria-labelledby="directory-heading" className="public-standard-section public-role-anchor border-t border-default-200/60">
             <div className="container mx-auto max-w-7xl px-4 public-layout-container">
-              <div className="mb-10 max-w-3xl">
-                <span className="text-xs font-black uppercase tracking-[0.2em] text-orange-500">The complete trade ecosystem</span>
-                <h2 id="participation-heading" className="mt-3 text-3xl font-black tracking-tight md:text-5xl">Every company that makes trade happen has a place here.</h2>
-                <p className="mt-4 text-lg leading-8 text-foreground/65">Choose the area that best reflects your company&apos;s work. Buying and selling are capabilities within the wider network of services that takes a trade from requirement to completion.</p>
+              <div className="mb-5 max-w-3xl">
+                <h2 id="directory-heading" className="font-bold">Find your business category</h2>
+                <p className="mt-2 text-foreground/70">Choose a role to see what it involves and what you need to register.</p>
               </div>
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4" data-testid="associate-participation-paths">
-                {participationPaths.map((path, index) => (
-                  <div key={path.key} className="public-surface-card rounded-3xl border border-default-200/70 bg-background p-6">
-                    <div className="mb-5 flex items-center justify-between">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/10 text-orange-500">{path.icon}</div>
-                      <span className="text-xs font-black text-foreground/25">0{index + 1}</span>
-                    </div>
-                    <h3 className="text-xl font-bold">{path.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-foreground/60">{path.text}</p>
-                  </div>
+              <nav id="choose-path" aria-label="Business categories" className="public-role-anchor mb-7 flex flex-wrap gap-2">
+                {associateRoleGroups.map((group) => (
+                  <a key={group.key} href={`#group-${group.key}`} className="public-button public-button--secondary">
+                    {group.label}
+                  </a>
                 ))}
-              </div>
-            </div>
-          </section>
-
-          <section aria-labelledby="associate-referrals" className="public-standard-section border-y border-default-200/60 bg-success-500/[0.035]">
-            <div className="container mx-auto max-w-6xl px-4 public-layout-container">
-              <div className="public-surface-card rounded-[2rem] border border-success-500/25 bg-background p-8 md:p-10">
-                <p className="text-xs font-black uppercase tracking-widest text-success-600">One-level company referrals</p>
-                <h2 id="associate-referrals" className="mt-3 text-3xl font-black md:text-4xl">Help another company become active on OBAOL.</h2>
-                <p className="mt-5 max-w-3xl leading-7 text-foreground/65">Approved associate companies receive a referral code. When a directly referred company is approved, publishes live supply or participates in a real inquiry, and later completes a trade, its referrer shares in 10% of OBAOL&apos;s realized profit for that trade. There are no multi-level associate rewards.</p>
-                <div className="mt-6 grid gap-3 md:grid-cols-3">
-                  {["Register with the company code", "Activate through a live listing or real inquiry", "Earn only on later completed trades"].map((item, index) => <div key={item} className="rounded-2xl bg-success-500/5 p-4 text-sm font-semibold"><span className="mr-2 text-success-600">0{index + 1}</span>{item}</div>)}
-                </div>
-                <Link href="/commission-structure" className="public-button public-button--secondary mt-7">See commission rules <FiArrowRight /></Link>
-              </div>
-            </div>
-          </section>
-
-          <section id="directory" aria-labelledby="directory-heading" className="public-standard-section">
-            <div className="container mx-auto max-w-7xl px-4 public-layout-container">
-              <div className="mb-14 max-w-3xl">
-                <span className="text-xs font-black uppercase tracking-[0.2em] text-orange-500">Business categories</span>
-                <h2 id="directory-heading" className="mt-3 text-3xl font-black tracking-tight md:text-5xl">Find the role that matches your business</h2>
-                <p className="mt-4 text-lg leading-8 text-foreground/65">Each page explains who qualifies, what the company is responsible for, how the workflow operates, and what is needed to register.</p>
-              </div>
-              <div className="space-y-16">
+              </nav>
+              <div className="space-y-8 md:space-y-10">
                 {associateRoleGroups.map((group) => {
                   const groupRoles = getAssociateRolesByGroup(group.key);
                   return (
                     <section key={group.key} aria-labelledby={`group-${group.key}`} data-associate-group={group.key}>
-                      <div className="mb-7 border-l-4 border-orange-500 pl-5">
-                        <h3 id={`group-${group.key}`} className="text-2xl font-black md:text-3xl">{group.label}</h3>
+                      <div className="mb-4 border-l-4 border-orange-500 pl-4">
+                        <h3 id={`group-${group.key}`} className="public-role-anchor text-xl font-bold md:text-2xl">{group.label}</h3>
                         <p className="mt-2 max-w-3xl text-foreground/60">{group.description}</p>
                       </div>
-                      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {groupRoles.map((role) => (
-                          <Link key={role.slug} href={getAssociateRolePath(role.slug)} data-testid="associate-role-card" className="public-surface-card group flex h-full flex-col rounded-[1.75rem] border border-default-200/70 bg-content1/35 p-7 transition-all hover:-translate-y-1 hover:border-orange-500/40 focus:outline-none focus:ring-2 focus:ring-orange-500">
-                            <div className="mb-6 flex items-start justify-between gap-4">
-                              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500/10 text-orange-500 transition-colors group-hover:bg-orange-500 group-hover:text-white">{iconByRoleKey[role.iconKey]}</div>
+                          <Link key={role.slug} href={getAssociateRolePath(role.slug)} data-testid="associate-role-card" className="public-surface-card group flex h-full flex-col rounded-[1.75rem] border border-default-200/70 bg-content1/35 p-4 md:p-5 transition-all hover:-translate-y-1 hover:border-orange-500/40 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <div className="mb-3 flex items-start justify-between gap-4">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/10 text-orange-500 transition-colors group-hover:bg-orange-500 group-hover:text-white">{iconByRoleKey[role.iconKey]}</div>
                               <div className="flex flex-wrap justify-end gap-1.5">
                                 {role.participationModes.map((mode) => <span key={mode} className="rounded-full bg-default-100 px-2.5 py-1 text-[9px] font-black tracking-wider text-foreground/55">{mode === "SERVICE" ? "SERVICES" : mode}</span>)}
                               </div>
                             </div>
                             <h4 className="text-xl font-bold">{role.displayName}</h4>
-                            <p className="mt-3 text-sm leading-6 text-foreground/65">{role.shortDescription}</p>
-                            <ul className="mt-5 space-y-2" data-testid="associate-card-features" aria-label={`${role.displayName} features`}>
+                            <p className="mt-2 text-sm leading-6 text-foreground/65">{role.shortDescription}</p>
+                            <ul className="mt-3 space-y-1" data-testid="associate-card-features" aria-label={`${role.displayName} features`}>
                               {role.cardFeatures.map((feature) => <li key={feature} className="flex items-start gap-2 text-sm leading-6 text-foreground/70"><FiCheckCircle className="mt-1 shrink-0 text-success" />{feature}</li>)}
                             </ul>
-                            <div className="mt-5 rounded-2xl bg-background/70 p-4">
+                            <div className="mt-3 rounded-xl bg-background/70 p-3">
                               <p className="text-[10px] font-black uppercase tracking-widest text-orange-500">Best for</p>
                               <p className="mt-2 text-sm leading-6 text-foreground/70">{role.bestFor}</p>
                             </div>
-                            <div className="mt-auto flex items-center gap-2 pt-6 text-xs font-black uppercase tracking-wider text-orange-500">View features for {role.displayName} <FiArrowRight className="transition-transform group-hover:translate-x-1" /></div>
+                            <div className="mt-auto flex items-center gap-2 pt-4 text-xs font-black uppercase tracking-wider text-orange-500">View features for {role.displayName} <FiArrowRight className="transition-transform group-hover:translate-x-1" /></div>
                           </Link>
                         ))}
                       </div>
                     </section>
                   );
                 })}
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="associate-referrals" className="public-standard-section border-t border-default-200/60">
+            <div className="container mx-auto max-w-7xl px-4 public-layout-container">
+              <div className="public-surface-card flex flex-col items-start gap-4 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+                <div className="max-w-3xl">
+                  <h2 id="associate-referrals" className="font-bold">Company referrals</h2>
+                  <p className="mt-2 text-sm leading-6 text-foreground/70">
+                    Approved Associate companies get a referral code. If a company you directly refer is approved, publishes live supply or participates in a real inquiry, and later completes a trade, you receive 10% of OBAOL&apos;s realized profit on that trade. Rewards apply to direct referrals only.
+                  </p>
+                </div>
+                <Link href="/commission-structure" className="public-button public-button--secondary shrink-0">See commission rules <FiArrowRight /></Link>
               </div>
             </div>
           </section>

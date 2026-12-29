@@ -74,6 +74,10 @@
 .obaol-public .public-content-wrapper h3 { line-height: 1.3; }
 .obaol-public .public-content-wrapper p { overflow-wrap: anywhere; }
 .obaol-public .public-standard-section { padding-block: var(--public-section-space); }
+.obaol-public .public-associate .public-hero { padding-bottom: clamp(24px, 3vw, 36px); }
+.obaol-public .public-associate .public-standard-section { padding-block: clamp(24px, 3vw, 36px); }
+.obaol-public .public-associate #associate-referrals { font-size: clamp(20px, 2vw, 24px) !important; }
+.obaol-public .public-role-anchor { scroll-margin-top: calc(6rem + var(--safe-top, 0px)); }
 .obaol-public .public-surface-card { border-radius: var(--public-card-radius) !important; border-color: var(--public-border); background: var(--public-surface); box-shadow: 0 4px 16px #00000003; }
 
 .obaol-public .home-kicker {

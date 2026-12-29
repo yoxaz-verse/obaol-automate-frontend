@@ -1,5 +1,3 @@
-import { associateRoleDefinitions, getAssociateRolePath } from "@/data/associateRoles";
-
 export type PublicNavLink = { href: string; label: string };
 export type PublicNavGroup = {
   label: string;
@@ -13,17 +11,17 @@ export const primaryPublicLinks: PublicNavLink[] = [
 ];
 
 export const publicNavigation: PublicNavGroup[] = [
+  { label: "Roles", icon: "roles", links: [
+    { href: "/roles", label: "Roles overview" },
+    { href: "/roles/associate", label: "Associates" },
+    { href: "/roles/operator", label: "Operators" },
+    { href: "/roles/associate#directory", label: "Associate business categories" },
+  ] },
   { label: "Platform", icon: "platform", links: [
     { href: "/", label: "Home" },
     { href: "/about", label: "About OBAOL" },
     { href: "/why-obaol", label: "Why OBAOL" },
     { href: "/how-it-works", label: "How It Works" },
-  ] },
-  { label: "Roles", icon: "roles", links: [
-    { href: "/roles", label: "Roles overview" },
-    { href: "/roles/associate", label: "Associates" },
-    { href: "/roles/operator", label: "Operators" },
-    ...associateRoleDefinitions.map((role) => ({ href: getAssociateRolePath(role.slug), label: role.displayName })),
   ] },
   { label: "Trade & Services", icon: "trade", links: [
     { href: "/quick-commerce-procurement", label: "Quick Commerce" },

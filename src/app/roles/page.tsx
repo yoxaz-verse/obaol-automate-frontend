@@ -49,7 +49,7 @@ export default function RolesPage() {
 
           <div className="container mx-auto max-w-5xl px-4 relative z-10 public-layout-container">
             {/* ── HERO SECTION ── */}
-            <div className="text-center space-y-6 mb-12">
+            <div className="text-center mb-6 md:mb-8">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -59,16 +59,16 @@ export default function RolesPage() {
                   Platform Roles
                 </span>
                 <h1 className="public-hero-title mx-auto text-foreground">
-                  Choose Your <span className="bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent italic">Identity</span>
+                  Find your role on OBAOL
                 </h1>
                 <p className="public-hero-description mx-auto">
-                  OBAOL Supreme is built on collaboration. Whether you&apos;re executing trades or orchestrating the platform, your role defines the future of logistics.
+                  Join as an Associate if you represent a registered company, or as an Operator if you’re joining as an individual.
                 </p>
               </motion.div>
             </div>
 
             {/* ── ROLES GRID ── */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-stretch">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 items-stretch">
               {/* Associate Card */}
               <motion.div
                 initial={{ opacity: 0, x: -30 }}
@@ -77,8 +77,8 @@ export default function RolesPage() {
                 className="group relative"
               >
                 <div className="absolute inset-0 bg-gradient-to-b from-orange-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-[1.75rem]" />
-                <div className="relative h-full flex flex-col p-6 md:p-8 rounded-[1.75rem] bg-white dark:bg-content1 border border-slate-200/80 dark:border-white/10 hover:border-obaol-500/40 transition-all duration-500 shadow-lg shadow-slate-200/50 dark:shadow-none overflow-hidden group-hover:-translate-y-2 public-surface-card">
-                  <div className="flex items-center gap-4 mb-6">
+                <div className="relative h-full flex flex-col p-4 md:p-6 rounded-[1.75rem] bg-white dark:bg-content1 border border-slate-200/80 dark:border-white/10 hover:border-obaol-500/40 transition-all duration-500 shadow-lg shadow-slate-200/50 dark:shadow-none overflow-hidden group-hover:-translate-y-2 public-surface-card">
+                  <div className="flex items-center gap-3 mb-4">
                     <div className="w-14 h-14 rounded-2xl bg-obaol-500 flex items-center justify-center text-white shadow-lg shadow-obaol-500/20">
                       <FiBriefcase size={28} />
                     </div>
@@ -88,11 +88,11 @@ export default function RolesPage() {
                     </div>
                   </div>
 
-                  <p className="text-sm text-default-600 mb-6 leading-relaxed">
+                  <p className="text-sm text-default-600 mb-4 leading-relaxed">
                     Registered companies across the complete trade ecosystem can participate as Associates, including traders, suppliers, importers, exporters, logistics providers, warehouses, labs, finance partners, and other execution-critical businesses.
                   </p>
 
-                  <div className="mb-6 p-4 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10">
+                  <div className="mb-4 p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10">
                     <p className="text-[10px] font-bold text-default-400 uppercase tracking-widest mb-2">Who can join?</p>
                     <div className="flex flex-wrap gap-1.5">
                       {["Traders", "Import/Exporters", "Suppliers", "Buyers", "Warehouse Managers", "Logistics", "Procurement", "Freight Forwarders", "Manufacturers", "Company Registration Mandatory"].map((tag) => (
@@ -103,7 +103,7 @@ export default function RolesPage() {
                     </div>
                   </div>
 
-                  <div className="space-y-3 mb-8 flex-grow">
+                  <div className="space-y-2 mb-5 flex-grow">
                     <p className="text-[10px] font-bold text-default-400 uppercase tracking-widest">Role Focus</p>
                     {[
                       { icon: <FiGlobe />, text: "International Trade Access" },
@@ -134,9 +134,6 @@ export default function RolesPage() {
                       <FiArrowRight size={14} className="group-hover/btn:translate-x-1 transition-transform" />
                     </Link>
                   </div>
-
-                  {/* Decorative background number */}
-                  <span className="absolute -bottom-10 -right-6 text-[180px] font-black text-foreground/[0.03] select-none pointer-events-none">01</span>
                 </div>
               </motion.div>
 
@@ -148,8 +145,8 @@ export default function RolesPage() {
                 className="group relative"
               >
                 <div className="absolute inset-0 bg-gradient-to-b from-obaol-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-[1.75rem]" />
-                <div className="relative h-full flex flex-col p-6 md:p-8 rounded-[1.75rem] bg-white dark:bg-content1 border border-slate-200/80 dark:border-white/10 hover:border-obaol-500/40 transition-all duration-500 shadow-lg shadow-slate-200/50 dark:shadow-none group-hover:shadow-xl overflow-hidden group-hover:-translate-y-2 public-surface-card">
-                  <div className="flex items-center gap-4 mb-6">
+                <div className="relative h-full flex flex-col p-4 md:p-6 rounded-[1.75rem] bg-white dark:bg-content1 border border-slate-200/80 dark:border-white/10 hover:border-obaol-500/40 transition-all duration-500 shadow-lg shadow-slate-200/50 dark:shadow-none group-hover:shadow-xl overflow-hidden group-hover:-translate-y-2 public-surface-card">
+                  <div className="flex items-center gap-3 mb-4">
                     <div className="w-14 h-14 rounded-2xl bg-obaol-600 flex items-center justify-center text-white shadow-lg shadow-obaol-600/20">
                       <FiUsers size={28} />
                     </div>
@@ -159,11 +156,11 @@ export default function RolesPage() {
                     </div>
                   </div>
 
-                  <p className="text-sm text-default-600 mb-6 leading-relaxed">
+                  <p className="text-sm text-default-600 mb-4 leading-relaxed">
                     Digital agro traders who manage supplier relationships and build portfolios of 5-10+ companies to keep trade execution moving.
                   </p>
 
-                  <div className="mb-6 p-4 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10">
+                  <div className="mb-4 p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10">
                     <p className="text-[10px] font-bold text-default-400 uppercase tracking-widest mb-2">Who can join?</p>
                     <div className="flex flex-wrap gap-1.5">
                       {["Individuals", "Portfolio Managers", "Digital Traders", "Business Developers", "Retired Custom Brokers", "Retired Professionals"].map((tag) => (
@@ -175,7 +172,7 @@ export default function RolesPage() {
                   </div>
 
 
-                  <div className="space-y-3 mb-8 flex-grow">
+                  <div className="space-y-2 mb-5 flex-grow">
                     <p className="text-[10px] font-bold text-default-400 uppercase tracking-widest">Role Focus</p>
                     {[
                       { icon: <FiShield />, text: "Workflow Governance" },
@@ -203,18 +200,15 @@ export default function RolesPage() {
                       href="/roles/operator"
                       className="flex items-center justify-between w-full h-12 px-4 rounded-xl bg-slate-100 dark:bg-white/10 text-brand-abyssal dark:text-brand-palladian font-bold transition-all hover:bg-obaol-500 hover:text-brand-abyssal group/btn"
                     >
-                      <span className="text-sm">More Details</span>
+                      <span className="text-sm">Explore the Operator Role</span>
                       <FiArrowRight size={14} className="group-hover/btn:translate-x-1 transition-transform" />
                     </Link>
                   </div>
-
-                  {/* Decorative background number */}
-                  <span className="absolute -bottom-10 -right-6 text-[180px] font-black text-foreground/[0.03] select-none pointer-events-none">02</span>
                 </div>
               </motion.div>
             </div>
 
-            <div className="public-card mt-14 border-slate-200/80 dark:border-white/10 bg-white dark:bg-content1 shadow-md shadow-slate-200/50 dark:shadow-none">
+            <div className="public-card mt-8 border-slate-200/80 dark:border-white/10 bg-white dark:bg-content1 shadow-md shadow-slate-200/50 dark:shadow-none">
               <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
                 India-first roles with global execution expansion
               </h2>

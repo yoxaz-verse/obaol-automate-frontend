@@ -413,6 +413,34 @@ test("public navigation supports hover More dropdown, keyboard dismissal, and is
   await expect(page.locator(".obaol-public")).toHaveCount(0);
 });
 
+for (const width of [390, 1279, 1280, 1440]) {
+  test(`visitors can find their role and reach registration at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const expectRoute = expect.configure({ timeout: 15_000 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    if (width < 1280) {
+      await page.getByRole("button", { name: "Open menu", exact: true }).press("Enter");
+      await page.getByRole("link", { name: "Roles overview", exact: true }).press("Enter");
+    } else {
+      await page.getByRole("navigation", { name: "Primary navigation" })
+        .getByRole("link", { name: "Roles", exact: true }).press("Enter");
+    }
+
+    await expectRoute(page).toHaveURL(/\/roles$/);
+    await page.getByRole("link", { name: "Explore Associate Roles" }).press("Enter");
+    await expectRoute(page).toHaveURL(/\/roles\/associate$/);
+    await page.getByRole("link", { name: "Register your company" }).press("Enter");
+    await expectRoute(page).toHaveURL(/\/auth\?mode=signup$/);
+
+    await page.goto("/roles");
+    await page.getByRole("link", { name: "Explore the Operator Role" }).press("Enter");
+    await expectRoute(page).toHaveURL(/\/roles\/operator$/);
+    await page.getByRole("link", { name: "Register as an Operator" }).press("Enter");
+    await expectRoute(page).toHaveURL(/\/auth\?mode=signup&role=operator$/);
+  });
+}
+
 for (const route of ["/about", "/roles", "/procurement", "/methods", "/privacy-policy"]) {
   test(`shared public styles on ${route}`, async ({ page }) => {
     for (const width of [375, 768, 1440]) {
@@ -465,11 +493,22 @@ test("associate directory exposes participation paths, grouped roles, and role g
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/roles/associate");
 
-  const paths = page.locator('[data-testid="associate-participation-paths"]');
-  await expect(paths.getByRole("heading")).toHaveCount(4);
-  for (const label of ["Commodity trade", "Logistics & movement", "Quality & compliance", "Finance & technology"]) {
-    await expect(paths.getByRole("heading", { name: label, exact: true })).toBeVisible();
-  }
+  const directory = page.getByRole("navigation", { name: "Business categories" });
+  await page.getByRole("link", { name: "Find your company's role" }).press("Enter");
+  await expect(page).toHaveURL(/#directory$/);
+  await expect(directory.getByRole("link")).toHaveCount(4);
+  await directory.getByRole("link", { name: "Supply & Procurement" }).press("Enter");
+  await expect(page).toHaveURL(/#group-supply-procurement$/);
+  const target = page.getByRole("heading", { name: "Supply & Procurement", exact: true });
+  await expect.poll(async () => {
+    const heading = await target.boundingBox();
+    const header = await page.locator(".public-site-header").boundingBox();
+    return Boolean(heading && header && heading.y >= header.y + header.height);
+  }).toBe(true);
+  expect(await page.locator("#directory").evaluate((directory) =>
+    Boolean(directory.compareDocumentPosition(document.getElementById("associate-referrals"))
+      & Node.DOCUMENT_POSITION_FOLLOWING)
+  )).toBe(true);
   await expect(page.locator("[data-associate-group]")) .toHaveCount(4);
   await expect(page.locator('a[href^="/roles/associate/"]')).toHaveCount(15);
   await expect(page.getByTestId("associate-role-card")).toHaveCount(15);

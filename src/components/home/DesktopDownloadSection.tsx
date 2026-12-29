@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { FaApple, FaAppStore, FaAppStoreIos, FaGooglePlay, FaWindows } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import { FaApple, FaAppStoreIos, FaGooglePlay, FaWindows } from "react-icons/fa";
 import { FiArrowDown, FiArrowRight, FiGlobe, FiShield } from "react-icons/fi";
 
 const WINDOWS_DOWNLOAD_URL = process.env.NEXT_PUBLIC_WINDOWS_DESKTOP_URL
@@ -17,13 +18,16 @@ function trackDownload(platform: DownloadPlatform) {
   windowWithDataLayer.dataLayer?.push(event);
 }
 
-const platforms = [
-  { label: "App Store", icon: FaAppStoreIos },
-  { label: "Google Play Store", icon: FaGooglePlay },
-  { label: "Mac App Store", icon: FaAppStore },
-  { label: "macOS", icon: FaApple },
-  { label: "Windows", icon: FaWindows },
-];
+const appStore = {
+  label: "App Store",
+  href: "https://apps.apple.com/in/app/obaol/id6851210203",
+  icon: FaAppStoreIos,
+};
+const playStore = {
+  label: "Google Play Store",
+  href: "https://play.google.com/store/apps/details?id=com.obaol.app&hl=en_IN",
+  icon: FaGooglePlay,
+};
 
 const downloads = [
   {
@@ -51,27 +55,37 @@ const iconClassName = "flex h-9 w-9 items-center justify-center rounded-xl borde
 const buttonClassName = "col-span-2 mt-1 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-foreground px-3 py-2 text-xs font-black text-background transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obaol-500 md:mt-auto md:min-h-11 md:px-4 md:py-2.5 md:text-sm";
 
 export default function DesktopDownloadSection() {
+  const [isAndroid, setIsAndroid] = useState(false);
+
+  useEffect(() => {
+    setIsAndroid(/Android/i.test(navigator.userAgent));
+  }, []);
+
+  const stores = isAndroid ? [playStore, appStore] : [appStore, playStore];
+
   return (
     <section aria-labelledby="desktop-download-title" className="relative overflow-hidden border-y border-default-200/70 bg-content1/80 py-7 md:py-14 public-standard-section">
       <div className="pointer-events-none absolute left-1/2 top-0 h-48 w-[36rem] -translate-x-1/2 rounded-full bg-obaol-500/[0.08] blur-[90px] public-decoration" />
       <div className="container relative z-10 mx-auto max-w-6xl px-4 sm:px-12 public-layout-container">
         <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end md:gap-3">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-obaol-700 dark:text-obaol-300 md:text-xs md:tracking-[0.2em]">Available on desktop and web</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-obaol-700 dark:text-obaol-300 md:text-xs md:tracking-[0.2em]">Available on mobile, desktop, and web</p>
             <h2 id="desktop-download-title" className="mt-1 text-xl font-black tracking-[-0.03em] text-foreground md:mt-2 md:text-3xl">
               Choose how you use OBAOL
             </h2>
           </div>
           <p className="max-w-xl text-xs font-medium leading-relaxed text-default-500 md:text-right md:text-base">
-            Install the desktop beta for workspace notifications, or continue securely in your browser.
+            Get the mobile app, install the desktop beta for workspace notifications, or continue securely in your browser.
           </p>
         </div>
 
-        <ul aria-label="Platforms and app stores" className="mt-4 flex flex-wrap gap-2 md:mt-6">
-          {platforms.map(({ label, icon: Icon }) => (
-            <li key={label} className="inline-flex items-center gap-2 rounded-lg border border-default-200 bg-background/80 px-3 py-2 text-xs font-semibold text-foreground">
-              <Icon aria-hidden="true" className="text-base" />
-              {label}
+        <ul aria-label="Mobile app stores" className="mt-4 flex flex-wrap gap-2 md:mt-6">
+          {stores.map(({ label, href, icon: Icon }) => (
+            <li key={label}>
+              <a href={href} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-default-200 bg-background/80 px-3 py-2 text-xs font-semibold text-foreground hover:border-obaol-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obaol-500">
+                <Icon aria-hidden="true" className="text-base" />
+                <span>Available on the {label}</span>
+              </a>
             </li>
           ))}
         </ul>

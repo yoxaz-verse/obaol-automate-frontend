@@ -114,7 +114,7 @@ test("homepage hero leads with one coordinated platform while preserving registr
   for (const layer of ["platform", "containers", "crane", "ship"]) {
     assert.equal(hero.includes(`data-dock-layer="${layer}"`), true);
   }
-  assert.equal(hero.includes("/images/trade-hero/global-export-globe-still.webp"), true);
+  assert.equal(hero.includes("/images/trade-hero/globe-loading.webp"), true);
   const tradeScene = read("../src/components/home/HeroTradeScene.tsx");
   assert.equal(tradeScene.includes("Mumbai · Navi Mumbai (JNPA) · Mundra · Kochi · Chennai · Visakhapatnam · Kolkata"), true);
   assert.equal(hero.includes('from "next/image"'), true);

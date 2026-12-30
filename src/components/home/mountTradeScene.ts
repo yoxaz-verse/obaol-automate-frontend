@@ -16,6 +16,9 @@ import {
 } from "three";
 
 const ROTATION_PERIOD = 78000;
+const MARKER_START = 260;
+const MARKER_INTERVAL = 65;
+const MARKER_FADE = 210;
 const ROUTE_SEGMENTS = 36;
 const ROUTE_RADIAL_SEGMENTS = 6;
 const INDICES_PER_SEGMENT = ROUTE_RADIAL_SEGMENTS * 6;
@@ -77,14 +80,15 @@ function createTradeRoutes(onRouteChange: (origin: string, destination: string) 
   const points = new SphereGeometry(0.011, 12, 8);
   const halos = new SphereGeometry(0.025, 12, 8);
 
-  for (const { location } of Object.values(ports)) {
-    const point = toGlobePoint(location).multiplyScalar(1.011);
-    const light = new Mesh(points, beacon);
-    const halo = new Mesh(halos, glow);
-    light.position.copy(point);
-    halo.position.copy(point);
-    group.add(light, halo);
-  }
+  const markers = Object.values(ports).map(({ location }) => {
+    const marker = new Group();
+    marker.position.copy(toGlobePoint(location)).multiplyScalar(1.011);
+    marker.add(new Mesh(points, beacon), new Mesh(halos, glow));
+    group.add(marker);
+    return marker;
+  });
+  const routeStart = MARKER_START + (markers.length - 1) * MARKER_INTERVAL + MARKER_FADE;
+  let introducing = true;
 
   const routes = connections.map(([origin, destination, height]) => {
     const from = toGlobePoint(ports[origin].location);
@@ -118,6 +122,19 @@ function createTradeRoutes(onRouteChange: (origin: string, destination: string) 
   return {
     group,
     update(elapsed: number) {
+      if (introducing) {
+        markers.forEach((marker, index) => {
+          const progress = Math.max(0, Math.min(1, (elapsed - MARKER_START - index * MARKER_INTERVAL) / MARKER_FADE));
+          marker.visible = progress > 0;
+          marker.scale.setScalar(1 - (1 - progress) ** 2);
+        });
+        line.opacity = 0.39 * Math.max(0, Math.min(1, (elapsed - MARKER_START) / (routeStart - MARKER_START)));
+        if (elapsed < routeStart) return 0;
+        introducing = false;
+      }
+
+      elapsed -= routeStart;
+
       const nextHop = Math.floor(elapsed / HOP_DURATION);
       if (nextHop !== hop) {
         active.highlight.visible = false;
@@ -135,6 +152,7 @@ function createTradeRoutes(onRouteChange: (origin: string, destination: string) 
       active.highlight.visible = phase < 0.94;
       pulse.visible = phase < 0.94;
       active.curve.getPointAt(position, pulse.position);
+      return elapsed;
     },
     dispose() {
       points.dispose();
@@ -224,8 +242,8 @@ export async function mountTradeScene(
   let failed = false;
 
   const render = () => {
-    earth.rotation.y = -Math.PI / 2 - (68 * Math.PI / 180) + ((elapsed % ROTATION_PERIOD) / ROTATION_PERIOD) * Math.PI * 2;
-    routes.update(elapsed);
+    const rotationTime = routes.update(elapsed);
+    earth.rotation.y = -Math.PI / 2 - (68 * Math.PI / 180) + (rotationTime % ROTATION_PERIOD) / ROTATION_PERIOD * Math.PI * 2;
     renderer.render(scene, camera);
   };
 

@@ -47,7 +47,7 @@ export default function HeroSectionServer() {
         <figure className={styles.scene}>
           <HeroTradeScene poster={
             <Image
-              src="/images/trade-hero/global-export-globe-still.webp"
+              src="/images/trade-hero/globe-loading.webp"
               alt=""
               fill
               priority

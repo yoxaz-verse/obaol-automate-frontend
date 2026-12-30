@@ -71,50 +71,10 @@
 .dock {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 3;
-}
-
-.dock > div {
-  position: absolute;
-}
-
-.dock img {
-  object-fit: contain;
-  object-position: center bottom;
-}
-
-.dockPlatform {
-  left: 1%;
-  bottom: 1%;
-  width: 74%;
-  height: 59%;
-  filter: drop-shadow(0 12px 14px #07132359);
-}
-
-.dockContainers {
-  left: 46%;
-  bottom: 11%;
-  width: 21%;
-  height: 23%;
-  z-index: 2;
-  filter: drop-shadow(0 3px 3px #07132388);
-}
-
-.dockCrane {
-  left: 58%;
-  bottom: 14%;
-  width: 21%;
-  height: 39%;
-  z-index: 1;
-  filter: drop-shadow(0 2px 2px #07132380);
-}
-
-.dockShip {
-  left: 76%;
-  bottom: 3%;
-  width: 23%;
-  height: 23%;
-  z-index: 3;
+  filter: drop-shadow(0 13px 14px #07132363);
 }
 
 @media (prefers-reduced-motion: reduce) {

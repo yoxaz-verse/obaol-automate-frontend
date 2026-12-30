@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./TradeHero.module.css";
 
 export default function HeroTradeScene({ poster, children }: { poster: ReactNode; children: ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
   const artwork = useRef<HTMLDivElement>(null);
-
-  const [route, setRoute] = useState<{ origin: string; destination: string }>();
-  const [showActiveRoute, setShowActiveRoute] = useState(false);
 
   useEffect(() => {
     const element = host.current;
@@ -27,7 +24,6 @@ export default function HeroTradeScene({ poster, children }: { poster: ReactNode
     const update = async () => {
       const allowed = !reducedMotion.matches && !slowDisplay.matches;
       const running = allowed && visible && !document.hidden;
-      setShowActiveRoute(allowed && Boolean(setRunning));
       element.dataset.motion = allowed ? "allowed" : "reduced";
       setRunning?.(running && entranceReady);
 
@@ -41,9 +37,7 @@ export default function HeroTradeScene({ poster, children }: { poster: ReactNode
           () => disposed,
           () => {
             setRunning = undefined;
-            setShowActiveRoute(false);
           },
-          (origin, destination) => setRoute({ origin, destination }),
         );
         if (disposed) {
           scene?.dispose();
@@ -101,13 +95,15 @@ export default function HeroTradeScene({ poster, children }: { poster: ReactNode
         </div>
         {children}
       </div>
-      <div className={styles.sceneCaption}>
-        <p className={styles.routeLabel}>
-          {showActiveRoute && route
-            ? <><span>Example export route</span> {route.origin} → {route.destination}</>
-            : <><span>Export ports</span> Mumbai · Navi Mumbai (JNPA) · Mundra · Kochi · Chennai · Visakhapatnam · Kolkata</>}
+      <figcaption className={styles.sceneCaption}>
+        <p className={styles.workflowCaption}>
+          <a href="#execution-lifecycle">Manage every stage digitally through OBAOL</a>
+          <span>
+            Discover suppliers, request samples, coordinate trades, manage documents, arrange inspections
+            and quality testing, find packaging partners, coordinate procurement and freight, and confirm receipt.
+          </span>
         </p>
-      </div>
+      </figcaption>
     </>
   );
 }

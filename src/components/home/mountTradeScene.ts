@@ -65,7 +65,7 @@ function toGlobePoint([latitude, longitude]: readonly [number, number]) {
   return new Vector3(-Math.cos(lon) * Math.cos(lat), Math.sin(lat), Math.sin(lon) * Math.cos(lat));
 }
 
-function createTradeRoutes(onRouteChange: (origin: string, destination: string) => void) {
+function createTradeRoutes() {
   const group = new Group();
   const line = new MeshBasicMaterial({ color: "#bd853f", transparent: true, opacity: 0.39, depthWrite: false });
   const trail = new MeshBasicMaterial({ color: "#ffd083" });
@@ -107,7 +107,7 @@ function createTradeRoutes(onRouteChange: (origin: string, destination: string) 
     const highlight = new Mesh(geometry.clone(), trail);
     highlight.visible = false;
     group.add(highlight);
-    return { curve, geometry, highlight, origin: ports[origin].name, destination: ports[destination].name };
+    return { curve, geometry, highlight };
   });
 
   const pulse = new Group();
@@ -140,7 +140,6 @@ function createTradeRoutes(onRouteChange: (origin: string, destination: string) 
         active.highlight.visible = false;
         active = routes[nextHop % routes.length];
         hop = nextHop;
-        onRouteChange(active.origin, active.destination);
       }
 
       const phase = (elapsed % HOP_DURATION) / HOP_DURATION;
@@ -173,7 +172,6 @@ export async function mountTradeScene(
   host: HTMLDivElement,
   cancelled: () => boolean,
   onFallback: () => void,
-  onRouteChange: (origin: string, destination: string) => void,
 ) {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
@@ -227,7 +225,7 @@ export async function mountTradeScene(
   });
 
   const earth = new Mesh(geometry, material);
-  const routes = createTradeRoutes(onRouteChange);
+  const routes = createTradeRoutes();
   earth.add(routes.group);
   const scene = new Scene();
   scene.add(earth);

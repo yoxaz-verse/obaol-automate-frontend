@@ -72,17 +72,15 @@ export default function HeroSectionServer() {
                 <clipPath id="trade-dock-containers-clip"><use href="#trade-dock-containers" /></clipPath>
                 <clipPath id="trade-dock-crane-clip"><use href="#trade-dock-crane" /></clipPath>
                 <clipPath id="trade-dock-ship-clip"><use href="#trade-dock-ship" /></clipPath>
-                <mask id="trade-dock-platform-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="533">
-                  <rect width="1600" height="533" fill="white" />
-                  <g fill="black">
-                    <use href="#trade-dock-spices" />
-                    <use href="#trade-dock-containers" />
-                    <use href="#trade-dock-crane" />
-                    <use href="#trade-dock-ship" />
-                  </g>
-                </mask>
               </defs>
-              <use data-dock-layer="platform" href="#trade-dock-source" mask="url(#trade-dock-platform-mask)" />
+              <image
+                data-dock-layer="platform"
+                href="/images/trade-hero/dock-platform-clean.webp"
+                x="23"
+                y="359"
+                width="1557"
+                height="150"
+              />
               <g data-dock-layer="spices" className={styles.dockItem}>
                 <use className={styles.dockItemImage} href="#trade-dock-source" clipPath="url(#trade-dock-spices-clip)" />
                 <use className={styles.dockHitArea} href="#trade-dock-spices" fill="transparent" />

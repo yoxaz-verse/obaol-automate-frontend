@@ -45,9 +45,6 @@ export default function AssociateRolePage() {
                 <FiArrowLeft className="transition-transform group-hover:-translate-x-1" /> Back to Roles
               </Link>
               <div className="public-hero-content max-w-4xl space-y-4">
-                <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/5 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-orange-500">
-                  <FiShield /> Verified business accounts
-                </div>
                 <h1 className="public-hero-title">Your company&apos;s role in <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600 italic">commodity execution.</span></h1>
                 <p className="public-hero-description max-w-3xl">
                   Associates are registered businesses across the complete commodity trade ecosystem—from trading and procurement to logistics, quality, compliance, finance, and technology.

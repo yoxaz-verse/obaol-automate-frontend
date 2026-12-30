@@ -74,12 +74,12 @@ test("public scenario fetches report backend failures instead of failing silentl
   assert.match(data, /reportFetchFailure/);
 });
 
-test("public stories use the industry-scenario label without defensive disclaimer copy", () => {
+test("public stories have a scenario heading and standalone article label", () => {
   const rolePage = read("src/app/roles/associate/[roleSlug]/page.tsx");
   const view = read("src/components/public/ScenarioPageView.tsx");
   const page = read("src/app/roles/associate/[roleSlug]/real-life-scenarios/[storySlug]/page.tsx");
-  assert.match(rolePage, /Real-life scenarios/);
-  assert.match(rolePage, /Industry scenario/);
+  assert.match(rolePage, /Real-Life Scenarios for/);
+  assert.doesNotMatch(rolePage, />Industry scenario<|>Real-life scenarios</);
   assert.match(view, /Industry scenario/);
   assert.doesNotMatch(view, /not a customer testimonial|verified case study|guarantee of results/i);
   assert.doesNotMatch(page, /not a customer testimonial|verified case study|guarantee of results/i);

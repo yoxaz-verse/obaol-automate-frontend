@@ -499,8 +499,7 @@ export default function OperatorRolePageClient({ scenarios }: { scenarios: RealL
           <section className="public-standard-section">
             <div className="container mx-auto max-w-6xl px-4 md:px-6 public-layout-container">
               <motion.div {...fadeIn} className="mb-10 max-w-3xl">
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-obaol-600 dark:text-obaol-400">Real-life scenarios</span>
-                <h2 className="mt-3 text-3xl font-black tracking-tight text-foreground md:text-5xl">Real-Life Scenarios for Operators</h2>
+                <h2 className="text-3xl font-black tracking-tight text-foreground md:text-5xl">Real-Life Scenarios for Operators</h2>
                 <p className="mt-4 text-base leading-relaxed text-foreground/70 md:text-lg">See how operators qualify opportunities, align participants, manage execution handoffs, and maintain accountable records through closure.</p>
               </motion.div>
               <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -508,8 +507,7 @@ export default function OperatorRolePageClient({ scenarios }: { scenarios: RealL
                   <motion.article key={scenario._id} {...fadeIn} transition={{ duration: 0.5, delay: Math.min(index, 5) * 0.05 }} className="h-full">
                     <Card className="h-full rounded-[2rem] border border-slate-200/80 bg-white shadow-sm dark:border-white/10 dark:bg-content1 public-surface-card">
                       <CardBody className="flex h-full flex-col p-6 md:p-7">
-                        <span className="text-[10px] font-black uppercase tracking-[0.22em] text-obaol-600 dark:text-obaol-400">Industry scenario</span>
-                        <h3 className="mt-4 text-xl font-black leading-tight text-foreground">{scenario.h1}</h3>
+                        <h3 className="text-xl font-black leading-tight text-foreground">{scenario.h1}</h3>
                         <p className="mt-4 flex-1 text-sm font-medium leading-6 text-foreground/70">{scenario.excerpt}</p>
                         <Link href={getScenarioStoryPath("operator", scenario.slug)} className="mt-6 inline-flex items-center gap-2 text-sm font-black text-obaol-600 hover:text-obaol-500 dark:text-obaol-400">
                           Read scenario <FiArrowRight />

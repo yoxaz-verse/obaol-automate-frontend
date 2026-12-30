@@ -55,9 +55,6 @@ export default function RolesPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
               >
-                <span className="inline-block px-4 py-1.5 rounded-full border border-orange-500/20 bg-orange-500/5 text-orange-500 text-xs font-bold tracking-widest uppercase mb-4">
-                  Platform Roles
-                </span>
                 <h1 className="public-hero-title mx-auto text-foreground">
                   Find your role on OBAOL
                 </h1>

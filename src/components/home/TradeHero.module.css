@@ -147,20 +147,21 @@
   align-items: center;
 }
 
-.routeLabel {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: .2rem .55rem;
+.workflowCaption {
+  display: grid;
+  gap: .2rem;
   font-size: .78rem;
-  font-weight: 650;
+  line-height: 1.5;
 }
 
-.routeLabel span {
+.workflowCaption a {
+  width: fit-content;
   color: #a35139;
-  font-size: .69rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
-:global(.dark) .routeLabel span {
+:global(.dark) .workflowCaption a {
   color: #ffc17e;
 }

@@ -116,11 +116,12 @@ test("homepage hero leads with one coordinated platform while preserving registr
   }
   assert.equal(hero.includes("/images/trade-hero/globe-loading.webp"), true);
   const tradeScene = read("../src/components/home/HeroTradeScene.tsx");
-  assert.equal(tradeScene.includes("Mumbai · Navi Mumbai (JNPA) · Mundra · Kochi · Chennai · Visakhapatnam · Kolkata"), true);
+  assert.match(tradeScene, /Manage every stage digitally through OBAOL/);
+  assert.doesNotMatch(tradeScene, /Example export route|Export ports/);
   assert.equal(hero.includes('from "next/image"'), true);
-  assert.equal(heroCta.includes("Explore the workflow"), true);
-  assert.match(heroCta, /All 10 stages · Free to explore/);
-  assert.equal(heroCta.includes('href="#execution-lifecycle"'), true);
+  assert.equal(heroCta.includes("Register for OBAOL"), true);
+  assert.match(heroCta, /One trade workspace · Free to access/);
+  assert.equal(heroCta.includes('href="/auth/register"'), true);
   assert.equal(header.includes('signedIn ? "Open workspace" : "Join Platform"'), true);
   assert.equal(header.includes('href={signedIn ? "/dashboard" : "/auth"}'), true);
   assert.equal(homepage.includes("Agro Bulk Trade Execution Platform"), true);
@@ -173,8 +174,8 @@ test("homepage groups the ten-stage lifecycle into four accessible phases", () =
   assert.equal(publicUi.includes('@media (prefers-reduced-motion: reduce)'), true);
   assert.equal(explorer.includes("setInterval"), false);
   assert.equal(explorer.includes("setTimeout"), false);
-  assert.equal((heroCta.match(/<a href=/g) ?? []).length, 1);
-  assert.equal(heroCta.includes('<a href="#execution-lifecycle"'), true);
+  assert.equal((heroCta.match(/<Link href=/g) ?? []).length, 1);
+  assert.equal(read("../src/components/home/HeroTradeScene.tsx").includes('<a href="#execution-lifecycle"'), true);
   assert.equal(homeContent.includes("<WorkflowExplorer stages={HERO_STAGES} />"), true);
   assert.equal(homeContent.indexOf("<WorkflowExplorer stages={HERO_STAGES} />") < homeContent.indexOf("<PerspectiveGateway />"), true);
   assert.equal(homeContent.includes('from "@/components/home/DesktopDownloadSection"'), true);

@@ -119,9 +119,8 @@ test("homepage hero leads with one coordinated platform while preserving registr
   assert.equal(tradeScene.includes("Mumbai · Navi Mumbai (JNPA) · Mundra · Kochi · Chennai · Visakhapatnam · Kolkata"), true);
   assert.equal(hero.includes('from "next/image"'), true);
   assert.equal(heroCta.includes("Explore the workflow"), true);
-  assert.equal(heroCta.includes("Join the platform"), true);
+  assert.match(heroCta, /All 10 stages · Free to explore/);
   assert.equal(heroCta.includes('href="#execution-lifecycle"'), true);
-  assert.equal(heroCta.includes('const workspaceHref = !loading && isAuthenticated ? "/dashboard" : "/auth"'), true);
   assert.equal(header.includes('signedIn ? "Open workspace" : "Join Platform"'), true);
   assert.equal(header.includes('href={signedIn ? "/dashboard" : "/auth"}'), true);
   assert.equal(homepage.includes("Agro Bulk Trade Execution Platform"), true);
@@ -174,7 +173,7 @@ test("homepage groups the ten-stage lifecycle into four accessible phases", () =
   assert.equal(publicUi.includes('@media (prefers-reduced-motion: reduce)'), true);
   assert.equal(explorer.includes("setInterval"), false);
   assert.equal(explorer.includes("setTimeout"), false);
-  assert.equal(heroCta.includes('<NavigationActionLink'), true);
+  assert.equal((heroCta.match(/<a href=/g) ?? []).length, 1);
   assert.equal(heroCta.includes('<a href="#execution-lifecycle"'), true);
   assert.equal(homeContent.includes("<WorkflowExplorer stages={HERO_STAGES} />"), true);
   assert.equal(homeContent.indexOf("<WorkflowExplorer stages={HERO_STAGES} />") < homeContent.indexOf("<PerspectiveGateway />"), true);

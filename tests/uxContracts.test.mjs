@@ -116,7 +116,7 @@ test("homepage hero leads with one coordinated platform while preserving registr
   }
   assert.equal(hero.includes("/images/trade-hero/globe-loading.webp"), true);
   const tradeScene = read("../src/components/home/HeroTradeScene.tsx");
-  assert.match(tradeScene, /Manage every stage digitally through OBAOL/);
+  assert.match(tradeScene, /<del>manually<\/del> <strong>through OBAOL<\/strong>/);
   assert.doesNotMatch(tradeScene, /Example export route|Export ports/);
   assert.equal(hero.includes('from "next/image"'), true);
   assert.equal(heroCta.includes("Register for OBAOL"), true);

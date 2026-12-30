@@ -165,3 +165,60 @@
 :global(.dark) .workflowCaption a {
   color: #ffc17e;
 }
+
+.workflowStep {
+  display: grid;
+  font-size: .95rem;
+  font-weight: 650;
+}
+
+.workflowStep > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.workflowStep > .currentStep {
+  visibility: visible;
+  animation: workflow-step-in 240ms ease-out both;
+}
+
+.workflowStep del {
+  text-decoration-thickness: .14em;
+  opacity: .8;
+}
+
+.workflowStep strong {
+  color: #a35139;
+}
+
+:global(.dark) .workflowStep strong {
+  color: #ffc17e;
+}
+
+.workflowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+}
+
+.workflowActions button {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  border-radius: .25rem;
+}
+
+.workflowActions button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+@keyframes workflow-step-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflowStep > .currentStep { animation: none; }
+}

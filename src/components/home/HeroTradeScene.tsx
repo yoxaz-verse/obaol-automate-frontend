@@ -1,11 +1,45 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { FiChevronRight, FiPause, FiPlay } from "react-icons/fi";
 import styles from "./TradeHero.module.css";
+
+const workflowSteps = [
+  "Find suppliers",
+  "Request samples",
+  "Coordinate trade terms",
+  "Manage trade documents",
+  "Arrange inspections",
+  "Book quality testing with a lab",
+  "Find packaging partners",
+  "Coordinate procurement",
+  "Track freight",
+  "Confirm receipt",
+];
 
 export default function HeroTradeScene({ poster, children }: { poster: ReactNode; children: ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
   const artwork = useRef<HTMLDivElement>(null);
+
+  const [stepIndex, setStepIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [canAnimate, setCanAnimate] = useState(false);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setCanAnimate(!motion.matches);
+    update();
+    motion.addEventListener("change", update);
+    return () => motion.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (paused || !canAnimate) return;
+    const timer = window.setTimeout(() => {
+      setStepIndex((index) => (index + 1) % workflowSteps.length);
+    }, 3200);
+    return () => window.clearTimeout(timer);
+  }, [paused, canAnimate, stepIndex]);
 
   useEffect(() => {
     const element = host.current;
@@ -96,13 +130,26 @@ export default function HeroTradeScene({ poster, children }: { poster: ReactNode
         {children}
       </div>
       <figcaption className={styles.sceneCaption}>
-        <p className={styles.workflowCaption}>
-          <a href="#execution-lifecycle">Manage every stage digitally through OBAOL</a>
-          <span>
-            Discover suppliers, request samples, coordinate trades, manage documents, arrange inspections
-            and quality testing, find packaging partners, coordinate procurement and freight, and confirm receipt.
-          </span>
-        </p>
+        <div className={styles.workflowCaption}>
+          <div className={styles.workflowStep}>
+            {workflowSteps.map((step, index) => (
+              <span key={step} className={index === stepIndex ? styles.currentStep : undefined} aria-hidden={index !== stepIndex}>
+                {step} <del>manually</del> <strong>through OBAOL</strong>
+              </span>
+            ))}
+          </div>
+          <div className={styles.workflowActions}>
+            <a href="#execution-lifecycle">View workflow details</a>
+            {canAnimate && (
+              <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play workflow steps" : "Pause workflow steps"}>
+                {paused ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
+              </button>
+            )}
+            <button type="button" aria-label="Next workflow step" onClick={() => setStepIndex((index) => (index + 1) % workflowSteps.length)}>
+              <FiChevronRight aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </figcaption>
     </>
   );

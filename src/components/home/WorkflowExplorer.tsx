@@ -3,21 +3,27 @@
 import { useMemo, useState } from "react";
 import type { HeroStage } from "@/components/home/HeroSectionServer";
 
+import WorkflowIllustration from "./WorkflowIllustration";
+
 const phases = ["Plan", "Verify", "Move", "Receive"] as const;
 
-function StageEvidence({ evidence }: { evidence: HeroStage["evidence"] }) {
+function StageEvidence({ stage }: { stage: HeroStage }) {
+  const { evidence } = stage;
   return (
-    <div className="rounded-xl border border-[var(--public-border)] bg-[var(--public-surface)] p-4 sm:p-5">
-      <p className="home-kicker">Example record</p>
-      <h4 className="mt-2 text-lg font-extrabold leading-snug text-foreground">{evidence.title}</h4>
-      <dl className="mt-4 divide-y divide-[var(--public-border)] border-y border-[var(--public-border)]">
-        {evidence.fields.map(([label, value]) => (
-          <div key={label} className="py-2.5">
-            <dt className="text-xs font-semibold text-foreground/65">{label}</dt>
-            <dd className="mt-1 break-words text-sm font-semibold text-foreground">{value}</dd>
-          </div>
-        ))}
-      </dl>
+    <div className="overflow-hidden rounded-xl border border-[var(--public-border)] bg-[var(--public-surface)]">
+      <WorkflowIllustration stage={stage} />
+      <div className="p-4">
+        <p className="home-kicker">Example record</p>
+        <h4 className="mt-2 text-lg font-extrabold leading-snug text-foreground">{evidence.title}</h4>
+        <dl className="mt-4 divide-y divide-[var(--public-border)] border-y border-[var(--public-border)]">
+          {evidence.fields.map(([label, value]) => (
+            <div key={label} className="grid grid-cols-2 items-baseline gap-3 py-2">
+              <dt className="text-xs font-semibold text-foreground/65">{label}</dt>
+              <dd className="break-words text-sm font-semibold text-foreground">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </div>
   );
 }
@@ -65,7 +71,7 @@ export default function WorkflowExplorer({ stages }: { stages: readonly HeroStag
               <p className="mt-8 border-l-2 border-brand-truffle pl-4 text-sm font-semibold leading-relaxed text-foreground/65 dark:border-brand-flame">Deliverable: {activeStage.deliverable}</p>
             </div>
             <div className="flex min-w-0 items-center border-t border-[var(--public-border)] bg-[var(--public-bg)] p-5 lg:border-l lg:border-t-0 lg:p-6">
-              <div className="w-full"><StageEvidence evidence={activeStage.evidence} /></div>
+              <div className="w-full"><StageEvidence stage={activeStage} /></div>
             </div>
           </article>
         </div>
@@ -84,7 +90,7 @@ export default function WorkflowExplorer({ stages }: { stages: readonly HeroStag
                   <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-truffle dark:text-brand-flame">{stage.label}</p>
                   <h3 className="mt-2 text-lg font-extrabold text-foreground">{stage.message}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-foreground/65">Deliverable: {stage.deliverable}</p>
-                  <div className="mt-4"><StageEvidence evidence={stage.evidence} /></div>
+                  <div className="mt-4"><StageEvidence stage={stage} /></div>
                 </article>
               ))}
             </div>

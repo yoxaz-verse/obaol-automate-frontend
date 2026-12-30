@@ -145,6 +145,7 @@
   min-height: 2.25rem;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
 }
 
 .workflowCaption {
@@ -166,10 +167,20 @@
   color: #ffc17e;
 }
 
-.workflowStep {
-  display: grid;
+.workflowLine {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: .15rem .45rem;
+  text-align: right;
   font-size: .95rem;
   font-weight: 650;
+}
+
+.workflowStep {
+  display: grid;
+  min-width: 0;
 }
 
 .workflowStep > span {
@@ -182,16 +193,17 @@
   animation: workflow-step-in 240ms ease-out both;
 }
 
-.workflowStep del {
+.workflowSuffix del {
+  text-decoration-color: #d52a36;
   text-decoration-thickness: .14em;
   opacity: .8;
 }
 
-.workflowStep strong {
+.workflowSuffix strong {
   color: #a35139;
 }
 
-:global(.dark) .workflowStep strong {
+:global(.dark) .workflowSuffix strong {
   color: #ffc17e;
 }
 
@@ -200,6 +212,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: .35rem;
+  justify-content: flex-end;
 }
 
 .workflowActions button {

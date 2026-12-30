@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { FiChevronRight, FiPause, FiPlay } from "react-icons/fi";
+import { FiChevronRight } from "react-icons/fi";
 import styles from "./TradeHero.module.css";
 
 const workflowSteps = [
@@ -22,7 +22,6 @@ export default function HeroTradeScene({ poster, children }: { poster: ReactNode
   const artwork = useRef<HTMLDivElement>(null);
 
   const [stepIndex, setStepIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [canAnimate, setCanAnimate] = useState(false);
 
   useEffect(() => {
@@ -34,12 +33,12 @@ export default function HeroTradeScene({ poster, children }: { poster: ReactNode
   }, []);
 
   useEffect(() => {
-    if (paused || !canAnimate) return;
+    if (!canAnimate) return;
     const timer = window.setTimeout(() => {
       setStepIndex((index) => (index + 1) % workflowSteps.length);
     }, 3200);
     return () => window.clearTimeout(timer);
-  }, [paused, canAnimate, stepIndex]);
+  }, [canAnimate, stepIndex]);
 
   useEffect(() => {
     const element = host.current;
@@ -131,23 +130,25 @@ export default function HeroTradeScene({ poster, children }: { poster: ReactNode
       </div>
       <figcaption className={styles.sceneCaption}>
         <div className={styles.workflowCaption}>
-          <div className={styles.workflowStep}>
-            {workflowSteps.map((step, index) => (
-              <span key={step} className={index === stepIndex ? styles.currentStep : undefined} aria-hidden={index !== stepIndex}>
-                {step} <del>manually</del> <strong>through OBAOL</strong>
-              </span>
-            ))}
+          <div className={styles.workflowLine}>
+            <div className={styles.workflowStep}>
+              {workflowSteps.map((step, index) => (
+                <span key={step} className={index === stepIndex ? styles.currentStep : undefined} aria-hidden={index !== stepIndex}>
+                  {step}
+                </span>
+              ))}
+            </div>
+            <span className={styles.workflowSuffix}>
+              <del>manually</del> <strong>digitally through OBAOL</strong>
+            </span>
           </div>
           <div className={styles.workflowActions}>
             <a href="#execution-lifecycle">View workflow details</a>
-            {canAnimate && (
-              <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play workflow steps" : "Pause workflow steps"}>
-                {paused ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
+            {!canAnimate && (
+              <button type="button" aria-label="Next workflow step" onClick={() => setStepIndex((index) => (index + 1) % workflowSteps.length)}>
+                <FiChevronRight aria-hidden="true" />
               </button>
             )}
-            <button type="button" aria-label="Next workflow step" onClick={() => setStepIndex((index) => (index + 1) % workflowSteps.length)}>
-              <FiChevronRight aria-hidden="true" />
-            </button>
           </div>
         </div>
       </figcaption>

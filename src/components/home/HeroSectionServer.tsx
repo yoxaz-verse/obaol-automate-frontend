@@ -7,22 +7,22 @@ export type HeroStage = {
   id: string;
   label: string;
   message: string;
-  src: string;
+  evidence: { title: string; fields: readonly (readonly [string, string])[] };
   deliverable: string;
   phase: "Plan" | "Verify" | "Move" | "Receive";
 };
 
 export const HERO_STAGES = [
-  { id: "discovery", label: "Discovery", message: "Discover verified products and reliable origin suppliers.", src: "/images/execution-flow/01-discovery.webp", deliverable: "Product coverage and origin sourcing", phase: "Plan" },
-  { id: "sampling", label: "Sampling", message: "Review physical samples before committing to a trade.", src: "/images/execution-flow/02-sampling.webp", deliverable: "Physical lab and quality sample test", phase: "Plan" },
-  { id: "coordination", label: "Coordination", message: "Keep every trade participant aligned on terms and responsibilities.", src: "/images/execution-flow/03-coordination.webp", deliverable: "Counterparty deal terms alignment", phase: "Plan" },
-  { id: "documentation", label: "Documentation", message: "Prepare the commercial and customs documents that move trade forward.", src: "/images/execution-flow/04-documentation.webp", deliverable: "Commercial contracts and customs documents", phase: "Verify" },
-  { id: "inspection", label: "Inspection Visit", message: "Verify goods and operations on the ground.", src: "/images/execution-flow/05-inspection-visit.webp", deliverable: "On-site warehouse and stock audit", phase: "Verify" },
-  { id: "quality", label: "Quality Testing", message: "Test quality against the agreed specifications.", src: "/images/execution-flow/06-quality-testing.webp", deliverable: "Independent laboratory certificate", phase: "Verify" },
-  { id: "packaging", label: "Packaging", message: "Prepare goods for safe, compliant shipment.", src: "/images/execution-flow/07-packaging.webp", deliverable: "Export packaging and fumigation", phase: "Move" },
-  { id: "procurement", label: "Procurement", message: "Coordinate on-ground procurement and purchase execution.", src: "/images/execution-flow/08-procurement.webp", deliverable: "Batch sourcing and purchase lock", phase: "Move" },
-  { id: "transport-freight", label: "Transport & Freight", message: "Coordinate inland movement, customs, and international freight milestones.", src: "/images/execution-flow/09-inland-transportation.webp", deliverable: "Tracking, customs, and bill of lading", phase: "Move" },
-  { id: "buyer-approval", label: "Buyer Receipt & Approval", message: "The buyer receives the commodity, confirms specifications, and completes the handoff.", src: "/images/hero-bulk-execution-v7.webp", deliverable: "Destination acceptance and delivery record", phase: "Receive" },
+  { id: "discovery", label: "Discovery", message: "Discover verified products and reliable origin suppliers.", evidence: { title: "Sourcing shortlist", fields: [["Commodity", "Whole black pepper"], ["Supplier review", "Two verified leads"], ["Origin", "Kerala, India"]] }, deliverable: "Product coverage and origin sourcing", phase: "Plan" },
+  { id: "sampling", label: "Sampling", message: "Review physical samples before committing to a trade.", evidence: { title: "Sample review", fields: [["Sample ID", "PL-082"], ["Sample condition", "Sealed on receipt"], ["Buyer decision", "Proceed to lab testing"]] }, deliverable: "Physical lab and quality sample test", phase: "Plan" },
+  { id: "coordination", label: "Coordination", message: "Keep every trade participant aligned on terms and responsibilities.", evidence: { title: "Trade terms summary", fields: [["Quantity", "10,000 kg"], ["Buyer action", "Confirm grade and tolerance"], ["Supplier action", "Confirm dispatch window"]] }, deliverable: "Counterparty deal terms alignment", phase: "Plan" },
+  { id: "documentation", label: "Documentation", message: "Prepare the commercial and customs documents that move trade forward.", evidence: { title: "Document checklist", fields: [["Commercial invoice", "Draft reviewed"], ["Packing list", "Ready for final weights"], ["Certificate of origin", "Requested"]] }, deliverable: "Commercial contracts and customs documents", phase: "Verify" },
+  { id: "inspection", label: "Inspection Visit", message: "Verify goods and operations on the ground.", evidence: { title: "Inspection findings", fields: [["Lot checked", "BP-082"], ["Stock count", "400 bags counted"], ["Storage condition", "Dry pallets, clear of floor"]] }, deliverable: "On-site warehouse and stock audit", phase: "Verify" },
+  { id: "quality", label: "Quality Testing", message: "Test quality against the agreed specifications.", evidence: { title: "Lab result summary", fields: [["Sample ID", "PL-082"], ["Moisture", "10.8% measured"], ["Buyer specification", "12% maximum moisture"]] }, deliverable: "Independent laboratory certificate", phase: "Verify" },
+  { id: "packaging", label: "Packaging", message: "Prepare goods for safe, compliant shipment.", evidence: { title: "Packing specification", fields: [["Pack format", "25 kg lined woven bags"], ["Seal", "Stitched closure"], ["Label check", "Product, lot, net weight, origin"]] }, deliverable: "Export packaging and fumigation", phase: "Move" },
+  { id: "procurement", label: "Procurement", message: "Coordinate on-ground procurement and purchase execution.", evidence: { title: "Purchase confirmation", fields: [["Assigned lot", "BP-082"], ["Committed quantity", "400 × 25 kg bags"], ["Pickup", "Confirmed with supplier"]] }, deliverable: "Batch sourcing and purchase lock", phase: "Move" },
+  { id: "transport-freight", label: "Transport & Freight", message: "Coordinate inland movement, customs, and international freight milestones.", evidence: { title: "Shipment milestones", fields: [["Inland pickup", "Completed"], ["Customs release", "Recorded"], ["Bill of lading", "Issued"]] }, deliverable: "Tracking, customs, and bill of lading", phase: "Move" },
+  { id: "buyer-approval", label: "Buyer Receipt & Approval", message: "The buyer receives the commodity, confirms specifications, and completes the handoff.", evidence: { title: "Goods receipt", fields: [["Received", "400 bags at destination"], ["Condition", "Seals intact"], ["Buyer decision", "Accepted and recorded"]] }, deliverable: "Destination acceptance and delivery record", phase: "Receive" },
 ] as const satisfies readonly HeroStage[];
 
 export default function HeroSectionServer() {

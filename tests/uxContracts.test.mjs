@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const read = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
@@ -146,7 +146,7 @@ test("homepage groups the ten-stage lifecycle into four accessible phases", () =
   const homepage = read("../src/app/page.tsx");
   const globals = read("../src/app/globals.css");
   const stagesBlock = hero.match(/const HERO_STAGES = \[[\s\S]*?\] as const satisfies readonly HeroStage\[\];/)?.[0] ?? "";
-  const imagePaths = [...stagesBlock.matchAll(/src: "(\/images\/[^"]+)"/g)].map((match) => match[1]);
+  const evidenceTitles = [...stagesBlock.matchAll(/evidence: \{ title: "([^"]+)"/g)].map((match) => match[1]);
   const stageLabels = [...stagesBlock.matchAll(/label: "([^"]+)"/g)].map((match) => match[1]);
   const stageMessages = [...stagesBlock.matchAll(/message: "([^"]+)"/g)].map((match) => match[1]);
   const stagePhases = [...stagesBlock.matchAll(/phase: "([^"]+)"/g)].map((match) => match[1]);
@@ -157,10 +157,10 @@ test("homepage groups the ten-stage lifecycle into four accessible phases", () =
   ]);
   assert.equal(stageMessages.length, 10);
   assert.deepEqual([...new Set(stagePhases)], ["Plan", "Verify", "Move", "Receive"]);
-  assert.equal(imagePaths.length, 10);
-  assert.equal(new Set(imagePaths).size, 10);
-  assert.equal(imagePaths.filter((path) => path.startsWith("/images/execution-flow/")).length, 9);
-  assert.equal(imagePaths.at(-1), "/images/hero-bulk-execution-v7.webp");
+  assert.equal(evidenceTitles.length, 10);
+  assert.equal(new Set(evidenceTitles).size, 10);
+  assert.equal(explorer.includes("Example record"), true);
+  assert.equal(explorer.includes('from "next/image"'), false);
   assert.equal(hero.includes('"use client"'), false);
   assert.equal(homeContent.includes('from "@/components/home/HeroSectionServer"'), true);
   assert.equal(hero.includes("text-brand-abyssal dark:text-brand-palladian"), true);
@@ -186,10 +186,6 @@ test("homepage groups the ten-stage lifecycle into four accessible phases", () =
   assert.equal(homepage.includes("overflow-hidden"), false);
   assert.equal(globals.includes("overflow-x: clip !important"), true);
 
-  for (const imagePath of imagePaths) {
-    const assetUrl = new URL(`../public${imagePath}`, import.meta.url);
-    assert.equal(existsSync(fileURLToPath(assetUrl)), true, `${imagePath} should exist`);
-  }
 });
 
 test("homepage uses a concise editorial sequence instead of overlapping service showcases", () => {

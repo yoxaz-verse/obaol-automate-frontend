@@ -1,10 +1,26 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo, useState } from "react";
 import type { HeroStage } from "@/components/home/HeroSectionServer";
 
 const phases = ["Plan", "Verify", "Move", "Receive"] as const;
+
+function StageEvidence({ evidence }: { evidence: HeroStage["evidence"] }) {
+  return (
+    <div className="rounded-xl border border-[var(--public-border)] bg-[var(--public-surface)] p-4 sm:p-5">
+      <p className="home-kicker">Example record</p>
+      <h4 className="mt-2 text-lg font-extrabold leading-snug text-foreground">{evidence.title}</h4>
+      <dl className="mt-4 divide-y divide-[var(--public-border)] border-y border-[var(--public-border)]">
+        {evidence.fields.map(([label, value]) => (
+          <div key={label} className="py-2.5">
+            <dt className="text-xs font-semibold text-foreground/65">{label}</dt>
+            <dd className="mt-1 break-words text-sm font-semibold text-foreground">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
 export default function WorkflowExplorer({ stages }: { stages: readonly HeroStage[] }) {
   const [activePhase, setActivePhase] = useState<(typeof phases)[number]>("Plan");
@@ -36,7 +52,7 @@ export default function WorkflowExplorer({ stages }: { stages: readonly HeroStag
         <div id="workflow-phase-panel" role="tabpanel" className="hidden border-x border-b border-[var(--public-border)] bg-[var(--public-surface)] md:grid md:grid-cols-[18rem_1fr]">
           <div className="border-r border-[var(--public-border)] p-4">
             {phaseStages.map((stage, index) => (
-              <button key={stage.id} type="button" onClick={() => setActiveStageId(stage.id)} className={`flex min-h-12 w-full items-center gap-3 border-b border-[var(--public-border)] px-3 py-3 text-left text-sm font-bold last:border-b-0 ${stage.id === activeStage.id ? "text-brand-truffle dark:text-brand-flame" : "text-foreground/65 hover:text-foreground"}`}>
+              <button key={stage.id} type="button" aria-pressed={stage.id === activeStage.id} onClick={() => setActiveStageId(stage.id)} className={`flex min-h-12 w-full items-center gap-3 border-b border-[var(--public-border)] px-3 py-3 text-left text-sm font-bold last:border-b-0 ${stage.id === activeStage.id ? "text-brand-truffle dark:text-brand-flame" : "text-foreground/65 hover:text-foreground"}`}>
                 <span className="text-xs tabular-nums opacity-50">{String(index + 1).padStart(2, "0")}</span>
                 {stage.label}
               </button>
@@ -48,8 +64,8 @@ export default function WorkflowExplorer({ stages }: { stages: readonly HeroStag
               <h3 className="mt-4 text-3xl font-extrabold tracking-[-0.03em] text-foreground">{activeStage.message}</h3>
               <p className="mt-8 border-l-2 border-brand-truffle pl-4 text-sm font-semibold leading-relaxed text-foreground/65 dark:border-brand-flame">Deliverable: {activeStage.deliverable}</p>
             </div>
-            <div className="relative min-h-80 border-l border-[var(--public-border)]">
-              <Image src={activeStage.src} alt="" fill sizes="40vw" className="object-cover" />
+            <div className="flex min-w-0 items-center border-t border-[var(--public-border)] bg-[var(--public-bg)] p-5 lg:border-l lg:border-t-0 lg:p-6">
+              <div className="w-full"><StageEvidence evidence={activeStage.evidence} /></div>
             </div>
           </article>
         </div>
@@ -68,6 +84,7 @@ export default function WorkflowExplorer({ stages }: { stages: readonly HeroStag
                   <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-truffle dark:text-brand-flame">{stage.label}</p>
                   <h3 className="mt-2 text-lg font-extrabold text-foreground">{stage.message}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-foreground/65">Deliverable: {stage.deliverable}</p>
+                  <div className="mt-4"><StageEvidence evidence={stage.evidence} /></div>
                 </article>
               ))}
             </div>

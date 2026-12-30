@@ -92,7 +92,7 @@ function DashboardLayoutContent({
 
   const { user, loading } = useContext(AuthContext);
   const governance = useSidebarGovernance();
-  const { isNavigating, navigate } = useDashboardNavigation();
+  const { isNavigating, navigate, failedNavigation } = useDashboardNavigation();
   const roleLower = String(user?.role || "").toLowerCase();
   const isOperatorFamily = roleLower === "operator" || roleLower === "team";
   const isAssociate = roleLower === "associate";
@@ -230,6 +230,24 @@ function DashboardLayoutContent({
                 role={user.role} // Assuming user.role is a string
                 isOnboardingLocked={isOnboardingLocked}
               />
+            )}
+
+            {failedNavigation && (
+              <div className="mx-3 mb-3 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-warning-500/30 bg-warning-500/10 px-4 py-3 text-sm">
+                <p role="status">The requested page didn’t open. You can retry or choose another page.</p>
+                {/* A plain link bypasses a stalled request in the client router. */}
+                <a
+                  href={failedNavigation.path}
+                  className="font-semibold underline underline-offset-2"
+                  onClick={(event) => {
+                    if (!failedNavigation.replace || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    window.location.replace(failedNavigation.path);
+                  }}
+                >
+                  Retry opening page
+                </a>
+              </div>
             )}
 
             <div

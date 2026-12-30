@@ -7,7 +7,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 test("dashboard navigation starts before routing and safely resets", () => {
   const context = read("../src/context/DashboardNavigationContext.tsx");
   const layout = read("../src/app/dashboard/DashboardClientLayout.tsx");
-  assert.match(context, /beginTransition\(destination, current\)/);
+  assert.match(context, /beginTransition\(destination, current, options\?\.replace\)[\s\S]*router\.push\(destination\)/);
   assert.match(context, /obaol:navigation-watchdog/);
   assert.match(context, /activeTransitionRef/);
   assert.match(context, /supersededPathsRef/);

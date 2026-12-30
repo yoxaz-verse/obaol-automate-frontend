@@ -119,7 +119,7 @@ test("homepage hero leads with one coordinated platform while preserving registr
   assert.match(tradeScene, /<del>manually<\/del> <strong>digitally through OBAOL<\/strong>/);
   assert.doesNotMatch(tradeScene, /Example export route|Export ports/);
   assert.equal(hero.includes('from "next/image"'), true);
-  assert.equal(heroCta.includes("Find new trade opportunities"), true);
+  assert.equal(heroCta.includes("Meet your next trade partner"), true);
   assert.match(heroCta, /Free to access/);
   assert.equal(heroCta.includes('href="/auth/register"'), true);
   assert.equal(header.includes('signedIn ? "Open workspace" : "Join Platform"'), true);

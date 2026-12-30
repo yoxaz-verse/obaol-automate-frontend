@@ -45,6 +45,64 @@ const login = async (page, account) => {
   await expect(page.locator("[data-dashboard-shell]")).toBeVisible();
 };
 
+for (const recovery of ["retry", "switch after timeout", "switch immediately"]) {
+  test(`dashboard can ${recovery} during a stalled sidebar request`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "authenticated-desktop", "Exercises the desktop sidebar.");
+    await login(page, accounts[0]);
+    const sidebar = page.locator("[data-sidebar]");
+    const browse = sidebar.locator('[data-navigation-target="/dashboard/marketplace"]');
+    const enquiries = sidebar.locator('[data-navigation-target="/dashboard/enquiries"]');
+    const enquiriesHeading = page.getByRole("heading", { name: "Enquiries", exact: true }).and(page.locator("h1:not(.sr-only)"));
+    if (!(await browse.isVisible())) await sidebar.getByRole("button", { name: "Buying", exact: true }).click();
+    await page.evaluate(() => { window.__sidebarNavigationDocument = true; });
+
+    let releaseMarketplace;
+    const delayed = new Promise((resolve) => { releaseMarketplace = resolve; });
+    await page.route((url) => url.pathname === "/dashboard/marketplace", async (route) => {
+      if (route.request().headers().rsc === "1") await delayed;
+      await route.continue();
+    });
+
+    try {
+      const request = page.waitForRequest((req) => new URL(req.url()).pathname === "/dashboard/marketplace" && req.headers().rsc === "1");
+      await browse.click();
+      await request;
+      await expect(page).toHaveURL(/\/dashboard(?:\?.*)?$/);
+      const retry = page.getByRole("link", { name: "Retry opening page" });
+      if (recovery !== "switch immediately") {
+        await expect(retry).toBeVisible({ timeout: 12_000 });
+        await expect(retry).toHaveAttribute("href", "/dashboard/marketplace");
+        await expect(page.locator("[data-dashboard-navigation-region]")).not.toHaveAttribute("aria-busy", "true");
+      }
+      if (recovery === "retry") {
+        await retry.click();
+        await expect(page).toHaveURL(/\/dashboard\/marketplace$/);
+        await expect(page.getByRole("heading", { name: "Trade Listing Discovery" })).toBeVisible();
+        expect(await page.evaluate(() => window.__sidebarNavigationDocument)).toBeUndefined();
+        return;
+      }
+
+      await enquiries.click();
+      await expect(page).toHaveURL(/\/dashboard\/enquiries$/);
+      await expect(enquiriesHeading).toBeVisible();
+      expect(await page.evaluate(() => window.__sidebarNavigationDocument)).toBe(true);
+      await expect(retry).toHaveCount(0);
+
+      const response = page.waitForResponse((res) => new URL(res.url()).pathname === "/dashboard/marketplace" && res.request().headers().rsc === "1");
+      releaseMarketplace();
+      await (await response).finished();
+      await expect(page).toHaveURL(/\/dashboard\/enquiries$/);
+      await page.goBack();
+      await expect(page).toHaveURL(/\/dashboard(?:\?.*)?$/);
+      await page.goForward();
+      await expect(page).toHaveURL(/\/dashboard\/enquiries$/);
+      await expect(enquiriesHeading).toBeVisible();
+    } finally {
+      releaseMarketplace();
+    }
+  });
+}
+
 const navigateThroughVisibleUi = async (page, account) => {
   const mobile = (page.viewportSize()?.width || 0) < 768;
   if (mobile) {

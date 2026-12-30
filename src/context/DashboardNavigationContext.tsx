@@ -10,6 +10,7 @@ import {
 
 type DashboardNavigationContextValue = {
   pendingPath: string | null;
+  failedNavigation: { path: string; replace?: boolean } | null;
   isNavigating: boolean;
   navigate: (path: string, options?: { replace?: boolean }) => void;
   prefetch: (path: string) => void;
@@ -32,6 +33,7 @@ type ActiveDashboardTransition = {
 };
 
 const DashboardNavigationContext = createContext<DashboardNavigationContextValue | null>(null);
+const NAVIGATION_TIMEOUT_MS = 8000;
 
 const browserDestination = () => dashboardDestinationFromParts(window.location.pathname, window.location.search);
 
@@ -39,6 +41,7 @@ export function DashboardNavigationProvider({ children }: { children: React.Reac
   const router = useRouter();
   const pathname = usePathname();
   const [pendingPath, setPendingPath] = useState<string | null>(null);
+  const [failedNavigation, setFailedNavigation] = useState<DashboardNavigationContextValue["failedNavigation"]>(null);
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prefetchedPathsRef = useRef(new Set<string>());
   const supersededPathsRef = useRef(new Set<string>());
@@ -61,12 +64,13 @@ export function DashboardNavigationProvider({ children }: { children: React.Reac
     setPendingPath(null);
   }, [clearWatchdog]);
 
-  const beginTransition = useCallback((destination: string, from: string) => {
+  const beginTransition = useCallback((destination: string, from: string, replace?: boolean) => {
     const previous = activeTransitionRef.current;
     if (previous) supersededPathsRef.current.add(previous.to);
 
     const id = ++transitionSequenceRef.current;
     activeTransitionRef.current = { id, from, to: destination };
+    setFailedNavigation(null);
     setPendingPath(destination);
 
     if (typeof performance !== "undefined") {
@@ -83,9 +87,10 @@ export function DashboardNavigationProvider({ children }: { children: React.Reac
     clearWatchdog();
     watchdogRef.current = setTimeout(() => {
       if (activeTransitionRef.current?.id !== id) return;
+      if (browserDestination() === from) setFailedNavigation({ path: destination, replace });
       window.dispatchEvent(new CustomEvent("obaol:navigation-watchdog", { detail: { from, to: destination } }));
       clearPending(id);
-    }, 15000);
+    }, NAVIGATION_TIMEOUT_MS);
 
     return id;
   }, [clearPending, clearWatchdog]);
@@ -101,7 +106,8 @@ export function DashboardNavigationProvider({ children }: { children: React.Reac
       clearPending();
       return;
     }
-    const transitionId = beginTransition(destination, current);
+    if (activeTransitionRef.current?.to === destination) return;
+    const transitionId = beginTransition(destination, current, options?.replace);
     // Keep feedback synchronous while allowing React to schedule the route tree.
     // A synchronous router failure must never leave the shell permanently busy.
     try {
@@ -109,10 +115,10 @@ export function DashboardNavigationProvider({ children }: { children: React.Reac
         if (options?.replace) router.replace(destination);
         else router.push(destination);
       });
-    } catch (error) {
+    } catch {
       clearPending(transitionId);
+      setFailedNavigation({ path: destination, replace: options?.replace });
       window.dispatchEvent(new CustomEvent("obaol:navigation-error", { detail: { from: current, to: destination } }));
-      throw error;
     }
   }, [beginTransition, clearPending, pathname, router]);
 
@@ -132,6 +138,7 @@ export function DashboardNavigationProvider({ children }: { children: React.Reac
     const active = activeTransitionRef.current;
     const timing = timingRef.current;
     if (!active) {
+      if (destination !== committedDestinationRef.current) setFailedNavigation(null);
       committedDestinationRef.current = destination;
       return;
     }
@@ -189,6 +196,7 @@ export function DashboardNavigationProvider({ children }: { children: React.Reac
     const startHistoryNavigation = () => {
       const destination = browserDestination();
       const from = committedDestinationRef.current;
+      setFailedNavigation(null);
       if (destination === from) return;
       beginTransition(destination, from);
     };
@@ -216,11 +224,12 @@ export function DashboardNavigationProvider({ children }: { children: React.Reac
 
   const value = useMemo(() => ({
     pendingPath,
+    failedNavigation,
     isNavigating: Boolean(pendingPath),
     navigate,
     prefetch,
     markContentReady,
-  }), [markContentReady, navigate, pendingPath, prefetch]);
+  }), [failedNavigation, markContentReady, navigate, pendingPath, prefetch]);
 
   return <DashboardNavigationContext.Provider value={value}>{children}</DashboardNavigationContext.Provider>;
 }

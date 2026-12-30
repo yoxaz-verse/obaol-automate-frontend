@@ -736,6 +736,7 @@ export const apiRoutes = {
     whatsappDeliveries: (id: string) => `${BASE_PATHS.TRADE_DOCUMENT}/${id}/whatsapp-deliveries`,
     summary: `${BASE_PATHS.TRADE_DOCUMENT}/summary`,
     companies: `${BASE_PATHS.TRADE_DOCUMENT}/companies`,
+    reusableTerms: `${BASE_PATHS.TRADE_DOCUMENT}/reusable-terms`,
     readiness: `${BASE_PATHS.TRADE_DOCUMENT}/readiness`,
     upload: `${BASE_PATHS.TRADE_DOCUMENT}/upload`,
     extraction: (jobId: string) => `${BASE_PATHS.TRADE_DOCUMENT}/extractions/${jobId}`,

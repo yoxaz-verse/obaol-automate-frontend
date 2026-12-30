@@ -216,7 +216,7 @@ const TopBar = ({ username, role, isOnboardingLocked = false }: TopbarProps) => 
           <div className="lg:hidden">
             <button
               ref={mobileMenuTriggerRef}
-              aria-label="Open workspace navigation"
+              aria-label="Open navigation menu"
               onClick={() => {
                 if (isOnboardingLocked) return;
                 mobileMenuReturnFocusRef.current = mobileMenuTriggerRef.current;
@@ -225,7 +225,7 @@ const TopBar = ({ username, role, isOnboardingLocked = false }: TopbarProps) => 
               className={`calm-interaction group flex h-10 items-center justify-center gap-2 rounded-xl bg-default-100/80 px-3 hover:bg-obaol-500/10 hover:text-obaol-700 dark:hover:text-obaol-300 ${isOnboardingLocked ? "cursor-not-allowed opacity-50 hover:bg-default-100/80 hover:text-current" : ""}`}
             >
               <CiMenuBurger size={20} />
-              <span className="hidden text-sm font-bold sm:inline">Workspace</span>
+              <span className="hidden text-sm font-bold sm:inline">Menu</span>
             </button>
 
             {mounted && !isOnboardingLocked && createPortal(
@@ -244,7 +244,7 @@ const TopBar = ({ username, role, isOnboardingLocked = false }: TopbarProps) => 
                       ref={mobileMenuRef}
                       role="dialog"
                       aria-modal="true"
-                      aria-label="Workspace navigation"
+                      aria-label="Navigation menu"
                       initial={{ x: "-100%" }}
                       animate={{ x: 0 }}
                       exit={{ x: "-100%" }}

@@ -10,7 +10,7 @@ const logistics = (title: string, description: string, fields: SpecialistField[]
 const customs = (title: string, description: string, fields: SpecialistField[] = []): CreatorConfig => ({ kind: "customs", title, description, sectionTitle: "Customs and declaration details", hasItems: true, fields });
 const quality = (title: string, description: string, fields: SpecialistField[] = []): CreatorConfig => ({ kind: "quality", title, description, sectionTitle: "Certificate and inspection details", hasItems: true, hasTests: true, fields });
 
-const reference: SpecialistField = { key: "reference", label: "Reference number", placeholder: "Internal or counterparty reference" };
+const reference: SpecialistField = { key: "reference", label: "Reference number", placeholder: "e.g. PO-1042", help: "Use your internal reference or the reference supplied by the recipient." };
 const shipmentReference: SpecialistField = { key: "shipmentReference", label: "Shipment reference", placeholder: "Booking, shipment, or execution reference" };
 const portOfLoading: SpecialistField = { key: "portOfLoading", label: "Port of loading", placeholder: "Origin port" };
 const portOfDischarge: SpecialistField = { key: "portOfDischarge", label: "Port of discharge", placeholder: "Destination port" };

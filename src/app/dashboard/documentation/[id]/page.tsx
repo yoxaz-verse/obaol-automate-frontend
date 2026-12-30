@@ -11,11 +11,10 @@ import { getData, patchData, postData } from "@/core/api/apiHandler";
 import instance from "@/core/api/axiosInstance";
 import { apiRoutes } from "@/core/api/apiRoutes";
 import { formatActivity } from "@/components/dashboard/CommercialDocuments/documentStudio";
-import PageHeader from "@/components/ui/PageHeader";
 import LoadingState from "@/components/ui/LoadingState";
 import AppCombobox from "@/components/ui/AppCombobox";
 import { DashboardEmptyState, DashboardField, DashboardPage, DashboardPanel, DashboardSectionHeader, DashboardStatusBadge } from "@/components/dashboard/DashboardUI";
-import { DocumentationButton, InlineNotice, LifecycleTracker, StatusBadge, documentationActionClass, documentLabel, formatDate, formatDateTime, humanize, join } from "@/components/dashboard/Documentation/DocumentationUI";
+import { DocumentationButton, InlineNotice, StatusBadge, documentationActionClass, documentLabel, formatDate, formatDateTime, humanize, join } from "@/components/dashboard/Documentation/DocumentationUI";
 import { formatDocumentMoney } from "@/components/dashboard/Documentation/documentMoney";
 import { featureFlags } from "@/config/featureFlags";
 import { freshAuthorization } from "@/utils/freshAuthorization";
@@ -72,12 +71,49 @@ export default function DocumentationDetail() {
   if (query.isError || !doc) return <DashboardPage className="p-6 md:p-10"><DashboardEmptyState title="Document could not be loaded" description="It may have been removed or you may not have access." action={<Link href="/dashboard/documentation?view=library" className={documentationActionClass("primary")}>Return to library</Link>} /></DashboardPage>;
   const invitationActive = Boolean(doc.inviteExpiresAt && new Date(doc.inviteExpiresAt).getTime() > Date.now() && !doc.inviteRevokedAt);
   const invitationExpired = Boolean(doc.status === "SENT" && doc.inviteExpiresAt && new Date(doc.inviteExpiresAt).getTime() <= Date.now() && !doc.inviteRevokedAt);
-  return <DashboardPage className="min-w-0 space-y-6 overflow-x-hidden p-4 pb-24 md:p-8 md:pb-10 xl:p-10">
-    <PageHeader variant="panel" actionAlignment="center" reserveCompanionSpace={false} eyebrow={documentLabel(doc.type)} title={doc.documentNumber || "Untitled document"} translateTitle={false} description={`${doc.seller?.name || "Unknown seller"} to ${doc.buyer?.name || "Unknown buyer"}`} breadcrumbs={[{ label: "Documentation", href: "/dashboard/documentation?view=library" }, { label: doc.documentNumber || "Document" }]} actions={<><DocumentationButton size="sm" variant="primary" disabled={Boolean(busyAction)} onClick={downloadPdf}><FiDownload className="shrink-0" /> {isDraft ? "Download preview" : "Download formatted PDF"}</DocumentationButton>{canOwn && isDraft && <><Link href={`/dashboard/documentation/new?edit=${key}&type=${doc.type}`} className={documentationActionClass("secondary", false, "sm")}><FiEdit3 /> Edit draft</Link>{!["BILL_OF_LADING", "AIR_WAYBILL"].includes(String(doc.type)) && <DocumentationButton size="sm" variant="tertiary" disabled={Boolean(busyAction)} onClick={() => setIssueOpen(true)}>{busyAction === "issue" ? "Publishing…" : "Publish document"}</DocumentationButton>}</>}{canOwn && !isDraft && <><DocumentationButton size="sm" disabled={Boolean(busyAction)} onClick={() => setEmailOpen(true)}><FiMail className="shrink-0" /> Send email</DocumentationButton><DocumentationButton size="sm" variant="secondary" disabled={Boolean(busyAction)} onClick={() => setShareOpen(true)}><FiShare2 className="shrink-0" /> Share with OBAOL user</DocumentationButton><DocumentationButton size="sm" variant="tertiary" disabled={Boolean(busyAction)} onClick={() => action("revise")}><FiRefreshCw className={busyAction === "revise" ? "animate-spin" : ""} /> {busyAction === "revise" ? "Opening revision…" : "Create revision"}</DocumentationButton></>}</>} />
+  const downloadLabel = isDraft ? "Download preview" : "Download formatted PDF";
+  const lifecycleLabel = doc.status === "SENT" ? invitationActive ? "Awaiting response" : invitationExpired ? "Invitation expired" : "Published" : humanize(doc.status);
+  const lifecycleTone = isDraft || invitationExpired ? "warning" : doc.status === "ACCEPTED" ? "success" : ["REJECTED", "CANCELLED"].includes(doc.status) ? "danger" : "brand";
+  return <DashboardPage className="min-w-0 gap-3 overflow-x-hidden px-3 py-3 sm:px-4">
+    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 translate="no" className="notranslate min-w-0 break-words text-xl font-bold tracking-tight sm:text-2xl">{doc.documentNumber || "Untitled document"}</h1>
+          <DashboardStatusBadge tone={lifecycleTone}>{lifecycleLabel}</DashboardStatusBadge>
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs db-muted">
+          <span>{documentLabel(doc.type)} · {doc.seller?.name || "Unknown seller"} to {doc.buyer?.name || "Unknown buyer"}</span>
+          <span>Revision {doc.revision || 1} · {doc.authorityLabel || (doc.sourceMode === "UPLOADED" ? "Uploaded" : "Created in OBAOL")}</span>
+          <StatusBadge value={doc.verifiedStatus} verification />
+        </div>
+      </div>
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2" role="group" aria-label="Document actions">
+        <DocumentationButton size="sm" variant="secondary" className="app-button--secondary aspect-square !px-0" aria-label={downloadLabel} title={downloadLabel} disabled={Boolean(busyAction)} onClick={downloadPdf}>
+          <FiDownload aria-hidden="true" />
+        </DocumentationButton>
+        {canOwn && isDraft && <>
+          <Link href={`/dashboard/documentation/new?edit=${key}&type=${doc.type}`} aria-label="Edit draft" title="Edit draft" className={join(documentationActionClass("secondary", false, "sm"), "app-button--secondary aspect-square !px-0")}>
+            <FiEdit3 aria-hidden="true" />
+          </Link>
+          {!["BILL_OF_LADING", "AIR_WAYBILL"].includes(String(doc.type)) && (
+            <DocumentationButton size="sm" variant="primary" className="app-button--primary" disabled={Boolean(busyAction)} onClick={() => setIssueOpen(true)}>
+              {busyAction === "issue" ? "Publishing…" : "Publish document"}
+            </DocumentationButton>
+          )}
+        </>}
+        {canOwn && !isDraft && <>
+          <DocumentationButton size="sm" disabled={Boolean(busyAction)} onClick={() => setEmailOpen(true)}><FiMail aria-hidden="true" /> Send email</DocumentationButton>
+          <DocumentationButton size="sm" variant="secondary" disabled={Boolean(busyAction)} onClick={() => setShareOpen(true)}><FiShare2 aria-hidden="true" /> Share with OBAOL user</DocumentationButton>
+          <DocumentationButton size="sm" variant="tertiary" disabled={Boolean(busyAction)} onClick={() => action("revise")}><FiRefreshCw aria-hidden="true" className={busyAction === "revise" ? "animate-spin" : ""} /> {busyAction === "revise" ? "Opening revision…" : "Create revision"}</DocumentationButton>
+        </>}
+      </div>
+    </header>
     {showImmutableNotice && !isDraft && <InlineNotice tone="warning"><div className="flex w-full items-start justify-between gap-4"><div><strong>This published revision cannot be edited.</strong><p className="mt-1 text-sm">Create a new draft revision to make corrections while keeping this published version unchanged.</p></div><button type="button" aria-label="Dismiss immutability notice" onClick={dismissImmutableNotice} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg hover:bg-black/5"><FiX /></button></div></InlineNotice>}
     {error && <InlineNotice tone="danger">{error}</InlineNotice>}
     {notice && <InlineNotice tone="success">{notice}</InlineNotice>}
-    <DashboardPanel className="min-w-0 p-5"><LifecycleTracker status={doc.status} invitationActive={invitationActive} invitationExpired={invitationExpired} /><div className="mt-4 flex min-w-0 flex-wrap items-center gap-2 border-t border-[var(--db-border-subtle)] pt-4"><StatusBadge value={doc.verifiedStatus} verification /><DashboardStatusBadge tone="neutral">Revision {doc.revision || 1}</DashboardStatusBadge><DashboardStatusBadge tone="neutral">{doc.authorityLabel || (doc.sourceMode === "UPLOADED" ? "Uploaded" : "Created in OBAOL")}</DashboardStatusBadge></div>{doc.authorityLabel === "OBAOL draft" && <div className="mt-4"><InlineNotice tone="warning">Draft — not carrier issued. Upload the carrier-issued original before verification.</InlineNotice></div>}{canOwn && doc.type === "QUOTATION" && doc.status === "SENT" && <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[var(--db-border-subtle)] pt-4"><div className="mr-auto"><p className="text-sm font-bold">Decision received outside OBAOL?</p><p className="text-xs db-muted">Record the recipient&apos;s response and keep the issued quotation unchanged.</p></div><DocumentationButton size="sm" variant="secondary" disabled={Boolean(busyAction)} onClick={() => setDecisionOpen(true)}><FiCheck /> Record external decision</DocumentationButton></div>}{canVerify && doc.sourceMode === "UPLOADED" && <div className="mt-5 flex flex-wrap gap-2 border-t border-[var(--db-border-subtle)] pt-4"><span className="mr-2 self-center text-xs font-bold tracking-wide db-muted">Verification</span><button disabled={Boolean(busyAction)} onClick={() => verify("VERIFIED")} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-success-500 px-4 text-sm font-bold text-white"><FiShield /> Verify upload</button><button disabled={Boolean(busyAction)} onClick={() => verify("REJECTED")} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-danger-500 px-4 text-sm font-bold text-danger-600"><FiXCircle /> Reject</button></div>}</DashboardPanel>
+    {doc.authorityLabel === "OBAOL draft" && <InlineNotice tone="warning">Draft — not carrier issued. Upload the carrier-issued original before verification.</InlineNotice>}
+    {canOwn && doc.type === "QUOTATION" && doc.status === "SENT" && <div className="dashboard-panel flex flex-wrap items-center gap-3 p-3"><div className="mr-auto"><p className="text-sm font-bold">Decision received outside OBAOL?</p><p className="text-xs db-muted">Record the recipient&apos;s response and keep the issued quotation unchanged.</p></div><DocumentationButton size="sm" variant="secondary" disabled={Boolean(busyAction)} onClick={() => setDecisionOpen(true)}><FiCheck /> Record external decision</DocumentationButton></div>}
+    {canVerify && doc.sourceMode === "UPLOADED" && <div className="dashboard-panel flex flex-wrap gap-2 p-3"><span className="mr-2 self-center text-xs font-bold tracking-wide db-muted">Verification</span><button disabled={Boolean(busyAction)} onClick={() => verify("VERIFIED")} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-success-500 px-4 text-sm font-bold text-white"><FiShield /> Verify upload</button><button disabled={Boolean(busyAction)} onClick={() => verify("REJECTED")} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-danger-500 px-4 text-sm font-bold text-danger-600"><FiXCircle /> Reject</button></div>}
     {doc.type === "QUOTATION" && doc.status === "ACCEPTED" && <DashboardPanel className="border-success-500/30 bg-success-500/5 p-5">
       <DashboardSectionHeader title="Ready to continue" description="This quotation has been accepted. Create the next linked document or continue into the configured operational order flow." />
       {canConvert ? <div className="mt-4 flex flex-wrap gap-2">
@@ -111,7 +147,6 @@ export default function DocumentationDetail() {
     {featureFlags.associateWhatsappIntegration && <WhatsappDocumentDialog open={whatsappOpen} doc={doc} documentId={key} connection={whatsappConnection.data} onClose={() => setWhatsappOpen(false)} onSent={async () => { await Promise.all([whatsappDeliveries.refetch(), refreshDocumentViews()]); }} />}
     <ExternalDecisionDialog open={decisionOpen} doc={doc} busy={busyAction === "decision"} error={error} onClose={() => !busyAction && setDecisionOpen(false)} onConfirm={recordExternalDecision} />
     <ConversionDialog open={Boolean(conversionRule)} doc={doc} rule={conversionRule} busy={Boolean(busyAction)} error={error} onClose={() => !busyAction && setConversionRule(null)} onConfirm={(conversionOrder: any) => executeConversion(conversionRule, conversionOrder)} />
-    <div className="fixed inset-x-3 bottom-3 z-30 flex gap-2 rounded-2xl border border-[var(--db-border)] bg-background/95 p-2 shadow-xl backdrop-blur md:hidden"><button onClick={downloadPdf} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-obaol-500 text-sm font-bold text-obaol-950"><FiDownload /> Download</button>{canOwn && !isDraft && <button onClick={() => setShareOpen(true)} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-[var(--db-border)] text-sm font-bold"><FiShare2 /> Share</button>}</div>
   </DashboardPage>;
 }
 

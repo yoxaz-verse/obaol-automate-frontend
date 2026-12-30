@@ -44,12 +44,13 @@ test("document detail header uses compact, centered shared actions", () => {
   const workspaceUi = read("src/components/dashboard/Documentation/DocumentationUI.tsx");
   const styles = read("src/app/globals.css");
 
-  assert.match(detail, /actionAlignment="center"/);
+  assert.match(detail, /<header className="flex flex-wrap items-center justify-between/);
   assert.match(detail, /DocumentationButton size="sm" variant="primary"/);
   assert.match(detail, /documentationActionClass\("secondary", false, "sm"\)/);
   assert.match(workspaceUi, /DocumentationActionSize = "sm" \| "md"/);
   assert.match(styles, /\.doc-action--sm/);
-  assert.doesNotMatch(detail.match(/<PageHeader[\s\S]*?\/>/)?.[0] || "", /min-h-11|w-full/);
+  assert.match(detail, /title="Edit draft"/);
+  assert.match(detail, /title=\{downloadLabel\}/);
 });
 
 test("accepted quotations expose reviewed conversion and bidirectional order navigation", () => {
@@ -144,9 +145,10 @@ test("creation workflows are compact, URL-backed, and immediately actionable", (
   assert.doesNotMatch(workspace, /Start upload/);
 });
 
-test("document detail uses the shared lifecycle, status, and dashboard components", () => {
+test("document detail shows lifecycle status in the header", () => {
   const detail = read("src/app/dashboard/documentation/[id]/page.tsx");
-  assert.match(detail, /LifecycleTracker/);
+  assert.match(detail, /<DashboardStatusBadge tone=\{lifecycleTone\}>\{lifecycleLabel\}/);
+  assert.doesNotMatch(detail, /<LifecycleTracker/);
   assert.match(detail, /DashboardStatusBadge/);
   assert.match(detail, /Structured data/);
   assert.match(detail, /Secure recipient invitation/);
@@ -290,7 +292,7 @@ test("document decisions, governed conversion, and public invitation safety are 
 test("document header actions align right without changing other page headers", () => {
   const detail = read("src/app/dashboard/documentation/[id]/page.tsx");
   const header = read("src/components/ui/PageHeader.tsx");
-  assert.match(detail, /reserveCompanionSpace=\{false\}/);
+  assert.match(detail, /className="ml-auto flex flex-wrap items-center justify-end gap-2"/);
   assert.match(header, /reserveCompanionSpace = true/);
   assert.match(header, /lg:justify-self-end/);
   assert.match(header, /sm:justify-end/);

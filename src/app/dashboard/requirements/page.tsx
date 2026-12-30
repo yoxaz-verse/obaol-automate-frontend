@@ -20,6 +20,10 @@ export default function RequirementsPage() {
       <div><p className="text-xs font-black uppercase tracking-[0.24em] text-obaol-500">Source · Hire · Track</p><h1 className="mt-2 text-3xl font-black tracking-tight">Requirements</h1><p className="mt-2 max-w-3xl text-sm text-default-500">Buy products, hire a service, or bring an already agreed buyer–seller trade into OBAOL for confirmation and execution.</p></div>
       <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap"><Button as={Link} href="/dashboard/requirements/opportunities" variant="flat">Provider opportunities</Button><Button as={Link} href="/dashboard/requirements/new" color="warning" startContent={<LuPlus />} className="font-bold text-black">Create requirement</Button></div>
     </div>
+    <nav aria-label="Requirements views" className="flex flex-wrap gap-2">
+      <Button as={Link} href="/dashboard/requirements" aria-current="page" variant="flat">All requirements</Button>
+      <Button as={Link} href="/dashboard/requirements/purchases" variant="light">Purchase requests</Button>
+    </nav>
     <div className="grid gap-3 sm:grid-cols-3">
       <Card><CardBody className="flex-row items-center gap-3"><LuClipboardList className="text-2xl text-obaol-500"/><div><b>Buy a product</b><p className="text-xs text-default-500">Source, compare, award, and fulfil.</p></div></CardBody></Card>
       <Card><CardBody className="flex-row items-center gap-3"><LuWrench className="text-2xl text-obaol-500"/><div><b>Hire any service</b><p className="text-xs text-default-500">Bid, match, invite, or directly assign.</p></div></CardBody></Card>

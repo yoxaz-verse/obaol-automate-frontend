@@ -1,4 +1,5 @@
 import HomeContent from "@/components/home/HomeContent";
+import HomeScrollFade from "@/components/home/HomeScrollFade";
 import { buildMetadata, buildWebPageJsonLd } from "@/utils/seo";
 
 export const metadata = buildMetadata({
@@ -26,13 +27,13 @@ const webPageJsonLd = buildWebPageJsonLd({
 
 export default function HomePage() {
   return (
-    <main className="obaol-home bg-background text-foreground">
+    <HomeScrollFade>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
       />
 
       <HomeContent />
-    </main>
+    </HomeScrollFade>
   );
 }

@@ -44,7 +44,7 @@ export const associateRoleGroups: Array<{ key: AssociateRoleGroup; label: string
   { key: "trade", label: "Trade", description: "Companies that buy, sell, import, or export commodities through structured trade workflows." },
   { key: "supply-procurement", label: "Supply & Procurement", description: "Businesses that bring credible supply and organized demand into the marketplace." },
   { key: "logistics-quality-compliance", label: "Logistics, Quality & Compliance", description: "Service companies that prepare, verify, store, clear, and move goods through execution." },
-  { key: "finance-technology", label: "Finance & Technology", description: "Specialist businesses that support funding, risk protection, and trade-enabling technology." },
+  { key: "finance-technology", label: "Technology", description: "Specialist businesses that provide trade-enabling technology." },
 ];
 
 const companyPrerequisites = ["Legal company name and business contact details", "Registered office and applicable tax or legal ID", "Accurate operating locations and capabilities", "An authorized representative who can act for the company"];
@@ -720,10 +720,15 @@ const capabilityStatusBySlug: Record<string, Pick<AssociateRoleDefinition, "card
   },
 };
 
-export const associateRoleDefinitions: AssociateRoleDefinition[] = roles.map((role) => ({
-  ...role,
-  ...capabilityStatusBySlug[role.slug],
-}));
+const pausedPartnerRoles = new Set(["finance-partners", "insurance-partners"]);
+
+export const associateRoleDefinitions: AssociateRoleDefinition[] = roles
+  .filter((role) => !pausedPartnerRoles.has(role.slug))
+  .map((role) => ({
+    ...role,
+    ...capabilityStatusBySlug[role.slug],
+    relatedRoles: role.relatedRoles.filter((slug) => !pausedPartnerRoles.has(slug)),
+  }));
 export const associateRoleSlugs = associateRoleDefinitions.map((role) => role.slug);
 export const getAssociateRolePath = (slug: string) => `/roles/associate/${slug}`;
 export const getAssociateRoleBySlug = (slug: string) => associateRoleDefinitions.find((role) => role.slug === slug);

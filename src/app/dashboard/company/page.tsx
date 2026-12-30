@@ -24,7 +24,7 @@ import { apiRoutes } from "@/core/api/apiRoutes";
 import { extractList } from "@/core/data/queryUtils";
 import { showToastMessage } from "@/utils/utils";
 import OnboardingModal from "@/components/dashboard/Company/OnboardingModal";
-import { COMPANY_FUNCTION_TAXONOMY_VERSION, fetchRegisterOptions } from "@/utils/registerOptions";
+import { useCompanyWorkspaceCapabilities } from "@/core/data/useCompanyWorkspaceCapabilities";
 import { CompanyMetricCard, CompanyProfileReadiness } from "@/components/dashboard/Company/CompanyOverviewCards";
 import { reconcileCompanyFunctionPriorities } from "@/utils/companyFunctionPriorities";
 import { getCompanyFunctionPerspectiveDescription } from "@/utils/companyFunctionDescriptions";
@@ -32,13 +32,10 @@ import { getCapabilityActions } from "@/utils/companyFunctionPreview";
 import ImagePicker from "@/components/ui/ImagePicker";
 import CompanyBrandMark from "@/components/dashboard/Company/CompanyBrandMark";
 import { normalizeBrandAssetUrl } from "@/utils/brandAssetUrl";
+import { useCompanyWorkspaceProfile } from "@/core/data/useCompanyWorkspaceProfile";
+import { getCompanyPreviewUrl, getCompanyProfileReadiness } from "@/utils/companyProfileReadiness";
 import TradeScoreCard from "@/components/trade-score/TradeScoreCard";
 
-
-const MAIN_CATEGORY_SLUGS = new Set([
-  "buyer", "seller", "agritech-companies", "packaging", "testing", "warehouse-storage", "finance-risk", "insurance-risk",
-  "importing-to-india", "exporting-from-india", "freight-forwarding", "inland-logistics",
-]);
 
 const REPORT_REASONS = [
   { key: "INACTIVE_MEMBER", label: "Inactive Member" },
@@ -63,16 +60,6 @@ const statusColor = (status: string) => {
   if (normalized === "REJECTED") return "danger";
   if (normalized === "UNDER_REVIEW") return "secondary";
   return "warning";
-};
-
-const getCompanyPreviewUrl = (company: any) => {
-  const customDomain = String(company?.customDomain || "").trim();
-  if (customDomain) return `https://${customDomain}`;
-  const subdomain = String(company?.subdomain || "").trim();
-  if (subdomain) return `https://${subdomain}.company.obaol.com`;
-  const slug = String(company?.slug || "").trim();
-  if (slug) return `https://obaol.com/obaol/${slug}`;
-  return "";
 };
 
 const approvalStatusColor = (status: string) => {
@@ -123,23 +110,7 @@ export default function CompanyWorkspacePage() {
   const [removeBanner, setRemoveBanner] = useState(false);
   const [requestedCompanyId, setRequestedCompanyId] = useState("");
 
-  const companyQuery = useQuery({
-    queryKey: ["company-workspace-company", associateCompanyId],
-    queryFn: async () => {
-      const response = await getData(`${apiRoutes.associateCompany.getAll}/${associateCompanyId}`);
-      return response?.data?.data || null;
-    },
-    enabled: isAssociate && Boolean(associateCompanyId),
-  });
-
-  const membersQuery = useQuery({
-    queryKey: ["company-workspace-members", associateCompanyId],
-    queryFn: async () => {
-      const response = await getData(apiRoutes.companyGovernance.members);
-      return response?.data?.data || { members: [], invitations: [] };
-    },
-    enabled: isAssociate && Boolean(associateCompanyId),
-  });
+  const { companyQuery, membersQuery } = useCompanyWorkspaceProfile(associateCompanyId, isAssociate);
 
   const myMembershipRequestQuery = useQuery({
     queryKey: ["my-company-membership-request", user?.id],
@@ -237,22 +208,6 @@ export default function CompanyWorkspacePage() {
       };
     },
     enabled: isAssociate && Boolean(associateCompanyId),
-  });
-
-  const interestsQuery = useQuery({
-    queryKey: ["company-workspace-interests", associateCompanyId],
-    queryFn: async () => {
-      const response = await getData("/auth/company-interests/status");
-      return response?.data?.data || null;
-    },
-    enabled: isAssociate && Boolean(associateCompanyId),
-  });
-
-  const registerOptionsQuery = useQuery({
-    queryKey: ["company-workspace-capability-options", COMPANY_FUNCTION_TAXONOMY_VERSION],
-    queryFn: fetchRegisterOptions,
-    enabled: isAssociate,
-    staleTime: 5 * 60 * 1000,
   });
 
   const companyStatsQuery = useQuery({
@@ -435,31 +390,12 @@ export default function CompanyWorkspacePage() {
     () => extractList(obaolCompanyDirectoryQuery.data),
     [obaolCompanyDirectoryQuery.data]
   );
-  const capabilityOptions = useMemo(
-    () => (Array.isArray(registerOptionsQuery.data?.companyFunctions) ? registerOptionsQuery.data.companyFunctions : [])
-      .filter((item: any) => MAIN_CATEGORY_SLUGS.has(String(item?.slug || "")))
-      .sort((a: any, b: any) => Number(a?.orderIndex || 0) - Number(b?.orderIndex || 0)),
-    [registerOptionsQuery.data]
-  );
+  const { capabilityOptions, providedFunctionIds, soughtFunctionIds, interestsQuery, registerOptionsQuery } =
+    useCompanyWorkspaceCapabilities(associateCompanyId, company, isAssociate);
   const capabilityById = useMemo(
     () => new Map(capabilityOptions.map((item: any) => [String(item?._id || ""), item])),
     [capabilityOptions]
   );
-  const capabilityBySlug = useMemo(
-    () => new Map(capabilityOptions.map((item: any) => [String(item?.slug || "").toLowerCase(), item])),
-    [capabilityOptions]
-  );
-  const idsFromSlugs = (values: any) => (Array.isArray(values) ? values : [])
-    .map((slug: any) => String(capabilityBySlug.get(String(slug).toLowerCase())?._id || ""))
-    .filter(Boolean);
-  const providedFunctionIds = Array.isArray(interestsQuery.data?.providedFunctionIds)
-    ? interestsQuery.data.providedFunctionIds.map(String)
-    : idsFromSlugs(interestsQuery.data?.providedCapabilities || (company as any)?.providedCapabilities);
-  const soughtFunctionIds = Array.isArray(interestsQuery.data?.soughtFunctionIds)
-    ? interestsQuery.data.soughtFunctionIds.map(String)
-    : Array.isArray(interestsQuery.data?.approvedCompanyFunctionIds)
-      ? interestsQuery.data.approvedCompanyFunctionIds.map(String)
-      : idsFromSlugs(interestsQuery.data?.soughtCapabilities || (company as any)?.soughtCapabilities);
   const providedPriorityIds = Array.isArray(interestsQuery.data?.providedFunctionPriorities)
     ? interestsQuery.data.providedFunctionPriorities.map(String)
     : [];
@@ -582,17 +518,9 @@ export default function CompanyWorkspacePage() {
   const teamPerformance = Array.isArray(companyStatsQuery.data?.team) ? companyStatsQuery.data.team : [];
   const enquiryCount = teamPerformance.reduce((sum: number, item: any) => sum + Number(item?.performance?.enquiriesHandled || 0), 0);
   const completedOrderCount = teamPerformance.reduce((sum: number, item: any) => sum + Number(item?.performance?.ordersCompleted || 0), 0);
-  const profileChecks = [
-    { label: "Company identity", complete: Boolean(company?.name) },
-    { label: "Contact details", complete: Boolean(company?.email && company?.phone) },
-    { label: "Location", complete: Boolean(company?.address || company?.location?.label) },
-    { label: "Company story", complete: Boolean(company?.description || company?.aboutUs) },
-    { label: "Brand assets", complete: Boolean(company?.logo || company?.banner) },
-    { label: "Website", complete: Boolean(company?.website || previewUrl) },
-    { label: "Capabilities", complete: providedFunctionIds.length > 0 && soughtFunctionIds.length > 0 },
-    { label: "Team", complete: members.length > 0 },
-  ];
-  const profileCompleteness = Math.round((profileChecks.filter((item) => item.complete).length / profileChecks.length) * 100);
+  const { profileChecks, profileCompleteness } = getCompanyProfileReadiness(
+    company, providedFunctionIds.length > 0 && soughtFunctionIds.length > 0, members.length > 0,
+  );
   const openCapabilityEditor = () => {
     if (capabilitySubmissionBlocked) return;
     setRequestedProvidedIds(providedFunctionIds);
@@ -987,7 +915,9 @@ export default function CompanyWorkspacePage() {
 
       <section className="grid gap-6 xl:grid-cols-[1.15fr_.85fr]">
         <div className="rounded-2xl border border-default-200 bg-content1 p-5 md:p-6"><h2 className="text-lg font-bold">Document signatures</h2><p className="mt-2 text-sm text-default-500">Personal and shared company signatures are now privately stored and protected with fresh verification.</p><Button className="mt-4" color="warning" onPress={() => router.push("/dashboard/settings/signature-management")}>Manage signatures</Button></div>
-        <CompanyProfileReadiness percentage={profileCompleteness} checks={profileChecks} />
+        <section id="profile-readiness" className="scroll-mt-28">
+          <CompanyProfileReadiness percentage={profileCompleteness} checks={profileChecks} />
+        </section>
         <div className="rounded-2xl border border-default-200 bg-content1 p-5 md:p-6">
           <h2 className="text-lg font-bold">Company actions</h2>
           <p className="mb-5 text-sm text-default-500">Shortcuts aligned with your approved company responsibilities.</p>

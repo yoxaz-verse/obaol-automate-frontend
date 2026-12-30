@@ -321,7 +321,7 @@ export const getDashboardBottomNavigation = ({
     const sought = new Set(soughtCapabilities.map((item) => String(item).toLowerCase()));
     const normalized = new Set(combinedCapabilities.map((item) => String(item).toLowerCase()));
     const priorityPath = sought.has("buyer")
-      ? "/dashboard/bidding/my"
+      ? "/dashboard/requirements"
       : provided.has("seller")
         ? "/dashboard/product"
       : provided.has("buyer") || sought.has("seller")

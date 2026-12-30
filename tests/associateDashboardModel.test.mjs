@@ -96,27 +96,21 @@ test("buyer and seller workspaces invert for sought counterparty roles", () => {
   assert.equal(getAssociateWorkspaceKind("testing", "provided"), null);
 });
 
-test("company-function requests are gated and fabricated updates are absent", () => {
+test("the Associate dashboard scopes its controls, panel, and inquiry count to the current service", () => {
   const hook = readFileSync("src/core/data/useCompanyFunctionDashboard.ts", "utf8");
   const panel = readFileSync("src/components/dashboard/AssociateDashboard.tsx", "utf8");
   assert.match(hook, /const canLoad = enabled && Boolean\(companyId\)/);
-  assert.equal((hook.match(/enabled: canLoad/g) || []).length, 3);
-  assert.doesNotMatch(panel, /Trade listing update released successfully|New logistics route opened/);
-  assert.match(panel, /aria-label="Dashboard perspective"/);
-  assert.match(panel, /Configure missing profile/);
-  assert.match(panel, /What you are seeking/);
-  assert.match(panel, /What you provide/);
-  assert.doesNotMatch(panel, /aria-label="Associate overview"/);
-  assert.doesNotMatch(panel, /Pending enquiries|Recent activity|Capabilities you provide|Capabilities you are seeking/);
-  assert.match(panel, /CompanyFunctionComponent/);
-  assert.match(panel, /model\.capabilityStats\[workspaceKind\]/);
-  assert.match(panel, /Providing:<\/span> what your company offers/);
-  assert.match(panel, /Seeking:<\/span> what your company needs/);
-  assert.match(panel, /aria-describedby="dashboard-perspective-help"/);
-  assert.match(panel, /bg-obaol-500 text-obaol-950 shadow-sm hover:bg-obaol-400/);
-  assert.doesNotMatch(panel, /(?:blue|emerald)-(?:[0-9]|\[)/);
-  assert.match(panel, /orderedFunctions\.length > 1 \? "lg:grid-cols-2" : ""/);
-  assert.match(panel, /companyFunctionDashboard\.orderedFunctions\.map/);
-  assert.match(panel, /enabled: Boolean\(associateCompanyId\)/);
-  assert.doesNotMatch(panel, /definition\.actions\.slice\(0, 3\)/);
+  assert.match(hook, /enabled: canLoad && includeMetrics/);
+  assert.match(panel, /includeMetrics: false/);
+  assert.match(panel, /aria-label="Service perspective"/);
+  assert.match(panel, /aria-label="Configured services"/);
+  assert.match(panel, /aria-pressed=\{key === slug\}/);
+  assert.match(panel, /<h2 id="associate-service-panel"[^>]*>\{slug \? scope/);
+  assert.match(panel, /slug === "packaging" && activePerspective === "provided"/);
+  assert.match(panel, /usePackagingRequirements\(associateCompanyId, "providing", showPackagingCount, "OPEN"\)/);
+  assert.match(panel, /packaging.isError \|\| !packaging.data/);
+  assert.match(panel, /\/dashboard\/packaging\?view=providing&status=OPEN/);
+  assert.match(panel, /\/dashboard\/packaging\?view=seeking/);
+  assert.match(panel, /<TradeScoreCard compact/);
+  assert.match(panel, /<CompanyReferralShareCard compact/);
 });

@@ -12,12 +12,12 @@ import { getDashboardRoute } from "../src/utils/dashboardAccess.ts";
 import { readFileSync } from "node:fs";
 
 test("preview contains the complete canonical taxonomy once", () => {
-  assert.equal(COMPANY_FUNCTION_PREVIEW_DEFINITIONS.length, 12);
+  assert.equal(COMPANY_FUNCTION_PREVIEW_DEFINITIONS.length, 9);
   assert.deepEqual(
     COMPANY_FUNCTION_PREVIEW_DEFINITIONS.map(({ slug }) => slug),
     CANONICAL_COMPANY_FUNCTION_SLUGS
   );
-  assert.equal(new Set(CANONICAL_COMPANY_FUNCTION_SLUGS).size, 12);
+  assert.equal(new Set(CANONICAL_COMPANY_FUNCTION_SLUGS).size, 9);
 });
 
 test("legacy buying and selling rows do not duplicate canonical buyer and seller", () => {
@@ -93,7 +93,7 @@ test("labs and imports expose their implemented workspaces", () => {
   assert.ok(getPreviewDefinition("importing-to-india")?.actions.some(({ href }) => href === "/dashboard/imports"));
 });
 
-test("function configuration and associate dashboard share persisted company cards", () => {
+test("function configuration and Associate dashboard use persisted company capabilities", () => {
   const configuration = readFileSync("src/app/dashboard/function-preview/page.tsx", "utf8");
   const dashboard = readFileSync("src/components/dashboard/AssociateDashboard.tsx", "utf8");
   const card = readFileSync("src/components/dashboard/CompanyFunctionComponent.tsx", "utf8");
@@ -102,7 +102,8 @@ test("function configuration and associate dashboard share persisted company car
   assert.match(configuration, /soughtFunctionIds: soughtIds/);
   assert.match(configuration, /activeIds\.length >= 6/);
   assert.match(configuration, /CompanyFunctionComponent/);
-  assert.match(dashboard, /CompanyFunctionComponent/);
+  assert.match(dashboard, /useCompanyFunctionDashboard/);
+  assert.match(dashboard, /orderedFunctions\.map/);
   assert.match(card, /definition\.actions\.map/);
   assert.doesNotMatch(card, /definition\.actions\.slice/);
 });

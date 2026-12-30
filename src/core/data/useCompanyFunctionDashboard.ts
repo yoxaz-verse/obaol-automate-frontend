@@ -42,11 +42,13 @@ export const useCompanyFunctionDashboard = ({
   isAdmin,
   perspective = "provided",
   enabled = true,
+  includeMetrics = true,
 }: {
   companyId?: string;
   isAdmin: boolean;
   perspective?: "provided" | "sought";
   enabled?: boolean;
+  includeMetrics?: boolean;
 }) => {
   const canLoad = enabled && Boolean(companyId);
 
@@ -73,7 +75,7 @@ export const useCompanyFunctionDashboard = ({
         apiRoutes.analytics.companyFunctionComponents,
         isAdmin ? { companyId } : {}
       ),
-    enabled: canLoad,
+    enabled: canLoad && includeMetrics,
     staleTime: DEFAULT_STALE_TIME,
     refetchOnWindowFocus: false,
   });

@@ -1,5 +1,5 @@
-import BiddingPage from "../page";
+import { redirect } from "next/navigation";
 
-export default function MyBuyingRequestsPage() {
-  return <BiddingPage fixedMode="buyer" />;
+export default function LegacyPurchaseRequestsPage() {
+  redirect("/dashboard/requirements/purchases");
 }

@@ -375,6 +375,10 @@ export default function NewRequirementPage() {
   const selectedJourney = journeys.find((item) => item.key === journey)!;
   const JourneyIcon = selectedJourney.icon;
   const chooseJourney = (value: Journey) => {
+    if (value === "BUY_PRODUCT") {
+      router.push("/dashboard/requirements/purchases?create=1");
+      return;
+    }
     setJourney(value);
     if (value === "HIRE_SERVICE") {
       if (!titleEdited) setTitle("");
@@ -388,7 +392,7 @@ export default function NewRequirementPage() {
         ownerRole: index === 0 ? "REQUESTER" : "PROVIDER",
       })),
     );
-    if (value === "BUY_PRODUCT") setCategory("");
+
   };
   const valid = useMemo(() => {
     if (step === 1) return Boolean(journey);
@@ -1531,7 +1535,13 @@ export default function NewRequirementPage() {
                 className="px-8 text-black"
                 endContent={<LuArrowRight />}
                 isDisabled={!valid}
-                onPress={() => setStep(step + 1)}
+                onPress={() => {
+                  if (step === 1 && journey === "BUY_PRODUCT") {
+                    router.push("/dashboard/requirements/purchases?create=1");
+                  } else {
+                    setStep(step + 1);
+                  }
+                }}
               >
                 Continue
               </Button>

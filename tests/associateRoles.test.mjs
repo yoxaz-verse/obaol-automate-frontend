@@ -15,12 +15,14 @@ const expectedGroups = {
     "warehouse-owners", "inland-transportation", "freight-forwarders", "logistics-providers",
     "packaging-companies", "quality-testing-labs", "customs-clearance-agencies",
   ],
-  "finance-technology": ["finance-partners", "insurance-partners", "agritech-companies"],
+  "finance-technology": ["agritech-companies"],
 };
 
-test("associate directory contains the 15 unique business roles", () => {
-  assert.equal(associateRoleDefinitions.length, 15);
-  assert.equal(new Set(associateRoleSlugs).size, 15);
+test("associate directory contains the 13 available business roles", () => {
+  assert.equal(associateRoleDefinitions.length, 13);
+  assert.equal(new Set(associateRoleSlugs).size, 13);
+  assert.equal(getAssociateRoleBySlug("finance-partners"), undefined);
+  assert.equal(getAssociateRoleBySlug("insurance-partners"), undefined);
 });
 
 test("every associate role satisfies the public content contract", () => {
@@ -53,7 +55,7 @@ test("every associate role satisfies the public content contract", () => {
     assert.ok(role.comingNext.every((item) => !liveCapabilities.has(item.solution.trim().toLowerCase())), `${role.slug}: capability cannot be both available and upcoming`);
     assert.ok(role.faqs.length >= 2, `${role.slug}: missing FAQs`);
     assert.ok(role.seo.title && role.seo.description && role.seo.keywords.length >= 3, `${role.slug}: incomplete SEO`);
-    assert.ok(role.relatedRoles.length >= 3, `${role.slug}: missing related roles`);
+    assert.ok(role.relatedRoles.length >= 2, `${role.slug}: missing related roles`);
     assert.ok(role.relatedRoles.every((slug) => slug !== role.slug && getAssociateRoleBySlug(slug)), `${role.slug}: invalid related role`);
   }
 });
@@ -64,8 +66,6 @@ test("associate capability statuses identify representative live, upcoming, and 
   assert.match(getAssociateRoleBySlug("warehouse-owners").comingNext.map((item) => item.solution).join(" "), /automated warehouse|booking/i);
   assert.match(getAssociateRoleBySlug("inland-transportation").availableNow.map((item) => item.solution).join(" "), /bid/i);
   assert.match(getAssociateRoleBySlug("quality-testing-labs").availableNow.map((item) => item.solution).join(" "), /sample|testing/i);
-  assert.match(getAssociateRoleBySlug("finance-partners").collaborationOpportunities.map((item) => item.solution).join(" "), /diligence|approval/i);
-  assert.match(getAssociateRoleBySlug("insurance-partners").collaborationOpportunities.map((item) => item.solution).join(" "), /underwriting|policy/i);
   assert.match(getAssociateRoleBySlug("agritech-companies").collaborationOpportunities.map((item) => item.solution).join(" "), /pre-trade|traceability|technology/i);
 });
 

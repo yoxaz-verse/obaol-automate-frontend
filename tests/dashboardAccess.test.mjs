@@ -193,7 +193,6 @@ test("Admin sidebar groups operational routes by workflow without duplicates", (
   ]);
   assert.deepEqual(DASHBOARD_ADMIN_WORKFLOW_GROUPS.find((group) => group.label === "Buying")?.links, [
     "/dashboard/marketplace",
-    "/dashboard/bidding/my",
     "/dashboard/imports",
     "/dashboard/catalog",
   ]);
@@ -414,5 +413,15 @@ test("Operations/Admin groups omit inaccessible and empty groups", () => {
       "/dashboard/operator/earnings",
     ]);
     assert.deepEqual(groups[1].links, ["/dashboard/customer-support"]);
+  }
+});
+
+test("paused partner workspaces are visible only to admins", () => {
+  for (const path of ["/dashboard/financial-partners", "/dashboard/insurance-partners"]) {
+    for (const role of ["associate", "operator", "team", "customersupport"]) {
+      assert.equal(canAccessDashboardRoute({ path, role }), false);
+      assert.equal(canAccessDashboardRoute({ path: `${path}/partner-id`, role }), false);
+    }
+    assert.equal(canAccessDashboardRoute({ path, role: "admin" }), true);
   }
 });

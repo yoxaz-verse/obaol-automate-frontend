@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 const read = (relative) => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 
 test("Buying Requests uses brand styling for identity and ordinary actions", () => {
-  const page = read("../src/app/dashboard/bidding/page.tsx");
+  const page = read("../src/components/dashboard/ProductBiddingWorkspace.tsx");
   assert.match(page, /border-obaol-400\/30/);
-  assert.match(page, /<AppButton[\s\S]*intent="primary"[\s\S]*Create buying request/);
+  assert.match(page, /<AppButton[\s\S]*intent="primary"[\s\S]*Create purchase request/);
   assert.match(page, /color=\{status === item \? "primary" : "default"\}/);
   assert.doesNotMatch(page, /color="warning"/);
 });

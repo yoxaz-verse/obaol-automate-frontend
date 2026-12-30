@@ -16,7 +16,6 @@ export const DASHBOARD_ADMIN_WORKFLOW_GROUPS: Array<{ label: AdminWorkflowGroup;
     label: "Buying",
     links: [
       "/dashboard/marketplace",
-      "/dashboard/bidding/my",
       "/dashboard/imports",
       "/dashboard/catalog",
     ],

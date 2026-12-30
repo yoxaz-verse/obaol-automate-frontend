@@ -1,0 +1,5 @@
+@media (prefers-reduced-motion: no-preference) {
+  .main > section > :is(:global(.public-layout-container), :global(.public-container)):not(:focus-within) {
+    opacity: var(--home-section-opacity, 1);
+  }
+}

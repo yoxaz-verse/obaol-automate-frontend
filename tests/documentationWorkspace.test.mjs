@@ -118,8 +118,9 @@ test("documentation views are URL-backed and configuration remains admin-only", 
   assert.match(workspace, /useSearchParams/);
   assert.match(workspace, /next\.set\("view", nextView\)/);
   assert.match(workspace, /requestedView !== "configuration" \|\| isAdmin/);
-  assert.match(workspaceUi, /border-b-2 border-transparent/);
-  assert.match(workspaceUi, /active === item\.key \? "border-obaol-500 text-foreground"/);
+  assert.match(workspaceUi, /aria-current=\{active === item\.key \? "page" : undefined\}/);
+  assert.match(workspaceUi, /bg-\[var\(--brand-flame\)\] text-\[var\(--brand-abyssal\)\]/);
+  assert.match(workspace, /<WorkspaceNav active=\{view\}/);
 });
 
 test("document library filters wrap within their panel without clipping sort", () => {

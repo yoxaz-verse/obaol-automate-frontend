@@ -67,7 +67,6 @@ const DASHBOARD_ROUTE_INPUTS: DashboardRouteInput[] = [
 
   { path: "/dashboard/enquiries", label: "Enquiries", section: "Trade", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, mobilePriority: 3, journeyStage: "negotiate" },
   { path: "/dashboard/bidding", label: "Purchase Opportunities", section: "Trade", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, journeyStage: "negotiate", taskGroup: "Sell", description: "Find product requests from buyers and submit confidential price offers." },
-  { path: "/dashboard/bidding/my", label: "My Purchase Requests", section: "Trade", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, journeyStage: "negotiate", taskGroup: "Buy", description: "Create purchase requests, compare seller offers, and choose a seller." },
   { path: "/dashboard/enquiries/:id", label: "Enquiry details", section: "Trade", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/enquiries", journeyStage: "negotiate" },
   { path: "/dashboard/sample-requests", label: "Sample Requests", section: "Trade", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, journeyStage: "sample" },
   { path: "/dashboard/sample-requests/:id", label: "Sample request details", section: "Trade", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/sample-requests", journeyStage: "sample" },
@@ -90,6 +89,8 @@ const DASHBOARD_ROUTE_INPUTS: DashboardRouteInput[] = [
   { path: "/dashboard/requirements", label: "Requirements", section: "Trade", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, description: "Create product or service requirements, compare offers, and track awarded work." },
   { path: "/dashboard/requirements/new", label: "New requirement", section: "Trade", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/requirements" },
   { path: "/dashboard/requirements/opportunities", label: "Provider opportunities", section: "Trade", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/requirements" },
+  { path: "/dashboard/requirements/purchases", label: "Purchase requests", section: "Trade", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/requirements" },
+  { path: "/dashboard/bidding/my", label: "Purchase requests", section: "Trade", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/requirements" },
   { path: "/dashboard/requirements/:id", label: "Requirement details", section: "Trade", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/requirements" },
   { path: "/dashboard/external-orders", label: "Requirements", section: "Services", roles: ["admin", "associate", "operator", "team"] },
   { path: "/dashboard/external-orders/new", label: "New requirement", section: "Services", roles: ["admin", "associate", "operator", "team"] },
@@ -114,14 +115,14 @@ const DASHBOARD_ROUTE_INPUTS: DashboardRouteInput[] = [
   { path: "/dashboard/packaging/my/:unitId/:step", label: "Edit Packaging Unit", section: "Services", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/packaging/my", description: "Update a packaging unit profile and submit it for review." },
   { path: "/dashboard/packaging/execution", label: "Packaging Execution", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, description: "Track awarded packaging work through dispatch readiness." },
   { path: "/dashboard/packaging/:id", label: "Packaging provider", section: "Services", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/packaging" },
-  { path: "/dashboard/financial-partners", label: "Financial Partners", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, description: "Find verified finance, insurance, and advisory partners and apply against published eligibility criteria." },
-  { path: "/dashboard/financial-partners/my", label: "My Financial Portfolio", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, breadcrumbParent: "/dashboard/financial-partners" },
-  { path: "/dashboard/financial-partners/applications", label: "Finance Applications", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, breadcrumbParent: "/dashboard/financial-partners" },
-  { path: "/dashboard/financial-partners/:id", label: "Financial Partner Profile", section: "Services", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/financial-partners" },
-  { path: "/dashboard/insurance-partners", label: "Insurance Companies", section: "Insurance", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, description: "Compare approved trade insurers and brokers by coverage, clauses, territory, and eligibility." },
-  { path: "/dashboard/insurance-partners/my", label: "My Insurance Portfolio", section: "Insurance", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, breadcrumbParent: "/dashboard/insurance-partners" },
-  { path: "/dashboard/insurance-partners/requests", label: "Insurance Requests", section: "Insurance", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, breadcrumbParent: "/dashboard/insurance-partners" },
-  { path: "/dashboard/insurance-partners/:id", label: "Insurance Company Profile", section: "Insurance", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/insurance-partners" },
+  { path: "/dashboard/financial-partners", label: "Financial Partners", section: "Services", roles: ["admin"], nav: true, searchable: true, description: "Find verified finance, insurance, and advisory partners and apply against published eligibility criteria." },
+  { path: "/dashboard/financial-partners/my", label: "My Financial Portfolio", section: "Services", roles: ["admin"], nav: true, searchable: true, breadcrumbParent: "/dashboard/financial-partners" },
+  { path: "/dashboard/financial-partners/applications", label: "Finance Applications", section: "Services", roles: ["admin"], nav: true, searchable: true, breadcrumbParent: "/dashboard/financial-partners" },
+  { path: "/dashboard/financial-partners/:id", label: "Financial Partner Profile", section: "Services", roles: ["admin"], breadcrumbParent: "/dashboard/financial-partners" },
+  { path: "/dashboard/insurance-partners", label: "Insurance Companies", section: "Insurance", roles: ["admin"], nav: true, searchable: true, description: "Compare approved trade insurers and brokers by coverage, clauses, territory, and eligibility." },
+  { path: "/dashboard/insurance-partners/my", label: "My Insurance Portfolio", section: "Insurance", roles: ["admin"], nav: true, searchable: true, breadcrumbParent: "/dashboard/insurance-partners" },
+  { path: "/dashboard/insurance-partners/requests", label: "Insurance Requests", section: "Insurance", roles: ["admin"], nav: true, searchable: true, breadcrumbParent: "/dashboard/insurance-partners" },
+  { path: "/dashboard/insurance-partners/:id", label: "Insurance Company Profile", section: "Insurance", roles: ["admin"], breadcrumbParent: "/dashboard/insurance-partners" },
   { path: "/dashboard/freight-forwarding", label: "Freight Forwarding", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, description: "Source, quote, award, and operate multimodal freight." },
   { path: "/dashboard/freight-forwarding/my", label: "My Freight Profile", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, breadcrumbParent: "/dashboard/freight-forwarding" },
   { path: "/dashboard/freight-forwarding/associates", label: "Freight Associates", section: "Services", roles: ["admin"], nav: true, searchable: true, breadcrumbParent: "/dashboard/freight-forwarding", description: "View and manage associates at freight-forwarding companies." },
@@ -217,7 +218,6 @@ const navIconByPath: Record<string, string> = {
   "/dashboard/product": "listings",
   "/dashboard/enquiries": "enquiries",
   "/dashboard/bidding": "enquiries",
-  "/dashboard/bidding/my": "enquiries",
   "/dashboard/sample-requests": "samples",
   "/dashboard/orders": "orders",
   "/dashboard/documents": "documents",
@@ -321,7 +321,7 @@ export const getDashboardRoute = (path: string) => {
 /** Resolves detail/edit and legacy routes to the navigation destination governed by Sidebar Governance. */
 export const getDashboardGovernedPath = (path: string) => {
   const normalized = normalizePath(path);
-  if (normalized === "/dashboard/external-orders" || normalized === "/dashboard/external-orders/new") return "/dashboard/requirements";
+  if (["/dashboard/external-orders", "/dashboard/external-orders/new", "/dashboard/bidding/my"].includes(normalized)) return "/dashboard/requirements";
   let route = getDashboardRoute(normalized);
   const visited = new Set<string>();
   while (route && !route.nav && !visited.has(route.path)) {

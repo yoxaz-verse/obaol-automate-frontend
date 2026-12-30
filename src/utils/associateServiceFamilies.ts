@@ -25,11 +25,6 @@ export const ASSOCIATE_SERVICE_FAMILIES: readonly AssociateServiceFamily[] = [
     routes: ["/dashboard/imports", "/dashboard/imports/my-listings", "/dashboard/imports/reservations"],
   },
   {
-    capability: "exporting-from-india",
-    label: "Exporting from India",
-    routes: ["/dashboard/product", "/dashboard/orders", "/dashboard/documentation", "/dashboard/execution-enquiries"],
-  },
-  {
     capability: "testing",
     label: "Quality Testing & Labs",
     routes: ["/dashboard/quality-labs", "/dashboard/quality-labs/my", "/dashboard/quality-labs/execution", "/dashboard/sample-requests"],
@@ -64,16 +59,6 @@ export const ASSOCIATE_SERVICE_FAMILIES: readonly AssociateServiceFamily[] = [
     ],
   },
   {
-    capability: "finance-risk",
-    label: "Finance & Advisory",
-    routes: ["/dashboard/financial-partners", "/dashboard/financial-partners/my", "/dashboard/financial-partners/applications"],
-  },
-  {
-    capability: "insurance-risk",
-    label: "Insurance",
-    routes: ["/dashboard/insurance-partners", "/dashboard/insurance-partners/my", "/dashboard/insurance-partners/requests"],
-  },
-  {
     capability: "agritech-companies",
     label: "Agritech Companies",
     routes: ["/dashboard/execution-enquiries", "/dashboard/company", "/dashboard/requirements"],
@@ -81,7 +66,7 @@ export const ASSOCIATE_SERVICE_FAMILIES: readonly AssociateServiceFamily[] = [
   {
     capability: "buyer",
     label: "Buying",
-    routes: ["/dashboard/marketplace", "/dashboard/bidding/my", "/dashboard/catalog", "/dashboard/enquiries", "/dashboard/sample-requests", "/dashboard/orders"],
+    routes: ["/dashboard/product", "/dashboard/documents", "/dashboard/execution-enquiries", "/dashboard/marketplace", "/dashboard/requirements", "/dashboard/catalog", "/dashboard/enquiries", "/dashboard/sample-requests", "/dashboard/orders"],
   },
   {
     capability: "seller",

@@ -15,10 +15,13 @@ export type CompanyFunctionRoleContext = {
 export const COMPANY_FUNCTION_PREVIEW_DEFINITIONS: CompanyFunctionPreviewDefinition[] = [
   { slug: "buyer", name: "Buyer", description: "Find products available on OBAOL and manage the steps from enquiry to order.", actions: [
     { label: "Browse live trade listings", href: "/dashboard/marketplace", description: "See products that are currently listed on the marketplace.", primary: true },
-    { label: "My purchase requests", href: "/dashboard/bidding/my", description: "Tell sellers what you need, compare their confidential offers, and choose a seller." },
+    { label: "Requirements", href: "/dashboard/requirements", description: "Tell sellers what you need, compare their confidential offers, and choose a seller." },
     { label: "Browse commodity catalog", href: "/dashboard/catalog", description: "Explore commodities available through OBAOL." },
     { label: "Manage enquiries", href: "/dashboard/enquiries", description: "Review and follow up on product enquiries." },
     { label: "Sample requests", href: "/dashboard/sample-requests", description: "Request and track product samples." },
+    { label: "Trade listings", href: "/dashboard/product", description: "Manage listings for outbound trade." },
+    { label: "Documents", href: "/dashboard/documents", description: "Manage export and dispatch documents." },
+    { label: "Execution requests", href: "/dashboard/execution-enquiries", description: "Coordinate outbound trade." },
     { label: "Track orders", href: "/dashboard/orders", description: "Follow confirmed orders through their lifecycle." },
   ] },
   { slug: "seller", name: "Seller", description: "List products for buyers and manage your active selling activity on OBAOL.", actions: [
@@ -52,16 +55,6 @@ export const COMPANY_FUNCTION_PREVIEW_DEFINITIONS: CompanyFunctionPreviewDefinit
     { label: "Inventory", href: "/dashboard/inventory", description: "Track stock held for trading and fulfillment." },
     { label: "Warehouse booking", href: "/dashboard/warehouse-rent", description: "Find or allocate additional storage space." },
   ] },
-  { slug: "finance-risk", name: "Finance & Advisory", description: "Review finance, payment, and commercial-document workflows.", actions: [
-    { label: "Payments", href: "/dashboard/payments", description: "Review payment activity available in OBAOL.", primary: true },
-    { label: "Orders", href: "/dashboard/orders", description: "Review commercial status by order." },
-    { label: "Documentation", href: "/dashboard/documentation", description: "Create, upload, and manage trade documents." },
-  ] },
-  { slug: "insurance-risk", name: "Insurance", description: "Publish trade insurance products and manage structured coverage requests.", actions: [
-    { label: "Insurance Companies", href: "/dashboard/insurance-partners", description: "Compare approved insurers, brokers, clauses, and coverage.", primary: true },
-    { label: "My Insurance Portfolio", href: "/dashboard/insurance-partners/my", description: "Maintain regulated provider details and insurance products." },
-    { label: "Insurance Requests", href: "/dashboard/insurance-partners/requests", description: "Review underwriting requests and offered terms." },
-  ] },
   { slug: "importing-to-india", name: "Importing into India", description: "Manage inbound imports to India using the current shipment and trade workflows.", actions: [
     { label: "Import Opportunities", href: "/dashboard/imports", description: "Browse incoming import listings and reserve available quantities.", primary: true },
     { label: "My Import Listings", href: "/dashboard/imports/my-listings", description: "Create and manage your company’s incoming listings." },
@@ -69,12 +62,6 @@ export const COMPANY_FUNCTION_PREVIEW_DEFINITIONS: CompanyFunctionPreviewDefinit
     { label: "Orders", href: "/dashboard/orders", description: "Track the orders connected to imported products." },
     { label: "Documents", href: "/dashboard/documents", description: "Manage import and customs documentation." },
     { label: "Execution requests", href: "/dashboard/execution-enquiries", description: "Follow customs, logistics, and handoff requests." },
-  ] },
-  { slug: "exporting-from-india", name: "Exporting from India", description: "List products for international buyers and manage outbound trade activity.", actions: [
-    { label: "Create export listing", href: "/dashboard/product", description: "Publish a product for buyers on OBAOL.", primary: true },
-    { label: "Orders", href: "/dashboard/orders", description: "Track confirmed outbound orders." },
-    { label: "Documents", href: "/dashboard/documents", description: "Manage export and dispatch documentation." },
-    { label: "Execution requests", href: "/dashboard/execution-enquiries", description: "Coordinate export work already supported by OBAOL." },
   ] },
   { slug: "freight-forwarding", name: "Freight Forwarding", description: "Coordinate freight work through execution requests, orders, and shipping documents.", actions: [
     { label: "Execution requests", href: "/dashboard/execution-enquiries", description: "Review freight work and shipment handoffs.", primary: true },

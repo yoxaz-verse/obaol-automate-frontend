@@ -47,7 +47,13 @@ const PrivateRoute = ({
     return <BrandedLoader fullScreen message="Redirecting" variant="compact" />;
   }
 
-  return <>{children}</>;
+  const pausedService = /^\/dashboard\/(financial|insurance)-partners(?:\/|$)/.test(pathname);
+  return <>
+    {pausedService && <p role="status" className="mb-4 rounded-lg border border-divider p-3 text-sm text-default-600">
+      This partner service is unavailable. Historical records are available for review.
+    </p>}
+    {children}
+  </>;
 };
 
 export default PrivateRoute;

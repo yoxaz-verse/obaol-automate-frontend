@@ -2,17 +2,20 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 
-const page = fs.readFileSync(new URL("../src/app/dashboard/bidding/page.tsx", import.meta.url), "utf8");
-const buyerPage = fs.readFileSync(new URL("../src/app/dashboard/bidding/my/page.tsx", import.meta.url), "utf8");
+const page = fs.readFileSync(new URL("../src/components/dashboard/ProductBiddingWorkspace.tsx", import.meta.url), "utf8");
+const buyerPage = fs.readFileSync(new URL("../src/app/dashboard/requirements/purchases/page.tsx", import.meta.url), "utf8");
+const legacyPage = fs.readFileSync(new URL("../src/app/dashboard/bidding/my/page.tsx", import.meta.url), "utf8");
 const access = fs.readFileSync(new URL("../src/utils/dashboardAccess.ts", import.meta.url), "utf8");
 const sidebar = fs.readFileSync(new URL("../src/utils/utils.tsx", import.meta.url), "utf8");
 const dashboardNav = fs.readFileSync(new URL("../src/utils/dashboardNav.ts", import.meta.url), "utf8");
 
-test("buyer and seller bidding workspaces are registered independently", () => {
+test("buyer requests live under Requirements and seller opportunities have their own navigation", () => {
   assert.match(access, /path: "\/dashboard\/bidding"/);
-  assert.match(access, /path: "\/dashboard\/bidding\/my"/);
+  assert.match(access, /path: "\/dashboard\/requirements\/purchases"/);
+  assert.doesNotMatch(access, /path: "\/dashboard\/bidding\/my"[^\n]*nav: true/);
   assert.match(sidebar, /link: "\/dashboard\/bidding"/);
-  assert.match(sidebar, /link: "\/dashboard\/bidding\/my"/);
+  assert.doesNotMatch(sidebar, /link: "\/dashboard\/bidding\/my"/);
+  assert.match(legacyPage, /redirect\("\/dashboard\/requirements\/purchases"\)/);
 });
 
 test("bidding workspace fixes the seller page and buyer page to separate modes", () => {
@@ -20,7 +23,7 @@ test("bidding workspace fixes the seller page and buyer page to separate modes",
   assert.match(page, /key="available" title="Open"/);
   assert.match(page, /key="participating" title="My Offers"/);
   assert.match(page, /key="history" title="Closed"/);
-  assert.match(page, /Create buying request/);
+  assert.match(page, /Create purchase request/);
   assert.match(page, /Variant \/ Grade/);
   assert.match(page, /productVariant/);
   assert.match(page, /isDismissable=\{false\}/);
@@ -75,11 +78,12 @@ test("buying request modal exposes useful catalog states and flat surfaces", () 
 });
 
 test("buyer-priority navigation and admin ownership controls are explicit", () => {
-  assert.match(dashboardNav, /sought\.has\("buyer"\)[\s\S]*?"\/dashboard\/bidding\/my"/);
+  assert.match(dashboardNav, /sought\.has\("buyer"\)[\s\S]*?"\/dashboard\/requirements"/);
   assert.match(page, /Request ownership/);
   assert.match(page, /productBiddingRoutes\.buyerContacts/);
   assert.match(page, /buyerCompany, buyer: buyerContact/);
   assert.match(page, /Select an approved buyer contact/);
   assert.match(page, /Manage trade listings/);
-  assert.match(page, /Post a buying request/);
+  assert.match(page, /requestKey: requestKey.current/);
+  assert.doesNotMatch(page, /productBiddingRoutes\.publish\(created/);
 });

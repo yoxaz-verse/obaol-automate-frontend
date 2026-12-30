@@ -22,7 +22,6 @@ import {
   LuContainer,
   LuCreditCard,
   LuIdCard,
-  LuListChecks,
   LuListPlus,
   LuMap,
   LuMicroscope,
@@ -100,11 +99,6 @@ export const sidebarOptions = [
     name: "Purchase Opportunities",
     icon: <RiAuctionLine />,
     link: "/dashboard/bidding",
-  },
-  {
-    name: "My Purchase Requests",
-    icon: <LuListChecks />,
-    link: "/dashboard/bidding/my",
   },
   {
     name: "Sample Requests",

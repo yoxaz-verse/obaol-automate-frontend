@@ -30,7 +30,7 @@ import {
   LuTruck,
   LuWarehouse,
 } from "react-icons/lu";
-import { TbPackageExport, TbPackageImport, TbShieldDollar } from "react-icons/tb";
+import { TbPackageImport } from "react-icons/tb";
 import { FiArrowRight, FiCheck, FiChevronDown, FiChevronLeft, FiChevronRight, FiChevronUp } from "react-icons/fi";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -79,10 +79,7 @@ const MAIN_CATEGORY_SLUGS = new Set([
   "packaging",
   "testing",
   "warehouse-storage",
-  "finance-risk",
-  "insurance-risk",
   "importing-to-india",
-  "exporting-from-india",
   "freight-forwarding",
   "inland-logistics",
 ]);
@@ -716,9 +713,7 @@ export default function AssociateOnboardingForm({ mode = "auth" }: { mode?: "aut
       packaging: <LuBoxes />,
       testing: <LuMicroscope />,
       "warehouse-storage": <LuWarehouse />,
-      "finance-risk": <TbShieldDollar />,
       "importing-to-india": <TbPackageImport />,
-      "exporting-from-india": <TbPackageExport />,
       "freight-forwarding": <LuShip />,
       "inland-logistics": <LuTruck />,
     };

@@ -100,7 +100,7 @@ const Dashboard: NextPage = () => {
     const hasProvided = providedCapabilities.length > 0;
     const hasSought = soughtCapabilities.length > 0;
     const stored = window.localStorage.getItem(perspectiveStorageKey);
-    const preferred = stored === "provided" || stored === "sought" ? stored : associatePerspective;
+    const preferred = stored === "provided" || stored === "sought" ? stored : undefined;
     const next = preferred === "provided" && hasProvided
       ? "provided"
       : preferred === "sought" && hasSought
@@ -108,15 +108,10 @@ const Dashboard: NextPage = () => {
         : hasProvided
           ? "provided"
           : "sought";
-    if (next !== associatePerspective) {
-      setAssociatePerspective(next);
-      window.localStorage.setItem(perspectiveStorageKey, next);
-    }
-  }, [associatePerspective, isAssociate, perspectiveStorageKey, providedCapabilities.length, soughtCapabilities.length]);
+    setAssociatePerspective(next);
+  }, [isAssociate, perspectiveStorageKey, providedCapabilities.length, soughtCapabilities.length]);
 
   const changeAssociatePerspective = (next: "provided" | "sought") => {
-    const available = next === "provided" ? providedCapabilities.length > 0 : soughtCapabilities.length > 0;
-    if (!available) return;
     setAssociatePerspective(next);
     window.localStorage.setItem(perspectiveStorageKey, next);
   };
@@ -162,7 +157,6 @@ const Dashboard: NextPage = () => {
   const pendingCompanyApprovals = Number(approvalsCompaniesQuery.data?.data?.meta?.total || 0);
   const pendingApprovalsTotal = pendingAssociateApprovals + pendingCompanyApprovals;
 
-  const associateSellingCount = Number(summary?.associateSellingCount || 0);
   const associateActionRequired = Number(summary?.associateActionRequired || 0);
   const adminActionRequired = Number(summary?.adminActionRequired || 0);
 
@@ -565,11 +559,7 @@ const Dashboard: NextPage = () => {
       providedCapabilities={user?.providedCapabilities || []}
       soughtCapabilities={user?.soughtCapabilities || []}
       associateCompanyId={associateCompanyId}
-      companyCapabilitiesConfigured={Boolean(user?.companyCapabilitiesConfigured)}
-      metrics={associateMetrics}
       actionRequired={associateActionRequired}
-      sellingCount={associateSellingCount}
-      isLoading={dashboardSummaryQuery.isLoading}
       perspective={associatePerspective}
       onPerspectiveChange={changeAssociatePerspective}
       canManageMembers={Boolean(user?.companyPermissions?.includes("company:members"))}
@@ -782,9 +772,11 @@ const Dashboard: NextPage = () => {
 
   return (
     <div className="w-full space-y-6 p-3 sm:p-4 xl:space-y-8 xl:p-6">
-      <div className="relative z-40 w-full max-w-xl" aria-label="Quick dashboard navigation">
-        <GlobalSearch />
-      </div>
+      {!isAssociate && (
+        <div className="relative z-40 w-full max-w-xl" aria-label="Quick dashboard navigation">
+          <GlobalSearch />
+        </div>
+      )}
 
       {executiveLoading && !isAssociate ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -809,7 +801,12 @@ const Dashboard: NextPage = () => {
       ) : null}
 
       {isAdmin && renderAdminDashboard()}
-      {isAssociate && renderAssociateDashboard()}
+      {isAssociate && <>
+        {renderAssociateDashboard()}
+        <div className="relative z-40 w-full max-w-xl" aria-label="Quick dashboard navigation">
+          <GlobalSearch />
+        </div>
+      </>}
       {isOperatorUser && !isAdmin && !isAssociate && renderOperatorDashboard()}
     </div>
   );

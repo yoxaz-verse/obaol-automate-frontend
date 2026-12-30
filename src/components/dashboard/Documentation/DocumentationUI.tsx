@@ -14,13 +14,13 @@ import AppCombobox from "@/components/ui/AppCombobox";
 export type DocumentationView = "overview" | "library" | "create" | "requirements" | "recipients" | "configuration";
 export type LibraryDisplay = "table" | "cards";
 
-export const DOCUMENTATION_VIEWS: Array<{ key: DocumentationView; label: string; description: string }> = [
-  { key: "overview", label: "Overview", description: "Operational summary" },
-  { key: "library", label: "Library", description: "All documents" },
-  { key: "create", label: "Create or upload", description: "Start a draft" },
-  { key: "requirements", label: "Requirements", description: "Stage controls" },
-  { key: "recipients", label: "Recipients", description: "Sharing directory" },
-  { key: "configuration", label: "Configuration", description: "Admin tools" },
+export const DOCUMENTATION_VIEWS: Array<{ key: DocumentationView; label: string }> = [
+  { key: "overview", label: "Overview" },
+  { key: "library", label: "Library" },
+  { key: "create", label: "Create or upload" },
+  { key: "requirements", label: "Requirements" },
+  { key: "recipients", label: "Recipients" },
+  { key: "configuration", label: "Configuration" },
 ];
 
 export const join = (...values: Array<string | false | null | undefined>) => values.filter(Boolean).join(" ");
@@ -57,12 +57,20 @@ export function StatusBadge({ value, verification = false }: { value?: string; v
 }
 
 export function WorkspaceNav({ active, isAdmin, onChange }: { active: DocumentationView; isAdmin: boolean; onChange: (view: DocumentationView) => void }) {
-  return <nav aria-label="Documentation workspace" className="dashboard-panel overflow-x-auto p-1.5 shadow-sm">
-    <div className="flex min-w-max gap-1" role="tablist">
+  return <nav aria-label="Documentation views" className="dashboard-panel p-1">
+    <div className="flex flex-wrap gap-1">
       {DOCUMENTATION_VIEWS.filter(item => isAdmin || item.key !== "configuration").map(item => <button
-        key={item.key} role="tab" aria-selected={active === item.key} onClick={() => onChange(item.key)}
-        className={join("min-h-11 border-b-2 border-transparent px-4 text-left outline-none transition-all focus-visible:ring-2 focus-visible:ring-obaol-500 focus-visible:ring-offset-2", active === item.key ? "border-obaol-500 text-foreground" : "db-muted-strong hover:bg-obaol-500/10 hover:text-obaol-700 dark:hover:text-obaol-300")}
-      ><span className="block text-sm font-bold">{item.label}</span><span className={join("hidden text-[11px] lg:block", active === item.key ? "db-muted-strong" : "db-muted")}>{item.description}</span></button>)}
+        key={item.key}
+        type="button"
+        aria-current={active === item.key ? "page" : undefined}
+        onClick={() => onChange(item.key)}
+        className={join(
+          "min-h-9 rounded-lg px-3 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obaol-500",
+          active === item.key
+            ? "bg-[var(--brand-flame)] text-[var(--brand-abyssal)]"
+            : "db-muted-strong hover:bg-obaol-500/10 hover:text-foreground",
+        )}
+      >{item.label}</button>)}
     </div>
   </nav>;
 }
@@ -70,9 +78,8 @@ export function WorkspaceNav({ active, isAdmin, onChange }: { active: Documentat
 const metricIcons = { documents: FiFileText, drafts: FiClock, verification: FiCheckCircle, extraction: FiActivity, shared: FiShare2 };
 export function MetricCard({ label, value, icon, tone = "neutral", onClick }: { label: string; value: number; icon: keyof typeof metricIcons; tone?: "neutral" | "brand" | "warning" | "success"; onClick?: () => void }) {
   const Icon = metricIcons[icon];
-  const card = <DashboardPanel className={join("h-full overflow-hidden p-5 transition-all", onClick && "group hover:-translate-y-0.5 hover:border-obaol-500/40 hover:shadow-md")}>
-    <div className="flex items-start justify-between gap-4"><div><p className="text-sm font-medium db-muted">{label}</p><p className="mt-2 text-3xl font-bold tracking-tight">{value}</p></div><span className={join("grid h-10 w-10 place-items-center rounded-xl", tone === "brand" && "bg-obaol-500/15 text-obaol-700 dark:text-obaol-300", tone === "warning" && "bg-warning-500/10 text-warning-600", tone === "success" && "bg-success-500/10 text-success-600", tone === "neutral" && "db-inset db-muted-strong")}><Icon aria-hidden="true" /></span></div>
-    {onClick && <p className="mt-4 text-xs font-semibold text-obaol-700 opacity-0 transition group-hover:opacity-100 dark:text-obaol-300">Open filtered library →</p>}
+  const card = <DashboardPanel className={join("h-full overflow-hidden p-3 transition-all", onClick && "group hover:-translate-y-0.5 hover:border-obaol-500/40 hover:shadow-md")}>
+    <div className="flex items-start justify-between gap-2"><div><p className="text-xs font-medium db-muted">{label}</p><p className="mt-1 text-2xl font-bold tracking-tight">{value}</p></div><span className={join("grid h-7 w-7 shrink-0 place-items-center rounded-lg", tone === "brand" && "bg-obaol-500/15 text-obaol-700 dark:text-obaol-300", tone === "warning" && "bg-warning-500/10 text-warning-600", tone === "success" && "bg-success-500/10 text-success-600", tone === "neutral" && "db-inset db-muted-strong")}><Icon aria-hidden="true" /></span></div>
   </DashboardPanel>;
   return onClick ? <button className="w-full rounded-2xl text-left outline-none focus-visible:ring-2 focus-visible:ring-obaol-500 focus-visible:ring-offset-2" onClick={onClick}>{card}</button> : card;
 }

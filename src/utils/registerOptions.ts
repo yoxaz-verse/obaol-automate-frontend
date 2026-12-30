@@ -2,8 +2,8 @@ import axios from "axios";
 
 const DEFAULT_API_ROOT = "/api/v1/web";
 export const REGISTER_OPTIONS_TIMEOUT_MS = 30000;
-export const COMPANY_FUNCTION_TAXONOMY_VERSION = 4;
-export const COMPANY_FUNCTION_TAXONOMY_COUNT = 12;
+export const COMPANY_FUNCTION_TAXONOMY_VERSION = 5;
+export const COMPANY_FUNCTION_TAXONOMY_COUNT = 9;
 
 const normalizeApiRoot = (value: string) =>
   String(value || "")

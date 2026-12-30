@@ -21,8 +21,8 @@ const sampleOptions = {
 
 test("registration options allow slow production responses", () => {
   assert.equal(REGISTER_OPTIONS_TIMEOUT_MS, 30_000);
-  assert.equal(COMPANY_FUNCTION_TAXONOMY_VERSION, 4);
-  assert.equal(COMPANY_FUNCTION_TAXONOMY_COUNT, 12);
+  assert.equal(COMPANY_FUNCTION_TAXONOMY_VERSION, 5);
+  assert.equal(COMPANY_FUNCTION_TAXONOMY_COUNT, 9);
 });
 
 test("parses company-function taxonomy metadata", () => {

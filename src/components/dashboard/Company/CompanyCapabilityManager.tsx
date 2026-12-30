@@ -11,8 +11,8 @@ import { reconcileCompanyFunctionPriorities } from "@/utils/companyFunctionPrior
 import { showToastMessage } from "@/utils/utils";
 
 const MAIN_CATEGORY_SLUGS = new Set([
-  "buyer", "seller", "agritech-companies", "packaging", "testing", "warehouse-storage", "finance-risk", "insurance-risk",
-  "importing-to-india", "exporting-from-india", "freight-forwarding", "inland-logistics",
+  "buyer", "seller", "agritech-companies", "packaging", "testing", "warehouse-storage",
+  "importing-to-india", "freight-forwarding", "inland-logistics",
 ]);
 
 type Props = {
@@ -163,8 +163,8 @@ export default function CompanyCapabilityManager({ companyId, company, interestD
     <div className="rounded-xl border border-divider bg-default-50/40 p-3">
       <p className="mb-2 text-[10px] font-black tracking-wider text-default-500">{title}</p>
       <div className="flex flex-wrap gap-1.5">
-        {ids.length ? ids.map((id) => {
-          const priority = priorities.indexOf(id);
+        {ids.some((id) => byId.has(id)) ? ids.filter((id) => byId.has(id)).map((id) => {
+          const priority = priorities.filter((value) => byId.has(value)).indexOf(id);
           return <Chip key={`${title}-${id}`} size="sm" color={priority >= 0 ? "warning" : "default"} variant="flat">
             {byId.get(id)?.name || "Company category"}{priority >= 0 ? ` · P${priority + 1}` : ""}
           </Chip>;
@@ -197,11 +197,13 @@ export default function CompanyCapabilityManager({ companyId, company, interestD
         <div className="flex items-center gap-2"><LuTag className="text-secondary-500" /><div><h4 className="text-sm font-bold">Company Capabilities</h4><p className="text-[11px] text-default-500">Active provided and sought profiles</p></div></div>
         {canEdit ? <Button size="sm" color="secondary" variant="flat" isDisabled={Boolean(pending) || pendingQuery.isLoading} onPress={() => setOpen(true)}>{pending ? "Resolve Pending First" : "Edit Capabilities"}</Button> : null}
       </div>
+      {isAdmin && <p className="mb-3 text-xs text-default-500">Finance &amp; Advisory and Insurance are unavailable.</p>}
       {pendingQuery.isLoading ? <div className="grid min-h-16 place-items-center"><Spinner size="sm" /></div> : pending ? <div className="mb-3 rounded-xl border border-warning-300 bg-warning-50/70 p-3 dark:bg-warning-500/10">
         <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs font-bold text-warning-700">Pending capability request</p><p className="text-[11px] text-default-500">Requested by {pending.requesterAssociateId?.name || "Company member"} · {dateLabel(pending.createdAt)}</p></div><Chip size="sm" color="warning" variant="flat">Pending Review</Chip></div>
         {pending.note ? <p className="mt-2 text-xs text-default-600">{pending.note}</p> : null}
         <div className="mt-2 grid gap-2 md:grid-cols-2">{renderProfile("REQUESTED PROVIDES", (pending.requestedProvidedFunctionIds || []).map(String), (pending.requestedProvidedFunctionPriorities || []).map(String))}{renderProfile("REQUESTED SEEKING", (pending.requestedSoughtFunctionIds || []).map(String), (pending.requestedSoughtFunctionPriorities || []).map(String))}</div>
-        {isAdmin ? <div className="mt-3 flex flex-col gap-2 md:flex-row md:items-end"><Textarea size="sm" minRows={1} label="Decision notes" value={decisionNotes} onValueChange={setDecisionNotes} /><div className="flex gap-2"><Button size="sm" color="danger" variant="flat" isLoading={review.isPending} onPress={() => review.mutate("REJECT")}>Reject</Button><Button size="sm" color="success" isLoading={review.isPending} onPress={() => review.mutate("APPROVE")}>Approve</Button></div></div> : null}
+        {isAdmin && optionsQuery.isSuccess && [...(pending.requestedProvidedFunctionIds || []), ...(pending.requestedSoughtFunctionIds || [])].some((id) => !byId.has(String(id))) ? <p className="mt-2 text-xs text-default-600">This request includes unavailable categories. Reject it so the company can submit an updated selection.</p> : null}
+        {isAdmin ? <div className="mt-3 flex flex-col gap-2 md:flex-row md:items-end"><Textarea size="sm" minRows={1} label="Decision notes" value={decisionNotes} onValueChange={setDecisionNotes} /><div className="flex gap-2"><Button size="sm" color="danger" variant="flat" isLoading={review.isPending} onPress={() => review.mutate("REJECT")}>Reject</Button><Button size="sm" color="success" isLoading={review.isPending} isDisabled={!optionsQuery.isSuccess || [...(pending.requestedProvidedFunctionIds || []), ...(pending.requestedSoughtFunctionIds || [])].some((id) => !byId.has(String(id)))} onPress={() => review.mutate("APPROVE")}>Approve</Button></div></div> : null}
       </div> : null}
       <div className="grid gap-2 md:grid-cols-2">{renderProfile("PROVIDES", activeProvidedIds, activeProvidedPriorities)}{renderProfile("SEEKING", activeSoughtIds, activeSoughtPriorities)}</div>
     </div>

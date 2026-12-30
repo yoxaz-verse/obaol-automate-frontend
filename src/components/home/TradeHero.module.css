@@ -79,6 +79,30 @@
   filter: drop-shadow(0 13px 14px #07132363);
 }
 
+.dockItem {
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .dockHitArea {
+    pointer-events: fill;
+  }
+
+  .dockItemImage {
+    transform-origin: var(--dock-anchor);
+    transition: transform 180ms ease-out;
+  }
+
+  .dockItem[data-dock-layer="spices"] { --dock-anchor: 28% 76%; }
+  .dockItem[data-dock-layer="containers"] { --dock-anchor: 61% 77%; }
+  .dockItem[data-dock-layer="crane"] { --dock-anchor: 79% 72%; }
+  .dockItem[data-dock-layer="ship"] { --dock-anchor: 89% 71%; }
+
+  .dockItem:hover .dockItemImage {
+    transform: scale(1.025);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sceneMotion,
   .sceneMotion[data-live="true"] {

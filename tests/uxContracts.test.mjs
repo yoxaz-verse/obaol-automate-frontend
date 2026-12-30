@@ -111,7 +111,7 @@ test("homepage hero leads with one coordinated platform while preserving registr
   assert.equal(hero.includes("shared operating record"), false);
   assert.match(hero, /The <span[^>]*>Agro Bulk Trade<\/span> Execution Platform\./);
   assert.equal(hero.includes("/images/trade-hero/freight-foreground-cardamom.webp"), true);
-  for (const layer of ["platform", "containers", "crane", "ship"]) {
+  for (const layer of ["platform", "spices", "containers", "crane", "ship"]) {
     assert.equal(hero.includes(`data-dock-layer="${layer}"`), true);
   }
   assert.equal(hero.includes("/images/trade-hero/globe-loading.webp"), true);

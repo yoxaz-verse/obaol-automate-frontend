@@ -64,15 +64,18 @@ export default function HeroSectionServer() {
             >
               <defs>
                 <image id="trade-dock-source" href="/images/trade-hero/freight-foreground-cardamom.webp" width="1600" height="533" />
+                <path id="trade-dock-spices" d="M66 361 124 356 102 332 103 287 116 272 117 208 169 208 204 231 210 107 250 74 348 30 415 36 493 84 501 145 488 184 539 151 605 151 676 188 687 238 689 279 744 280 772 298 773 329 785 346 810 334 811 357 795 385 772 403 777 417 626 428 443 426 300 414 82 410Z" />
                 <path id="trade-dock-containers" d="M770 205 924 184 1048 202 1168 212 1167 405 1057 414 777 417 772 403 795 385 811 357 810 334 785 346 773 329Z" />
                 <path id="trade-dock-crane" d="M1058 184 1238 85 1280 86 1449 174 1450 203 1300 204 1302 353 1308 390 1177 390 1177 351 1189 204 1058 204Z" />
                 <path id="trade-dock-ship" d="M1307 303 1320 258 1371 220 1434 273 1500 280 1510 244 1534 246 1542 294 1580 302 1557 356 1560 398 1300 396 1302 349Z" />
+                <clipPath id="trade-dock-spices-clip"><use href="#trade-dock-spices" /></clipPath>
                 <clipPath id="trade-dock-containers-clip"><use href="#trade-dock-containers" /></clipPath>
                 <clipPath id="trade-dock-crane-clip"><use href="#trade-dock-crane" /></clipPath>
                 <clipPath id="trade-dock-ship-clip"><use href="#trade-dock-ship" /></clipPath>
                 <mask id="trade-dock-platform-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="533">
                   <rect width="1600" height="533" fill="white" />
                   <g fill="black">
+                    <use href="#trade-dock-spices" />
                     <use href="#trade-dock-containers" />
                     <use href="#trade-dock-crane" />
                     <use href="#trade-dock-ship" />
@@ -80,9 +83,22 @@ export default function HeroSectionServer() {
                 </mask>
               </defs>
               <use data-dock-layer="platform" href="#trade-dock-source" mask="url(#trade-dock-platform-mask)" />
-              <use data-dock-layer="containers" href="#trade-dock-source" clipPath="url(#trade-dock-containers-clip)" />
-              <use data-dock-layer="crane" href="#trade-dock-source" clipPath="url(#trade-dock-crane-clip)" />
-              <use data-dock-layer="ship" href="#trade-dock-source" clipPath="url(#trade-dock-ship-clip)" />
+              <g data-dock-layer="spices" className={styles.dockItem}>
+                <use className={styles.dockItemImage} href="#trade-dock-source" clipPath="url(#trade-dock-spices-clip)" />
+                <use className={styles.dockHitArea} href="#trade-dock-spices" fill="transparent" />
+              </g>
+              <g data-dock-layer="containers" className={styles.dockItem}>
+                <use className={styles.dockItemImage} href="#trade-dock-source" clipPath="url(#trade-dock-containers-clip)" />
+                <use className={styles.dockHitArea} href="#trade-dock-containers" fill="transparent" />
+              </g>
+              <g data-dock-layer="crane" className={styles.dockItem}>
+                <use className={styles.dockItemImage} href="#trade-dock-source" clipPath="url(#trade-dock-crane-clip)" />
+                <use className={styles.dockHitArea} href="#trade-dock-crane" fill="transparent" />
+              </g>
+              <g data-dock-layer="ship" className={styles.dockItem}>
+                <use className={styles.dockItemImage} href="#trade-dock-source" clipPath="url(#trade-dock-ship-clip)" />
+                <use className={styles.dockHitArea} href="#trade-dock-ship" fill="transparent" />
+              </g>
             </svg>
           </HeroTradeScene>
         </figure>

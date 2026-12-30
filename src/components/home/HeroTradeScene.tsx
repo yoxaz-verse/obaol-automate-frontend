@@ -89,8 +89,8 @@ export default function HeroTradeScene({ poster, children }: { poster: ReactNode
       <div className={styles.sceneCaption}>
         <p className={styles.routeLabel}>
           {showActiveRoute && route
-            ? <><span>Export route</span> {route.origin} → {route.destination}</>
-            : <><span>Export ports</span> Mumbai · Kochi · Mundra</>}
+            ? <><span>Example export route</span> {route.origin} → {route.destination}</>
+            : <><span>Export ports</span> Mumbai · Navi Mumbai (JNPA) · Mundra · Kochi · Chennai · Visakhapatnam · Kolkata</>}
         </p>
       </div>
     </>

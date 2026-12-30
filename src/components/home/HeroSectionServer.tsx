@@ -47,7 +47,7 @@ export default function HeroSectionServer() {
         <figure className={styles.scene}>
           <HeroTradeScene poster={
             <Image
-              src="/images/trade-hero/export-globe-still.webp"
+              src="/images/trade-hero/global-export-globe-still.webp"
               alt=""
               fill
               priority
@@ -55,14 +55,44 @@ export default function HeroSectionServer() {
               className={styles.scenePoster}
             />
           }>
-            <Image
-              src="/images/trade-hero/freight-foreground-cardamom.webp"
-              alt="A sack of green cardamom next to grain and bowls of spices on a lit platform alongside shipping containers, a port crane, and a cargo ship."
-              fill
-              priority
-              sizes="(min-width: 1024px) 57vw, 100vw"
-              className={styles.foreground}
-            />
+            <div className={styles.dock}>
+              <div className={styles.dockPlatform}>
+                <Image
+                  src="/images/trade-hero/dock-platform.webp"
+                  alt="A lit dock platform displaying grain, green cardamom, and bowls of spices."
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 44vw, 80vw"
+                />
+              </div>
+              <div className={styles.dockContainers}>
+                <Image
+                  src="/images/trade-hero/dock-containers.webp"
+                  alt="Stacked shipping containers"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 12vw, 22vw"
+                />
+              </div>
+              <div className={styles.dockCrane}>
+                <Image
+                  src="/images/trade-hero/dock-crane.webp"
+                  alt="Port crane"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 12vw, 21vw"
+                />
+              </div>
+              <div className={styles.dockShip}>
+                <Image
+                  src="/images/trade-hero/dock-ship.webp"
+                  alt="Cargo ship in the water beside the dock"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 17vw, 30vw"
+                />
+              </div>
+            </div>
           </HeroTradeScene>
         </figure>
       </div>

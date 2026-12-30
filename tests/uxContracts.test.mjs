@@ -110,10 +110,12 @@ test("homepage hero leads with one coordinated platform while preserving registr
   assert.equal(hero.includes("participant groups aligned"), false);
   assert.equal(hero.includes("shared operating record"), false);
   assert.match(hero, /The <span[^>]*>Agro Bulk Trade<\/span> Execution Platform\./);
-  assert.equal(hero.includes("/images/trade-hero/freight-foreground-cardamom.webp"), true);
-  assert.equal(hero.includes("/images/trade-hero/export-globe-still.webp"), true);
+  for (const layer of ["platform", "containers", "crane", "ship"]) {
+    assert.equal(hero.includes(`/images/trade-hero/dock-${layer}.webp`), true);
+  }
+  assert.equal(hero.includes("/images/trade-hero/global-export-globe-still.webp"), true);
   const tradeScene = read("../src/components/home/HeroTradeScene.tsx");
-  assert.equal(tradeScene.includes("Mumbai · Kochi · Mundra"), true);
+  assert.equal(tradeScene.includes("Mumbai · Navi Mumbai (JNPA) · Mundra · Kochi · Chennai · Visakhapatnam · Kolkata"), true);
   assert.equal(hero.includes('from "next/image"'), true);
   assert.equal(heroCta.includes("Explore the workflow"), true);
   assert.equal(heroCta.includes("Join the platform"), true);

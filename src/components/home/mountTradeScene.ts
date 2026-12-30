@@ -16,7 +16,6 @@ import {
 } from "three";
 
 const ROTATION_PERIOD = 78000;
-const HOP_DURATION = 2700;
 const ROUTE_SEGMENTS = 36;
 const ROUTE_RADIAL_SEGMENTS = 6;
 const INDICES_PER_SEGMENT = ROUTE_RADIAL_SEGMENTS * 6;
@@ -25,6 +24,15 @@ const ports = {
   mumbai: { name: "Mumbai", location: [18.95, 72.85] },
   kochi: { name: "Kochi", location: [9.96, 76.25] },
   mundra: { name: "Mundra", location: [22.75, 69.71] },
+  naviMumbai: { name: "Navi Mumbai (JNPA)", location: [18.95, 72.95] },
+  chennai: { name: "Chennai", location: [13.10, 80.30] },
+  visakhapatnam: { name: "Visakhapatnam", location: [17.69, 83.29] },
+  kolkata: { name: "Kolkata", location: [22.54, 88.31] },
+  cartagena: { name: "Cartagena, Colombia", location: [10.39, -75.54] },
+  newYork: { name: "New York / New Jersey", location: [40.68, -74.15] },
+  vancouver: { name: "Vancouver, Canada", location: [49.29, -123.07] },
+  yokohama: { name: "Yokohama", location: [35.45, 139.67] },
+  busan: { name: "Busan", location: [35.10, 129.05] },
   rotterdam: { name: "Rotterdam", location: [51.95, 4.14] },
   mombasa: { name: "Mombasa", location: [-4.06, 39.65] },
   durban: { name: "Durban", location: [-29.88, 31.04] },
@@ -32,15 +40,21 @@ const ports = {
   singapore: { name: "Singapore", location: [1.26, 103.82] },
 } as const;
 
-// Illustrative exports. Interleave origins so all three appear in each round.
+// Order example routes westward so each destination faces the viewer on arrival.
 const connections = [
   ["mumbai", "jebelAli", 0.10],
-  ["kochi", "singapore", 0.13],
-  ["mundra", "rotterdam", 0.18],
-  ["mumbai", "mombasa", 0.13],
-  ["kochi", "durban", 0.16],
-  ["mundra", "jebelAli", 0.07],
+  ["kochi", "mombasa", 0.13],
+  ["mundra", "rotterdam", 0.15],
+  ["chennai", "cartagena", 0.09],
+  ["visakhapatnam", "newYork", 0.09],
+  ["kolkata", "vancouver", 0.09],
+  ["naviMumbai", "yokohama", 0.12],
+  ["visakhapatnam", "busan", 0.12],
+  ["kolkata", "singapore", 0.10],
+  ["kochi", "durban", 0.13],
 ] as const;
+
+const HOP_DURATION = ROTATION_PERIOD / connections.length;
 
 function toGlobePoint([latitude, longitude]: readonly [number, number]) {
   const lat = latitude * Math.PI / 180;
@@ -113,7 +127,7 @@ function createTradeRoutes(onRouteChange: (origin: string, destination: string) 
       }
 
       const phase = (elapsed % HOP_DURATION) / HOP_DURATION;
-      const position = Math.min(1, phase / 0.86);
+      const position = Math.min(1, phase / 0.72);
       const tail = Math.max(0, position - 0.22);
       const first = Math.floor(tail * ROUTE_SEGMENTS);
       const last = Math.ceil(position * ROUTE_SEGMENTS);

@@ -220,17 +220,16 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, subtitle, children, topC
                     <div className="absolute inset-0 bg-[linear-gradient(rgba(27,38,50,0)_50%,rgba(27,38,50,0.1)_50%),linear-gradient(90deg,rgba(255,0,0,0.02),rgba(0,255,0,0.01),rgba(0,0,255,0.02))] bg-[length:100%_4px,3px_100%] pointer-events-none opacity-20" />
 
                     <div className="relative z-20 w-full max-w-xl mx-auto">
-                        <Link href="/" className="flex items-center gap-4 mb-8 group cursor-pointer justify-center lg:justify-start">
-                            <div className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-obaol-500/30 bg-obaol-500/10 transition-transform duration-500 group-hover:scale-110 p-1.5">
+                        <div data-testid="auth-brand" className="flex items-center gap-4 mb-8 justify-center lg:justify-start">
+                            <div className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-obaol-500/30 bg-obaol-500/10 p-1.5">
                                 <Image src="/logo-dark.png" alt="OBAOL" width={34} height={34} className="hidden dark:block object-contain" />
                                 <Image src="/logo-light.png" alt="OBAOL" width={34} height={34} className="block dark:hidden object-contain" />
-                                <div className="absolute inset-0 bg-obaol-500/20 opacity-0 blur-xl transition-opacity group-hover:opacity-100" />
                             </div>
                             <div className="flex flex-col">
                                 <span className="text-xl font-bold leading-none tracking-tight">OBAOL <span className="bg-gradient-to-r from-obaol-700 to-obaol-500 bg-clip-text text-transparent dark:from-obaol-200">SUPREME</span></span>
                                 <span className="text-[9px] font-black tracking-[0.3em] text-slate-500 dark:text-default-400">AGRO TRADE EXECUTION PLATFORM</span>
                             </div>
-                        </Link>
+                        </div>
 
                         {leftPanel ? (
                             <LeftPanelContentBlock leftPanel={leftPanel} roleIdentity={roleIdentity} compact={onboarding} />

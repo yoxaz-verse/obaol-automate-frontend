@@ -20,7 +20,8 @@ test("unified sign-in is responsive, accessible, and preserves email", async ({ 
   await expect(page.getByLabel("Email address")).toHaveValue("layout@example.com");
   await expect(page.getByRole("heading", { name: "Sign in or create your OBAOL account" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByTestId("auth-submit").click();
+  await expect(page.getByTestId("auth-submit")).toBeEnabled();
+  await page.getByLabel("Email address").press("Enter");
   await expect(page.locator("input[autocomplete='current-password']")).toBeFocused();
   await expect(page.getByRole("button", { name: "Email code" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Forgot password?" })).toBeVisible();
@@ -74,6 +75,9 @@ test("desktop auth retains branding, card, and public navigation", async ({ page
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/auth", { waitUntil: "domcontentloaded" });
 
+  await page.getByTestId("auth-brand").click();
+  await expect(page).toHaveURL(/\/auth$/);
+  await expect(page.getByTestId("auth-brand").getByRole("link")).toHaveCount(0);
   await expect(page.getByText("FROM DISCOVERY TO EXECUTION")).toBeVisible();
   await expect(page.getByText("Discover commodities, connect with verified trade partners, and manage orders, documents, and execution in one workspace.")).toBeVisible();
   await expect(page.getByText("Discover verified opportunities")).toBeVisible();
@@ -434,6 +438,8 @@ test("the mobile shell starts Google only after tapping its native button", asyn
         },
       };
     });
+    await page.getByLabel("Email address").fill("mobile@example.com");
+    await expect(page.getByTestId("auth-form").getByRole("button", { name: "Continue with Google" })).toHaveCount(0);
     await google.click();
     await expect(page.getByTestId("auth-status-region")).toHaveText("Sign-in was cancelled.");
     expect(await page.evaluate(() => window.nativeAuthCalls)).toEqual([

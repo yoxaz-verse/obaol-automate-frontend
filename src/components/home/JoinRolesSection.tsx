@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { FiArrowRight, FiClipboard, FiPackage, FiTruck } from "react-icons/fi";
-import { LuFlaskConical, LuHandshake, LuShip, LuWarehouse } from "react-icons/lu";
+import { LuFlaskConical, LuHandshake, LuShip, LuSprout, LuWarehouse } from "react-icons/lu";
 
 const roles = [
   { title: "Buyer", detail: "Source commodities and coordinate purchasing.", slug: "traders", icon: LuHandshake },
+  { title: "Supplier", detail: "List available commodities and connect with buyers.", slug: "suppliers", icon: LuSprout },
   { title: "Quality Lab", detail: "Test samples and share quality reports.", slug: "quality-testing-labs", icon: LuFlaskConical },
   { title: "Warehouse", detail: "Store, handle, and stage commodities.", slug: "warehouse-owners", icon: LuWarehouse },
   { title: "Packaging", detail: "Pack, label, and prepare goods for dispatch.", slug: "packaging-companies", icon: FiPackage },
@@ -33,17 +34,17 @@ export default function JoinRolesSection() {
           </Link>
         </div>
 
-        <ul role="list" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
+        <ul role="list" className="mt-6 grid grid-cols-1 gap-4 min-[380px]:grid-cols-2 lg:grid-cols-4">
           {roles.map(({ title, detail, slug, icon: Icon }) => (
             <li key={slug}>
               <Link
                 href={`/roles/associate/${slug}`}
                 prefetch={false}
-                className="flex h-full flex-col items-center rounded-xl border border-[var(--public-border)] bg-[var(--public-surface)] px-2.5 py-4 text-center transition-colors hover:border-brand-truffle hover:bg-brand-truffle/5 focus-visible:border-brand-truffle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-truffle motion-reduce:transition-none dark:hover:border-brand-flame dark:hover:bg-brand-flame/5 dark:focus-visible:border-brand-flame dark:focus-visible:outline-brand-flame"
+                className="flex h-full flex-col items-center rounded-xl border border-[var(--public-border)] bg-[var(--public-surface)] px-4 py-5 text-center sm:px-5 sm:py-6 transition-colors hover:border-brand-truffle hover:bg-brand-truffle/5 focus-visible:border-brand-truffle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-truffle motion-reduce:transition-none dark:hover:border-brand-flame dark:hover:bg-brand-flame/5 dark:focus-visible:border-brand-flame dark:focus-visible:outline-brand-flame"
               >
-                <Icon aria-hidden="true" className="text-brand-truffle dark:text-brand-flame" size={25} />
-                <h3 className="mt-3 text-sm font-extrabold text-foreground">{title}</h3>
-                <p className="mt-1.5 text-xs font-medium leading-relaxed text-foreground/70">{detail}</p>
+                <Icon aria-hidden="true" className="text-brand-truffle dark:text-brand-flame" size={28} />
+                <h3 className="mt-3 text-base font-extrabold sm:text-lg text-foreground">{title}</h3>
+                <p className="mt-2 text-sm font-medium leading-relaxed text-foreground/70">{detail}</p>
               </Link>
             </li>
           ))}

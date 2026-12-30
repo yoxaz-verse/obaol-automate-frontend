@@ -352,7 +352,7 @@ export default function UnifiedAuthFlow({ initialRole = "Associate", prefill = "
   return (
     <AuthLayout
       title={stage === "email" ? (isDesktopApp ? "Sign in or create your OBAOL Desktop account" : "Sign in or create your OBAOL account") : stage === "methods" ? "Welcome back" : stage === "role" ? "Choose your account type" : mode === "signup" ? "Verify your email" : "Verify your identity"}
-      subtitle={stage === "email" ? "Enter your email to sign in or start a new account." : stage === "methods" ? "Sign in securely to open your workspace." : stage === "role" ? "Tell us how you want to use OBAOL before onboarding." : mode === "signup" ? "Confirm your email to begin onboarding." : "Confirm your email to continue."}
+      subtitle={stage === "email" ? "Choose email or Google to sign in or create an account." : stage === "methods" ? "Sign in securely to open your workspace." : stage === "role" ? "Tell us how you want to use OBAOL before onboarding." : mode === "signup" ? "Confirm your email to begin onboarding." : "Confirm your email to continue."}
       cardMaxWidthClass="max-w-[500px]"
       stableContentTop
       leftPanel={{ headline: "OBAOL", highlight: "FROM DISCOVERY TO EXECUTION", description: "Discover commodities, connect with verified trade partners, and manage orders, documents, and execution in one workspace.", points: ["Discover verified opportunities", "Coordinate documents and orders", "Track execution in one workspace"] }}
@@ -393,13 +393,19 @@ export default function UnifiedAuthFlow({ initialRole = "Associate", prefill = "
         </div>}
 
         {stage === "email" && (
-          <form onSubmit={continueFromEmail} className="space-y-4" data-testid="auth-form">
-            <div>
-              <label htmlFor={emailId} className="mb-2 block text-xs font-bold text-slate-700 dark:text-white/70">Email address</label>
-              <input ref={emailRef} id={emailId} className={fieldClass} type="email" value={email} autoComplete="email webauthn" placeholder="name@example.com" disabled={isBusy} onChange={(event) => { setEmail(event.target.value); setStatus(null); }} required />
+          <div className="space-y-5">
+            <form onSubmit={continueFromEmail} className="space-y-3" data-testid="auth-form">
+              <div>
+                <label htmlFor={emailId} className="mb-2 block text-xs font-bold text-slate-700 dark:text-white/70">Email address</label>
+                <input ref={emailRef} id={emailId} className={fieldClass} type="email" value={email} autoComplete="email webauthn" enterKeyHint="go" placeholder="name@example.com" disabled={isBusy} onChange={(event) => { setEmail(event.target.value); setStatus(null); }} required />
+              </div>
+              <button data-testid="auth-submit" className={primaryClass} disabled={mobileShell === null || isBusy || !isValidEmail(email)} type="submit">{busy === "identify" ? "Checking…" : "Continue with email"}</button>
+            </form>
+            <div className="flex items-center gap-3 text-xs font-semibold text-slate-600 dark:text-white/70">
+              <span aria-hidden="true" className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+              <span>Or use your Google account</span>
+              <span aria-hidden="true" className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
             </div>
-            <button data-testid="auth-submit" className={primaryClass} disabled={mobileShell === null || isBusy || !isValidEmail(email)} type="submit">{busy === "identify" ? "Checking…" : "Continue with email"}</button>
-            <div className="relative py-0.5 text-center text-[10px] font-bold uppercase tracking-widest text-slate-400 lg:py-1"><span className="relative z-10 lg:bg-white lg:px-3 lg:dark:bg-content1">or</span><span className="absolute left-0 top-1/2 hidden h-px w-full bg-slate-200 dark:bg-white/10 lg:block" /></div>
             <div className="min-h-[52px] lg:rounded-xl lg:border lg:border-slate-200 lg:p-1.5 lg:dark:border-white/10">
               {mobileShell === true ? (
                 <div className="flex justify-center">
@@ -410,7 +416,7 @@ export default function UnifiedAuthFlow({ initialRole = "Associate", prefill = "
               ) : mobileShell === null ? null : googleClientId ? <><div id={googleContainerId} data-testid="google-auth-button" className="mx-auto flex min-h-10 w-full max-w-[340px] justify-center overflow-hidden rounded-full" />{!googleReady && !googleError && <div className="mx-auto h-10 max-w-[340px] animate-pulse rounded-full bg-slate-100 dark:bg-white/[0.05]" />}</> : <p className="py-3 text-center text-xs text-slate-500">Google sign-in is not configured.</p>}
               {googleError && <p className="py-2 text-center text-xs text-red-600">{googleError}</p>}
             </div>
-          </form>
+          </div>
         )}
 
         {stage === "role" && (

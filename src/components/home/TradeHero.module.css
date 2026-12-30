@@ -83,6 +83,29 @@
   pointer-events: none;
 }
 
+@keyframes artworkEntrance {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .globe,
+  .dock [data-dock-layer] {
+    animation: artworkEntrance 240ms ease-out var(--entrance-delay, 0ms) both paused;
+  }
+
+  .artwork[data-entrance="ready"] .globe,
+  .artwork[data-entrance="ready"] .dock [data-dock-layer] {
+    animation-play-state: running;
+  }
+
+  .globe { --entrance-delay: 130ms; }
+  .dock [data-dock-layer="spices"] { --entrance-delay: 260ms; }
+  .dock [data-dock-layer="containers"] { --entrance-delay: 390ms; }
+  .dock [data-dock-layer="crane"] { --entrance-delay: 520ms; }
+  .dock [data-dock-layer="ship"] { --entrance-delay: 650ms; }
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .dockHitArea {
     pointer-events: fill;

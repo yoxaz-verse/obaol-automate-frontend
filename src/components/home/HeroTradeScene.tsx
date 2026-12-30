@@ -5,16 +5,19 @@ import styles from "./TradeHero.module.css";
 
 export default function HeroTradeScene({ poster, children }: { poster: ReactNode; children: ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
+  const artwork = useRef<HTMLDivElement>(null);
 
   const [route, setRoute] = useState<{ origin: string; destination: string }>();
   const [showActiveRoute, setShowActiveRoute] = useState(false);
 
   useEffect(() => {
     const element = host.current;
-    if (!element) return;
+    const stage = artwork.current;
+    if (!element || !stage) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const slowDisplay = window.matchMedia("(update: slow)");
+    let entranceReady = false;
     let visible = false;
     let starting = false;
     let disposed = false;
@@ -26,7 +29,7 @@ export default function HeroTradeScene({ poster, children }: { poster: ReactNode
       const running = allowed && visible && !document.hidden;
       setShowActiveRoute(allowed && Boolean(setRunning));
       element.dataset.motion = allowed ? "allowed" : "reduced";
-      setRunning?.(running);
+      setRunning?.(running && entranceReady);
 
       if (!running || starting || stop) return;
       starting = true;
@@ -56,6 +59,18 @@ export default function HeroTradeScene({ poster, children }: { poster: ReactNode
       }
     };
 
+    const dockSource = stage.querySelector("svg defs image")?.getAttribute("href");
+    const dockImage = dockSource ? new Image() : undefined;
+    if (dockImage && dockSource) dockImage.src = dockSource;
+
+    const posterImage = stage.querySelector<HTMLImageElement>("img");
+    void Promise.allSettled([dockImage?.decode(), posterImage?.decode()]).then(() => {
+      if (disposed) return;
+      entranceReady = true;
+      stage.dataset.entrance = "ready";
+      void update();
+    });
+
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       void update();
@@ -79,7 +94,7 @@ export default function HeroTradeScene({ poster, children }: { poster: ReactNode
 
   return (
     <>
-      <div className={styles.artwork}>
+      <div ref={artwork} className={styles.artwork}>
         <div className={styles.globe}>
           <div ref={host} className={styles.sceneMotion} aria-hidden="true" />
           {poster}

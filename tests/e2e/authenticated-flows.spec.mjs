@@ -59,7 +59,7 @@ test("Function Preview keeps company search text and opens the selected configur
   const companySearch = page.getByRole("combobox", { name: "Select a company" });
   await companySearch.pressSequentially("E2E Buyer");
   await expect(companySearch).toHaveValue("E2E Buyer");
-  const companyOption = page.getByRole("option").filter({ hasText: /^E2E Buyer / });
+  const companyOption = page.locator('[role="option"]').filter({ hasText: "E2E Buyer" });
   await expect(companyOption).toBeVisible();
   const companyName = await companyOption.innerText();
   await companyOption.click();
@@ -68,7 +68,7 @@ test("Function Preview keeps company search text and opens the selected configur
 
   await companySearch.fill("E2E Seller");
   await expect(companySearch).toHaveValue("E2E Seller");
-  await page.getByRole("option").filter({ hasText: /^E2E Seller / }).click();
+  await page.locator('[role="option"]').filter({ hasText: "E2E Seller" }).click();
   await expect(companySearch).toHaveValue(/^E2E Seller /);
   await expect(page.getByRole("heading", { name: "Live dashboard preview" })).toBeVisible();
 });

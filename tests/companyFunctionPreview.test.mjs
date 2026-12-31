@@ -80,11 +80,22 @@ test("buyer and seller capability context explains the user's actual trade role"
 });
 
 test("all preview actions point to registered dashboard screens", () => {
-  for (const definition of COMPANY_FUNCTION_PREVIEW_DEFINITIONS) {
-    for (const action of definition.actions) {
-      assert.ok(getDashboardRoute(action.href), `${definition.slug}: ${action.href} must be registered`);
+  for (const slug of CANONICAL_COMPANY_FUNCTION_SLUGS) {
+    for (const perspective of ["provided", "sought"]) {
+      for (const action of getPreviewDefinition(slug, perspective).actions) {
+        assert.ok(getDashboardRoute(action.href), `${slug}: ${action.href} must be registered`);
+      }
     }
   }
+});
+
+test("freight providers and seekers start in different workflows", () => {
+  const providing = getPreviewDefinition("freight-forwarding", "provided");
+  const seeking = getPreviewDefinition("freight-forwarding", "sought");
+  assert.equal(providing.actions.find(({ primary }) => primary)?.href, "/dashboard/freight-forwarding?view=providing");
+  assert.equal(seeking.actions.find(({ primary }) => primary)?.href, "/dashboard/requirements/new?service=freight");
+  assert.ok(seeking.actions.some(({ href }) => href === "/dashboard/freight-forwarding?view=seeking"));
+  assert.ok(providing.actions.some(({ href }) => href === "/dashboard/freight-forwarding/my"));
 });
 
 test("labs and imports expose their implemented workspaces", () => {

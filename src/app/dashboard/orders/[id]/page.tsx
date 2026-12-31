@@ -194,11 +194,12 @@ export default function OrderDetailsPage() {
         enabled: !!orderId,
     });
 
+    const loadedOrderId = order?._id;
     useEffect(() => {
         const target = sectionHash.slice(1);
-        if (!order || !executionAnchors.includes(target)) return;
+        if (!loadedOrderId || !executionAnchors.includes(target)) return;
         document.getElementById(target)?.scrollIntoView({ block: "start" });
-    }, [order, sectionHash]);
+    }, [loadedOrderId, sectionHash]);
 
     const { data: orderRulesResponse } = useQuery({
         queryKey: ["flow-rules", "TRADE_ORDER"],
@@ -898,6 +899,7 @@ export default function OrderDetailsPage() {
                 destroyInactiveTabPanel={false}
                 keyboardActivation="manual"
                 variant="underlined"
+                disableCursorAnimation
                 classNames={{
                     base: "sticky top-0 z-30 w-full min-w-0 bg-background py-1",
                     tabList: "grid w-full grid-cols-2 gap-1 rounded-xl bg-default-100/50 p-1 sm:grid-cols-4",

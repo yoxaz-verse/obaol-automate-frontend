@@ -1,5 +1,7 @@
 "use client";
 
+import { filterCanonicalPreviewFunctions, normalizePreviewFunctionSlug } from "@/utils/companyFunctionPreview";
+import { reconcileCompanyFunctionPriorities } from "@/utils/companyFunctionPriorities";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getData } from "@/core/api/apiHandler";
@@ -62,7 +64,7 @@ export const useCompanyFunctionDashboard = ({
 
   const functionsQuery = useQuery({
     queryKey: normalizeQueryKey("company-function-dashboard-functions"),
-    queryFn: () => getData(apiRoutes.companyFunction.getAll, { page: 1, limit: 200, sort: "orderIndex:asc" }),
+    queryFn: () => getData(apiRoutes.companyFunction.getAll, { page: 1, limit: 200, sort: "orderIndex:asc", activeOnly: true }),
     enabled: canLoad,
     staleTime: DEFAULT_STALE_TIME,
     refetchOnWindowFocus: false,
@@ -81,7 +83,10 @@ export const useCompanyFunctionDashboard = ({
   });
 
   const company = companyQuery.data?.data?.data || companyQuery.data?.data || null;
-  const functions = extractList(functionsQuery.data) as FunctionRow[];
+  const functions = useMemo(
+    () => filterCanonicalPreviewFunctions(extractList(functionsQuery.data) as FunctionRow[]),
+    [functionsQuery.data],
+  );
   const metrics = extractList(componentsQuery.data) as FunctionMetricsRow[];
 
   const orderedFunctions = useMemo(() => {
@@ -93,23 +98,20 @@ export const useCompanyFunctionDashboard = ({
       ? company[priorityKey].map((id: any) => String(id))
       : [];
     const capabilitySlugs = Array.isArray(company?.[capabilityKey])
-      ? company[capabilityKey].map((slug: any) => String(slug || "").toLowerCase())
+      ? Array.from(new Set<string>(company[capabilityKey].map(normalizePreviewFunctionSlug)))
       : [];
 
-    const byId = new Map(functions.map((fn) => [String(fn._id), fn]));
-    const bySlug = new Map(functions.map((fn) => [String(fn.slug || "").toLowerCase(), fn]));
-
-    const prioritized = priorityIds
-      .map((id) => byId.get(id))
-      .filter(Boolean) as FunctionRow[];
-
-    const remaining = capabilitySlugs
+    const bySlug = new Map(functions.map((fn) => [normalizePreviewFunctionSlug(fn.slug), fn]));
+    const selected = capabilitySlugs
       .map((slug) => bySlug.get(slug))
-      .filter((fn): fn is FunctionRow => Boolean(fn))
-      .filter((fn) => !prioritized.find((p) => String(p._id) === String(fn._id)))
-      .sort((a, b) => Number(a.orderIndex || 0) - Number(b.orderIndex || 0));
+      .filter((fn): fn is FunctionRow => Boolean(fn));
+    const selectedById = new Map(selected.map((fn) => [String(fn._id), fn]));
+    const priorities = reconcileCompanyFunctionPriorities([...selectedById.keys()], priorityIds);
 
-    return [...prioritized, ...remaining];
+    return [
+      ...priorities.map((id, index) => ({ ...selectedById.get(id)!, priorityRank: index + 1 })),
+      ...selected.filter((fn) => !priorities.includes(String(fn._id))).map((fn) => ({ ...fn, priorityRank: null })),
+    ];
   }, [company, functions, perspective]);
 
   const metricsById = useMemo(() => {
@@ -123,23 +125,17 @@ export const useCompanyFunctionDashboard = ({
 
   const enrichedFunctions = useMemo(() => {
     return orderedFunctions.map((fn) => {
-      const priorityKey = perspective === "sought" ? "soughtCapabilityPriorities" : "providedCapabilityPriorities";
-      const priorityIds = Array.isArray(company?.[priorityKey])
-        ? company[priorityKey].map((id: any) => String(id))
-        : [];
-      const priorityIndex = priorityIds.indexOf(String(fn._id));
       const metricsRow =
         metricsById.get(String(fn._id)) || metricsById.get(String(fn.slug || "").toLowerCase());
 
       return {
         ...fn,
-        priorityRank: priorityIndex >= 0 ? priorityIndex + 1 : null,
         metrics: metricsRow?.metrics || { ...emptyMetrics },
         recentExecutionInquiries: metricsRow?.recentExecutionInquiries || [],
         recentOrders: metricsRow?.recentOrders || [],
       };
     });
-  }, [company, orderedFunctions, metricsById, perspective]);
+  }, [orderedFunctions, metricsById]);
 
   return {
     company,

@@ -38,13 +38,13 @@ export const COMPANY_FUNCTION_PREVIEW_DEFINITIONS: CompanyFunctionPreviewDefinit
     { label: "Company profile", href: "/dashboard/company", description: "Maintain your company profile and declared agritech capability." },
   ] },
   { slug: "packaging", name: "Packaging", description: "Coordinate packaging requirements through active requests, orders, and documents.", actions: [
-    { label: "Packaging Services", href: "/dashboard/packaging", description: "Find providers or create a sealed packaging requirement.", primary: true },
+    { label: "Review packaging requirements", href: "/dashboard/packaging?view=providing&status=OPEN", description: "Review matching packaging inquiries and submit sealed offers.", primary: true },
     { label: "My Packaging", href: "/dashboard/packaging/my", description: "Maintain packaging capabilities, credentials, and coverage." },
     { label: "Packaging Execution", href: "/dashboard/packaging/execution", description: "Track awarded packaging work and dispatch readiness." },
   ] },
   { slug: "testing", name: "Quality Testing & Labs", description: "Find quality laboratories and manage product samples and test documentation.", actions: [
-    { label: "Find quality labs", href: "/dashboard/quality-labs", description: "Search the quality lab directory and view lab details.", primary: true },
-    { label: "My Lab", href: "/dashboard/quality-labs/my", description: "Maintain your laboratory profile, credentials, and testing capabilities." },
+    { label: "My Lab", href: "/dashboard/quality-labs/my", description: "Maintain your laboratory profile, credentials, and testing capabilities.", primary: true },
+    { label: "Find quality labs", href: "/dashboard/quality-labs", description: "Search the quality lab directory and view lab details." },
     { label: "Lab execution", href: "/dashboard/quality-labs/execution", description: "Track awarded testing work and received sample custody." },
     { label: "Sample requests", href: "/dashboard/sample-requests", description: "Create and track product sample requests." },
     { label: "Test documents", href: "/dashboard/documents", description: "Keep certificates and testing files together." },
@@ -63,10 +63,10 @@ export const COMPANY_FUNCTION_PREVIEW_DEFINITIONS: CompanyFunctionPreviewDefinit
     { label: "Documents", href: "/dashboard/documents", description: "Manage import and customs documentation." },
     { label: "Execution requests", href: "/dashboard/execution-enquiries", description: "Follow customs, logistics, and handoff requests." },
   ] },
-  { slug: "freight-forwarding", name: "Freight Forwarding", description: "Coordinate freight work through execution requests, orders, and shipping documents.", actions: [
-    { label: "Execution requests", href: "/dashboard/execution-enquiries", description: "Review freight work and shipment handoffs.", primary: true },
-    { label: "Orders", href: "/dashboard/orders", description: "Track freight requirements by order." },
-    { label: "Documents", href: "/dashboard/documents", description: "Manage shipping and freight files." },
+  { slug: "freight-forwarding", name: "Freight Forwarding", description: "Find matching freight requests, submit sealed quotes, and manage awarded shipments.", actions: [
+    { label: "Review quote opportunities", href: "/dashboard/freight-forwarding?view=providing", description: "Find matching freight requests and submit or revise sealed quotes.", primary: true },
+    { label: "Manage forwarder profile", href: "/dashboard/freight-forwarding/my", description: "Keep your freight modes, coverage, and credentials current so companies can find you." },
+    { label: "Manage freight shipments", href: "/dashboard/freight-forwarding/shipments", description: "Coordinate awarded shipments and update their milestones and handoffs." },
   ] },
   { slug: "inland-logistics", name: "Inland Logistics", description: "Coordinate inland movement using the existing execution, order, and warehouse tools.", actions: [
     { label: "Execution requests", href: "/dashboard/execution-enquiries", description: "Review dispatch and delivery work.", primary: true },
@@ -83,10 +83,48 @@ export const normalizePreviewFunctionSlug = (value: unknown) => {
   return LEGACY_SLUGS[slug] || slug;
 };
 
+const freightSeeking: CompanyFunctionPreviewDefinition = {
+  slug: "freight-forwarding",
+  name: "Freight Forwarding",
+  description: "Find a freight forwarder, collect quotes for your route, and track awarded shipments.",
+  actions: [
+    { label: "Create freight requirement", href: "/dashboard/requirements/new?service=freight", description: "Share your route, cargo, and timing to collect sealed quotes.", primary: true },
+    { label: "Find freight forwarders", href: "/dashboard/freight-forwarding", description: "Browse approved companies by freight mode and coverage." },
+    { label: "Review freight requests", href: "/dashboard/freight-forwarding?view=seeking", description: "Compare quotes and award work from your freight requests." },
+    { label: "Track freight shipments", href: "/dashboard/freight-forwarding/shipments", description: "Follow shipment milestones after awarding the work." },
+  ],
+};
+
+const soughtServiceActions: Record<string, CompanyFunctionAction[]> = {
+  packaging: [
+    { label: "Open packaging requirements", href: "/dashboard/packaging?view=seeking", description: "Post packaging requirements and manage the offers you receive.", primary: true },
+    { label: "Packaging Execution", href: "/dashboard/packaging/execution", description: "Follow awarded packaging work through dispatch." },
+  ],
+  testing: [
+    { label: "Find quality labs", href: "/dashboard/quality-labs", description: "Find laboratories and review their testing capabilities.", primary: true },
+    { label: "Sample requests", href: "/dashboard/sample-requests", description: "Create and track product sample requests." },
+    { label: "Test documents", href: "/dashboard/documents", description: "Keep certificates and testing files together." },
+  ],
+  "warehouse-storage": [
+    { label: "Open warehouse directory", href: "/dashboard/warehouse-rent", description: "Find storage space and review warehouse availability.", primary: true },
+    { label: "Inventory", href: "/dashboard/inventory", description: "Track stock held for trading and fulfillment." },
+  ],
+};
+
+export const getCompanyFunctionDisplayName = (slug: unknown, perspective: "provided" | "sought" = "provided") => {
+  const definition = getPreviewDefinition(slug, perspective);
+  if (!definition) return "";
+  if (definition.slug === "buyer") return "Product sourcing";
+  if (definition.slug === "seller") return "Product supply";
+  if (definition.slug === "warehouse-storage") return "Warehousing";
+  return definition.name;
+};
+
 export const getPreviewDefinition = (slug: unknown, perspective: "provided" | "sought" = "provided") => {
   const normalized = normalizePreviewFunctionSlug(slug);
   const definition = COMPANY_FUNCTION_PREVIEW_DEFINITIONS.find((item) => item.slug === normalized);
   if (!definition || perspective === "provided") return definition;
+  if (normalized === "freight-forwarding") return freightSeeking;
   const actionSlug = normalized === "seller" ? "buyer" : normalized === "buyer" ? "seller" : normalized;
   const actionDefinition = COMPANY_FUNCTION_PREVIEW_DEFINITIONS.find((item) => item.slug === actionSlug);
   return {
@@ -96,14 +134,16 @@ export const getPreviewDefinition = (slug: unknown, perspective: "provided" | "s
       : normalized === "buyer"
         ? "Reach buyers your company wants to serve and manage selling activity."
         : `Find and coordinate ${definition.name.toLowerCase()} support through existing OBAOL workflows.`,
-    actions: actionDefinition?.actions || definition.actions,
+    actions: soughtServiceActions[normalized] ?? actionDefinition?.actions ?? definition.actions,
   };
 };
 
 export const getCapabilityActionLinks = (
   capabilities: unknown[],
   perspective: "provided" | "sought" = "provided",
-) => getCapabilityActions(capabilities, perspective).map(({ href }) => href);
+) => Array.from(new Set(
+  getCapabilityActions(capabilities, perspective).map(({ href }) => href.split(/[?#]/)[0]),
+));
 
 export const getCapabilityActions = (
   capabilities: unknown[],

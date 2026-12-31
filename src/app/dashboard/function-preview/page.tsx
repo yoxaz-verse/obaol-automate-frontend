@@ -10,7 +10,7 @@ import { apiRoutes } from "@/core/api/apiRoutes";
 import { extractList } from "@/core/data/queryUtils";
 import CompanySearch from "@/components/dashboard/Company/CompanySearch";
 import CompanyFunctionComponent from "@/components/dashboard/CompanyFunctionComponent";
-import { filterCanonicalPreviewFunctions, getPreviewDefinition, normalizePreviewFunctionSlug } from "@/utils/companyFunctionPreview";
+import { filterCanonicalPreviewFunctions, getCompanyFunctionDisplayName, getPreviewDefinition, normalizePreviewFunctionSlug } from "@/utils/companyFunctionPreview";
 import { reconcileCompanyFunctionPriorities } from "@/utils/companyFunctionPriorities";
 import { showToastMessage } from "@/utils/utils";
 import PageHeader from "@/components/ui/PageHeader";
@@ -20,7 +20,6 @@ import LoadingState from "@/components/ui/LoadingState";
 
 type FunctionRow = { _id: string; slug: string; name: string; orderIndex?: number };
 type Perspective = "provided" | "sought";
-const emptyMetrics = { total: 0, open: 0, inProgress: 0, completed: 0 };
 
 export default function FunctionPreviewPage() {
   const { user } = useContext(AuthContext);
@@ -69,7 +68,7 @@ export default function FunctionPreviewPage() {
   const activePriorities = perspective === "provided" ? providedPriorities : soughtPriorities;
   const filteredFunctions = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    return functions.filter((fn) => !needle || `${getPreviewDefinition(fn.slug, perspective)?.name || fn.name} ${getPreviewDefinition(fn.slug, perspective)?.description || ""}`.toLowerCase().includes(needle));
+    return functions.filter((fn) => !needle || `${getCompanyFunctionDisplayName(fn.slug, perspective) || fn.name} ${getPreviewDefinition(fn.slug, perspective)?.description || ""}`.toLowerCase().includes(needle));
   }, [functions, perspective, search]);
   const previewFunctions = useMemo(() => {
     const selected = activeIds.map((id) => functions.find((fn) => String(fn._id) === id)).filter(Boolean) as FunctionRow[];
@@ -111,6 +110,7 @@ export default function FunctionPreviewPage() {
       await Promise.all([
         client.invalidateQueries({ queryKey: ["function-preview-company", companyId] }),
         client.invalidateQueries({ queryKey: ["company-function-dashboard-company"] }),
+        client.invalidateQueries({ queryKey: ["company-workspace-company", companyId] }),
         client.invalidateQueries({ queryKey: ["company-function-dashboard-components"] }),
         client.invalidateQueries({ queryKey: ["dashboard"] }),
         client.invalidateQueries({ queryKey: ["companies"] }),
@@ -144,8 +144,8 @@ export default function FunctionPreviewPage() {
       </div>
       {(!providedIds.length || !soughtIds.length) ? <p className="rounded-xl border border-warning-300 bg-warning-50 p-3 text-sm text-warning-800">Select at least one Providing and one Seeking function before saving.</p> : null}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside><Card className="rounded-2xl border border-default-200 shadow-sm lg:sticky lg:top-6"><CardBody className="space-y-4 p-5"><div><h2 className="text-xl font-bold">{perspective === "provided" ? "Functions provided" : "Functions sought"}</h2><p className="mt-1 text-sm text-default-500">Selected {activeIds.length}/6 · first three are priorities.</p></div><Input aria-label="Search functions" placeholder="Search functions" value={search} onValueChange={setSearch} startContent={<LuSearch />} variant="bordered" /><div className="space-y-2">{filteredFunctions.map((fn) => { const id = String(fn._id); const selected = activeIds.includes(id); const priority = activePriorities.indexOf(id); return <div key={id} className={`flex items-center justify-between gap-2 rounded-xl border p-3 ${selected ? "border-obaol-500/40 bg-obaol-500/5" : "border-default-200"}`}><Checkbox isSelected={selected} isDisabled={!selected && activeIds.length >= 6} onValueChange={() => toggle(id)}><span className="text-sm font-medium">{getPreviewDefinition(fn.slug, perspective)?.name || fn.name}{priority >= 0 ? ` · P${priority + 1}` : ""}</span></Checkbox>{priority >= 0 ? <div className="flex"><Button isIconOnly size="sm" variant="light" isDisabled={priority === 0} onPress={() => movePriority(id, -1)} aria-label="Move priority up"><LuChevronUp /></Button><Button isIconOnly size="sm" variant="light" isDisabled={priority === activePriorities.length - 1} onPress={() => movePriority(id, 1)} aria-label="Move priority down"><LuChevronDown /></Button></div> : null}</div>; })}</div></CardBody></Card></aside>
-        <main className="space-y-4 pb-16"><div><h2 className="text-2xl font-bold">Live dashboard preview</h2><p className="mt-1 text-sm text-default-500">Every available action is shown using the same cards as the associate dashboard.</p></div>{previewFunctions.length ? <div className={`grid grid-cols-1 gap-3 ${previewFunctions.length > 1 ? "xl:grid-cols-2" : ""}`}>{previewFunctions.map((fn) => <CompanyFunctionComponent key={fn._id} name={fn.name} slug={normalizePreviewFunctionSlug(fn.slug)} priorityRank={activePriorities.indexOf(String(fn._id)) + 1 || null} metrics={emptyMetrics} perspective={perspective} previewMode />)}</div> : <EmptyState title={`No ${perspective === "provided" ? "Providing" : "Seeking"} functions selected`} message="Choose at least one function to populate this dashboard view." />}</main>
+        <aside><Card className="rounded-2xl border border-default-200 shadow-sm lg:sticky lg:top-6"><CardBody className="space-y-4 p-5"><div><h2 className="text-xl font-bold">{perspective === "provided" ? "Functions provided" : "Functions sought"}</h2><p className="mt-1 text-sm text-default-500">Selected {activeIds.length}/6 · first three are priorities.</p></div><Input aria-label="Search functions" placeholder="Search functions" value={search} onValueChange={setSearch} startContent={<LuSearch />} variant="bordered" /><div className="space-y-2">{filteredFunctions.map((fn) => { const id = String(fn._id); const selected = activeIds.includes(id); const priority = activePriorities.indexOf(id); return <div key={id} className={`flex items-center justify-between gap-2 rounded-xl border p-3 ${selected ? "border-obaol-500/40 bg-obaol-500/5" : "border-default-200"}`}><Checkbox isSelected={selected} isDisabled={!selected && activeIds.length >= 6} onValueChange={() => toggle(id)}><span className="text-sm font-medium">{getCompanyFunctionDisplayName(fn.slug, perspective) || fn.name}{priority >= 0 ? ` · P${priority + 1}` : ""}</span></Checkbox>{priority >= 0 ? <div className="flex"><Button isIconOnly size="sm" variant="light" isDisabled={priority === 0} onPress={() => movePriority(id, -1)} aria-label="Move priority up"><LuChevronUp /></Button><Button isIconOnly size="sm" variant="light" isDisabled={priority === activePriorities.length - 1} onPress={() => movePriority(id, 1)} aria-label="Move priority down"><LuChevronDown /></Button></div> : null}</div>; })}</div></CardBody></Card></aside>
+        <main className="space-y-4 pb-16"><div><h2 className="text-2xl font-bold">Live dashboard preview</h2><p className="mt-1 text-sm text-default-500">Every available action is shown using the same cards as the associate dashboard.</p></div>{previewFunctions.length ? <div className={`grid grid-cols-1 gap-3 ${previewFunctions.length > 1 ? "xl:grid-cols-2" : ""}`}>{previewFunctions.map((fn) => <CompanyFunctionComponent key={fn._id} slug={normalizePreviewFunctionSlug(fn.slug)} priorityRank={activePriorities.indexOf(String(fn._id)) + 1 || null} perspective={perspective} />)}</div> : <EmptyState title={`No ${perspective === "provided" ? "Providing" : "Seeking"} functions selected`} message="Choose at least one function to populate this dashboard view." />}</main>
       </div>
     </>}
   </div>;

@@ -105,12 +105,10 @@ test("the Associate dashboard scopes its controls, panel, and inquiry count to t
   assert.match(panel, /aria-label="Service perspective"/);
   assert.match(panel, /aria-label="Configured services"/);
   assert.match(panel, /aria-pressed=\{key === slug\}/);
-  assert.match(panel, /<h2 id="associate-service-panel"[^>]*>\{slug \? scope/);
+  assert.match(panel, /<CompanyFunctionComponent slug=\{slug\} perspective=\{activePerspective\}/);
   assert.match(panel, /slug === "packaging" && activePerspective === "provided"/);
   assert.match(panel, /usePackagingRequirements\(associateCompanyId, "providing", showPackagingCount, "OPEN"\)/);
   assert.match(panel, /packaging.isError \|\| !packaging.data/);
-  assert.match(panel, /\/dashboard\/packaging\?view=providing&status=OPEN/);
-  assert.match(panel, /\/dashboard\/packaging\?view=seeking/);
   assert.match(panel, /<TradeScoreCard compact/);
   assert.match(panel, /<CompanyReferralShareCard compact/);
 });

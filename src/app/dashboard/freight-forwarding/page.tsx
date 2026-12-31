@@ -1,6 +1,7 @@
 "use client";
-import { useContext, useState } from "react";
+import { Suspense, useContext, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Button, Card, CardBody, Input, Tab, Tabs, Textarea } from "@nextui-org/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import AuthContext from "@/context/AuthContext";
@@ -10,12 +11,24 @@ import { FreightHeader, StatusChip, freightMessage } from "@/components/freight/
 import FreightDirectory from "@/components/freight/FreightDirectory";
 import EmptyState from "@/components/ui/EmptyState";
 import LoadingState from "@/components/ui/LoadingState";
-export default function FreightMarketplacePage(){
+export default function FreightMarketplacePage() {
+  return (
+    <Suspense fallback={<LoadingState title="Loading Freight Forwarding" />}>
+      <FreightMarketplace />
+    </Suspense>
+  );
+}
+
+function FreightMarketplace(){
  const {user}=useContext(AuthContext),qc=useQueryClient(),provided=user?.providedCapabilities||[],sought=user?.soughtCapabilities||[];
  const normalizeCapability=(value:string)=>String(value||"").trim().toLowerCase().replace(/_/g,"-");
  const provider=provided.some((x:string)=>normalizeCapability(x)==="freight-forwarding");
  const seeker=sought.some((x:string)=>normalizeCapability(x)==="freight-forwarding")||!provider;
- const [tab,setTab]=useState("directory"),[active,setActive]=useState<any>(null),[error,setError]=useState(""),[offer,setOffer]=useState<any>({amount:"",currency:"INR",transitDays:"",freeDays:"",inclusions:"Freight",exclusions:"Duties and taxes"});
+ const requestedTab = useSearchParams().get("view");
+ const [selectedTab,setTab]=useState<string | null>(null),[active,setActive]=useState<any>(null),[error,setError]=useState(""),[offer,setOffer]=useState<any>({amount:"",currency:"INR",transitDays:"",freeDays:"",inclusions:"Freight",exclusions:"Duties and taxes"});
+ const preferredTab = selectedTab ?? requestedTab;
+ const tab = (preferredTab === "providing" && provider) || (preferredTab === "seeking" && seeker)
+   ? preferredTab : "directory";
  const requirements=useQuery({queryKey:["freight-requirements",tab],queryFn:async()=>(await getData(api.requirements,{mode:tab})).data.data||[],enabled:tab!=="directory"}),refresh=()=>qc.invalidateQueries({queryKey:["freight-requirements"]});
  const submit=useMutation({mutationFn:()=>putData(api.offer(active._id),{...offer,amount:Number(offer.amount),transitDays:Number(offer.transitDays),freeDays:Number(offer.freeDays),inclusions:String(offer.inclusions).split(",").filter(Boolean),exclusions:String(offer.exclusions).split(",").filter(Boolean)}),onSuccess:()=>{setActive(null);refresh()},onError:e=>setError(freightMessage(e))});
  const action=useMutation({mutationFn:({url,body}:any)=>postData(url,body||{}),onSuccess:refresh,onError:e=>setError(freightMessage(e))});

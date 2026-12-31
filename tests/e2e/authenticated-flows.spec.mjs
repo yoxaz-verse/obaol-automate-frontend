@@ -45,14 +45,22 @@ const login = async (page, account) => {
   await expect(page.locator("[data-dashboard-shell]")).toBeVisible();
 };
 
+const signInForDashboard = async (page, account) => {
+  const response = await page.request.post("/api/v1/web/login", {
+    data: { email: account.email, password, role: account.role },
+  });
+  expect(response.ok()).toBe(true);
+};
+
 test("Function Preview keeps company search text and opens the selected configuration", async ({ page }) => {
-  await login(page, accounts.find(({ role }) => role === "Admin"));
+  await signInForDashboard(page, accounts.find(({ role }) => role === "Admin"));
   await page.goto("/dashboard/function-preview");
 
   const companySearch = page.getByRole("combobox", { name: "Select a company" });
   await companySearch.pressSequentially("E2E Buyer");
   await expect(companySearch).toHaveValue("E2E Buyer");
-  const companyOption = page.getByRole("option", { name: /^E2E Buyer / });
+  const companyOption = page.getByRole("option").filter({ hasText: /^E2E Buyer / });
+  await expect(companyOption).toBeVisible();
   const companyName = await companyOption.innerText();
   await companyOption.click();
   await expect(companySearch).toHaveValue(companyName.trim());
@@ -60,9 +68,37 @@ test("Function Preview keeps company search text and opens the selected configur
 
   await companySearch.fill("E2E Seller");
   await expect(companySearch).toHaveValue("E2E Seller");
-  await page.getByRole("option", { name: /^E2E Seller / }).click();
+  await page.getByRole("option").filter({ hasText: /^E2E Seller / }).click();
   await expect(companySearch).toHaveValue(/^E2E Seller /);
   await expect(page.getByRole("heading", { name: "Live dashboard preview" })).toBeVisible();
+});
+
+test("the Associate dashboard offers separate referral details and copy actions", async ({ page }) => {
+  const referralResponse = page.waitForResponse((response) =>
+    new URL(response.url()).pathname.endsWith("/associate-referrals/company-link") && response.ok()
+  );
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (value) => { window.__copiedReferralLink = value; },
+      },
+    });
+  });
+
+  await signInForDashboard(page, accounts.find(({ name }) => name === "SELL Associate"));
+  await page.goto("/dashboard");
+
+  const title = page.getByRole("heading", { name: "Invite associates and earn 10%" });
+  await expect(title).toBeVisible();
+  await expect(title.getByRole("link")).toHaveCount(0);
+  const referralDetails = page.getByRole("button", { name: "Know more" });
+  await expect(referralDetails).toHaveAttribute("href", "/roles/associate#associate-referrals");
+  const { data: { registrationPath } } = await (await referralResponse).json();
+  await page.getByRole("button", { name: "Copy link", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Link copied", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => window.__copiedReferralLink)).toBe(new URL(registrationPath, page.url()).href);
+  await referralDetails.click();
+  await expect(page).toHaveURL(/\/roles\/associate#associate-referrals$/);
 });
 
 for (const recovery of ["retry", "switch after timeout", "switch immediately"]) {

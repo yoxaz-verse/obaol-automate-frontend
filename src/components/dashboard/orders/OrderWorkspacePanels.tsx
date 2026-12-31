@@ -6,7 +6,7 @@ import { apiRoutes } from "@/core/api/apiRoutes";
 import { extractDependentOptionRows } from "@/utils/dependentOptionContract";
 import { Button, Chip, Progress } from "@nextui-org/react";
 import dayjs from "dayjs";
-import { FiArrowRight, FiCheck, FiClock, FiMapPin, FiPackage } from "react-icons/fi";
+import { FiCheck, FiClock, FiMapPin, FiPackage } from "react-icons/fi";
 
 const value = (input: unknown, fallback = "Not specified") => input === null || input === undefined || input === "" ? fallback : String(input);
 const money = (amount: unknown, currency = "INR") => typeof amount === "number"
@@ -18,12 +18,11 @@ type RouteEndpoint = { country: LocationRef; state: LocationRef; district: Locat
 
 const locationId = (ref: LocationRef) => typeof ref === "string" ? ref.trim() : ref?._id || ref?.id || "";
 const isLocationId = (id: string) => /^[a-f0-9]{24}$/i.test(id);
+const savedLocationName = (ref: LocationRef) => typeof ref === "object" ? ref?.name || ref?.label : undefined;
 
 function locationName(ref: LocationRef, response: unknown) {
-  if (typeof ref === "object" && ref) {
-    const name = ref.name || ref.label;
-    if (name) return name;
-  }
+  const savedName = savedLocationName(ref);
+  if (savedName) return savedName;
   const id = locationId(ref);
   if (!id) return "";
   const payload = response as { data?: { docs?: unknown; data?: { docs?: unknown } } } | undefined;
@@ -36,27 +35,28 @@ function OrderRouteEndpoint({ label, endpoint }: { label: "Origin" | "Destinatio
   const countryId = locationId(endpoint.country);
   const stateId = locationId(endpoint.state);
   const districtStateId = isLocationId(stateId) ? stateId : "";
+  const portId = locationId(endpoint.port);
   const country = useQuery({
     queryKey: ["countries"],
     queryFn: ({ signal }) => getData(apiRoutes.country.getAll, { page: 1, limit: 300 }, { signal }),
-    enabled: Boolean(countryId),
+    enabled: !savedLocationName(endpoint.country) && (isLocationId(countryId) || /^[a-z]{2}$/i.test(countryId)),
   });
   const state = useQuery({
     queryKey: ["states"],
     queryFn: ({ signal }) => getData(apiRoutes.state.getAll, { page: 1, limit: 500 }, { signal }),
-    enabled: isLocationId(stateId),
+    enabled: !savedLocationName(endpoint.state) && isLocationId(stateId),
   });
   const district = useQuery({
     queryKey: ["districts", districtStateId],
     queryFn: ({ signal }) => getData(apiRoutes.district.getAll, {
       page: 1, limit: districtStateId ? 500 : 2000, ...(districtStateId ? { state: [districtStateId] } : {}),
     }, { signal }),
-    enabled: isLocationId(locationId(endpoint.district)),
+    enabled: !savedLocationName(endpoint.district) && isLocationId(locationId(endpoint.district)),
   });
   const port = useQuery({
     queryKey: ["order-route-ports", countryId],
     queryFn: ({ signal }) => getData(apiRoutes.enquiry.seaPorts, { country: countryId, page: 1, limit: 300 }, { signal }),
-    enabled: isLocationId(locationId(endpoint.port)) || (isLocationId(countryId) && Boolean(locationId(endpoint.port))),
+    enabled: !savedLocationName(endpoint.port) && (isLocationId(portId) || (isLocationId(countryId) && Boolean(portId))),
   });
   const names = [
     locationName(endpoint.port, port.data),
@@ -98,9 +98,8 @@ export function OrderOverviewPanel({ order, snapshot, isExternal }: { order: any
         <h3 id="order-route-title" className="flex items-center gap-2 text-sm font-semibold">
           <FiMapPin aria-hidden="true" className="text-obaol-500" /> Route
         </h3>
-        <dl className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
+        <dl className="mt-3 grid gap-3 sm:grid-cols-2">
           <OrderRouteEndpoint label="Origin" endpoint={{ country: route.originCountry, state: route.originState, district: route.originDistrict, port: route.originPort }} />
-          <div aria-hidden="true" className="hidden text-default-500 sm:block"><FiArrowRight /></div>
           <OrderRouteEndpoint label="Destination" endpoint={{ country: route.destinationCountry, state: route.destinationState, district: route.destinationDistrict, port: route.destinationPort }} />
         </dl>
       </section>

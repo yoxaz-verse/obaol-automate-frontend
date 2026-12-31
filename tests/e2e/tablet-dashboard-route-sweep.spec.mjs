@@ -18,29 +18,31 @@ const login = async (page, account) => {
     await expect(passwordInput).toBeVisible();
   }
   await passwordInput.fill(password);
-  await page.getByRole("button", { name: /^Sign in with password$/i }).click();
+  await page.getByRole("button", { name: /^Sign in( with password)?$/i }).click();
   await expect(page).toHaveURL(/\/dashboard(?:[/?]|$)/, { timeout: 15_000 });
 };
 
 const openNavigation = async (page) => {
   const width = page.viewportSize()?.width || 0;
-  if (width < 1024) {
-    await page.getByRole("button", { name: "Open workspace navigation" }).click();
-    return page.getByRole("dialog", { name: "Workspace navigation" });
+  if (width < 1280) {
+    await page.getByRole("button", { name: "Open navigation menu" }).click();
+    return page.getByRole("dialog", { name: "Navigation menu" });
   }
   return page.locator("[data-sidebar]");
 };
 
 const collectRoutes = async (navigation) => {
-  const closedGroups = navigation.locator('button[aria-expanded="false"]');
-  while (await closedGroups.count()) {
-    const group = closedGroups.first();
-    if (await group.isVisible()) await group.click();
-    else break;
-  }
-  return navigation.locator('[data-navigation-target^="/dashboard"]:not([disabled])').evaluateAll((elements) =>
-    [...new Set(elements.map((element) => element.getAttribute("data-navigation-target")).filter(Boolean))]
+  const links = navigation.locator('[data-navigation-target^="/dashboard"]:not([disabled])');
+  const readRoutes = () => links.evaluateAll((elements) =>
+    elements.map((element) => element.getAttribute("data-navigation-target")).filter(Boolean)
   );
+  const routes = new Set(await readRoutes());
+  const groups = navigation.locator("button[aria-expanded]");
+  for (const group of await groups.all()) {
+    if (await group.getAttribute("aria-expanded") === "false") await group.click();
+    for (const route of await readRoutes()) routes.add(route);
+  }
+  return [...routes];
 };
 
 const inspectLayout = () => {

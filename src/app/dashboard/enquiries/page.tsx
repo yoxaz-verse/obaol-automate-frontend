@@ -112,12 +112,12 @@ export default function EnquiryPage() {
 
 
   return (
-    <section className="text-foreground">
+    <section className="text-foreground px-2 xl:px-6">
       <Title title="Enquiries" visuallyHidden />
 
 
 
-      <div className="mx-2 md:mx-6 mb-6 rounded-[2rem] border db-panel p-6 shadow-sm">
+      <div className="mb-6 rounded-[2rem] border db-panel p-6 shadow-sm">
         <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.28em] text-obaol-500">Opportunity workspace</p>
@@ -142,11 +142,6 @@ export default function EnquiryPage() {
             </button>
           ))}
         </div>
-      </div>
-
-      <div className="mx-2 md:mx-6 mb-8 flex items-center justify-between gap-4 rounded-2xl border db-border-subtle db-subtle px-5 py-3">
-        <div><b className="text-sm">Trade enquiries</b><p className="text-xs db-muted">Buyer, seller, and mediator enquiries from the existing trade workflow.</p></div>
-        <Button size="sm" variant="flat" onPress={() => router.push("/dashboard/marketplace")}>Browse trade listings</Button>
       </div>
 
       <QueryComponent
@@ -354,7 +349,7 @@ export default function EnquiryPage() {
           });
 
           return (
-            <div className="flex flex-col w-full px-4 md:px-6">
+            <div className="flex flex-col w-full">
               <div className="w-full">
                 <StatsHeader data={enquiriesData} />
 
@@ -439,7 +434,7 @@ export default function EnquiryPage() {
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -10 }}
                         transition={{ duration: 0.3 }}
-                        className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8"
+                        className="grid grid-cols-1 xl:grid-cols-3 gap-8"
                       >
                         {filteredData.map((item: any, index: number) => (
                           <motion.div

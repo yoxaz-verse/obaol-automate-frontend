@@ -213,7 +213,7 @@ const TopBar = ({ username, role, isOnboardingLocked = false }: TopbarProps) => 
       <div className="flex min-w-0 items-center gap-2 xl:gap-6 xl:divide-x xl:divide-default-200/60 dark:xl:divide-white/5">
         <div className="flex gap-1 md:gap-4 items-center">
           {/* Labeled navigation drawer for mobile and compact tablets. */}
-          <div className="lg:hidden">
+          <div className="xl:hidden">
             <button
               ref={mobileMenuTriggerRef}
               aria-label="Open navigation menu"

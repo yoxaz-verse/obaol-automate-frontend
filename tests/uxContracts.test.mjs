@@ -28,7 +28,8 @@ test("mobile app shell primitives are present", () => {
   assert.equal(globals.includes(".touch-target"), true);
   assert.equal(globals.includes("100dvh"), true);
   assert.equal(dashboardLayout.includes("h-[100dvh] max-h-[100dvh]"), true);
-  assert.equal(dashboardLayout.includes("var(--mobile-app-bottom-space)"), true);
+  assert.equal(dashboardLayout.includes("data-bottom-nav"), true);
+  assert.match(globals, /\[data-dashboard-scroll\]\[data-bottom-nav="true"\][\s\S]*?padding-bottom: var\(--mobile-app-bottom-space\)/);
   assert.equal(bottomNav.includes("var(--safe-bottom)"), true);
   assert.equal(table.includes("sm:hidden"), true);
   assert.equal(table.includes("mobileActionColumns"), true);

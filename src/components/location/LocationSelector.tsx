@@ -20,6 +20,7 @@ type Props = {
   label?: string;
   mode?: "full" | "compact";
   onClear?: () => void;
+  searchHint?: string;
 };
 
 const icon = L.divIcon({
@@ -56,7 +57,7 @@ function MapSync({ value }: { value: StructuredLocation | null }) {
   return null;
 }
 
-export default function LocationSelector({ value, onChange, disabled = false, required = false, height = 360, countryCode, label = "Search address or place", mode = "full", onClear }: Props) {
+export default function LocationSelector({ value, onChange, disabled = false, required = false, height = 360, countryCode, label = "Search address or place", mode = "full", onClear, searchHint }: Props) {
   const normalized = useMemo(() => toStructuredLocation(value), [value]);
   const [query, setQuery] = useState(normalized?.address || normalized?.label || "");
   const [results, setResults] = useState<StructuredLocation[]>([]);
@@ -68,6 +69,10 @@ export default function LocationSelector({ value, onChange, disabled = false, re
   const [mapError, setMapError] = useState("");
   const [isLocating, setIsLocating] = useState(false);
   const selectionRef = useRef(false);
+
+  useEffect(() => {
+    if (searchHint) setQuery(searchHint);
+  }, [searchHint]);
 
   useEffect(() => {
     if (selectionRef.current) return;

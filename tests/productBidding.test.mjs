@@ -3,8 +3,9 @@ import fs from "node:fs";
 import test from "node:test";
 
 const page = fs.readFileSync(new URL("../src/components/dashboard/ProductBiddingWorkspace.tsx", import.meta.url), "utf8");
-const buyerPage = fs.readFileSync(new URL("../src/app/dashboard/requirements/purchases/page.tsx", import.meta.url), "utf8");
+const buyerPage = fs.readFileSync(new URL("../src/app/dashboard/requirements/purchases/[id]/page.tsx", import.meta.url), "utf8");
 const legacyPage = fs.readFileSync(new URL("../src/app/dashboard/bidding/my/page.tsx", import.meta.url), "utf8");
+const requirements = fs.readFileSync(new URL("../src/app/dashboard/requirements/page.tsx", import.meta.url), "utf8");
 const access = fs.readFileSync(new URL("../src/utils/dashboardAccess.ts", import.meta.url), "utf8");
 const sidebar = fs.readFileSync(new URL("../src/utils/utils.tsx", import.meta.url), "utf8");
 const dashboardNav = fs.readFileSync(new URL("../src/utils/dashboardNav.ts", import.meta.url), "utf8");
@@ -15,7 +16,9 @@ test("buyer requests live under Requirements and seller opportunities have their
   assert.doesNotMatch(access, /path: "\/dashboard\/bidding\/my"[^\n]*nav: true/);
   assert.match(sidebar, /link: "\/dashboard\/bidding"/);
   assert.doesNotMatch(sidebar, /link: "\/dashboard\/bidding\/my"/);
-  assert.match(legacyPage, /redirect\("\/dashboard\/requirements\/purchases"\)/);
+  assert.match(requirements, /apiRoutes.requirements.workspace/);
+  assert.doesNotMatch(requirements, /Requirements views/);
+  assert.match(legacyPage, /redirect\("\/dashboard\/requirements"\)/);
 });
 
 test("bidding workspace fixes the seller page and buyer page to separate modes", () => {
@@ -23,7 +26,7 @@ test("bidding workspace fixes the seller page and buyer page to separate modes",
   assert.match(page, /key="available" title="Open"/);
   assert.match(page, /key="participating" title="My Offers"/);
   assert.match(page, /key="history" title="Closed"/);
-  assert.match(page, /Create purchase request/);
+  assert.match(page, /Create buying requirement/);
   assert.match(page, /Variant \/ Grade/);
   assert.match(page, /productVariant/);
   assert.match(page, /isDismissable=\{false\}/);
@@ -85,5 +88,9 @@ test("buyer-priority navigation and admin ownership controls are explicit", () =
   assert.match(page, /Select an approved buyer contact/);
   assert.match(page, /Manage trade listings/);
   assert.match(page, /requestKey: requestKey.current/);
+  assert.match(page, /Use suggested title/);
+  assert.match(page, /!draft.specifications.trim\(\)/);
+  assert.match(page, /label="Delivery PIN code"/);
+  assert.match(page, /Submitting…/);
   assert.doesNotMatch(page, /productBiddingRoutes\.publish\(created/);
 });

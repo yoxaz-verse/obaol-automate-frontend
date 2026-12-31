@@ -594,14 +594,6 @@ canvas {
     box-shadow: inset 0 0 0 2px rgba(255, 177, 98, 0.72) !important;
   }
 
-  /* Keep import-tab keyboard focus contained inside the tab. The dashboard's
-     outer blue focus shadow is clipped by the tab strip and reads as detached
-     vertical lines. */
-  [data-dashboard-shell] .import-workspace-tabs [role="tab"]:is(:focus-visible, [data-focus-visible="true"]) {
-    outline: none !important;
-    box-shadow: inset 0 0 0 2px rgba(255, 177, 98, 0.72) !important;
-  }
-
   .doc-action {
     min-height: 2.75rem;
     display: inline-flex;
@@ -986,8 +978,11 @@ html {
   [data-topbar] {
     margin-top: max(0.5rem, var(--safe-top));
   }
+}
 
-  [data-dashboard-scroll] {
+@media (width < 1280px) {
+  [data-dashboard-scroll][data-bottom-nav="true"] {
+    padding-bottom: var(--mobile-app-bottom-space);
     scroll-padding-bottom: var(--mobile-app-bottom-space);
   }
 }

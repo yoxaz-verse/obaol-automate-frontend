@@ -41,7 +41,7 @@ export default function HomeContent() {
             </p>
           </div>
 
-          <div className="mt-12 grid border-y border-[var(--public-border)] md:grid-cols-3">
+          <div data-home-scroll-fade className="mt-12 grid border-y border-[var(--public-border)] md:grid-cols-3">
             {systemRoles.map(({ title, description, icon: Icon }, index) => (
               <article key={title} className="border-b border-[var(--public-border)] px-1 py-7 md:border-b-0 md:border-r md:px-7 md:last:border-r-0 first:md:pl-0 last:md:pr-0">
                 <div className="flex items-center gap-3">
@@ -58,7 +58,7 @@ export default function HomeContent() {
 
       <section id="execution-lifecycle" aria-labelledby="workflow-heading" className="home-section scroll-mt-24 border-b border-[var(--public-border)] bg-[var(--public-bg)]">
         <div className="public-layout-container px-6 py-16 sm:px-12 lg:py-24">
-          <div className="max-w-3xl">
+          <div data-home-scroll-fade className="max-w-3xl">
             <p className="home-kicker">From requirement to receipt</p>
             <h2 id="workflow-heading" className="home-heading mt-4">Ten execution stages. Four phases you can follow.</h2>
             <p className="mt-5 max-w-2xl text-base font-medium leading-relaxed text-foreground/70 sm:text-lg">

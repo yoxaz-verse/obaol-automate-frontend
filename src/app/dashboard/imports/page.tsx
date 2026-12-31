@@ -22,7 +22,6 @@ import {
   SelectItem,
   Chip,
 } from "@nextui-org/react";
-import { Tabs, Tab } from "@nextui-org/react";
 import AuthContext from "@/context/AuthContext";
 import { deleteDataBody, getData, patchData, postData } from "@/core/api/apiHandler";
 import { apiRoutes } from "@/core/api/apiRoutes";
@@ -30,7 +29,6 @@ import { DEFAULT_STALE_TIME, extractList, useImportReservations, useImportsList 
 import Title from "@/components/titles";
 import { DashboardGridSkeleton } from "@/components/ui/DashboardSkeleton";
 import { AppButton } from "@/components/ui/AppButton";
-import { useDashboardNavigation } from "@/context/DashboardNavigationContext";
 import { showToastMessage } from "@/utils/utils";
 import { useCompanyAccess } from "@/utils/companyAccess";
 import { getDashboardRouteLabel } from "@/utils/dashboardAccess";
@@ -69,14 +67,13 @@ import {
   LuShieldCheck
 } from "react-icons/lu";
 
-type ImportTab = "all" | "mine" | "reservations";
+type ImportMode = "all" | "mine" | "reservations";
 
-export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
+export function ImportsWorkspace({ mode = "all" }: { mode?: ImportMode }) {
   const isValidObjectId = (value: any) => /^[a-f0-9]{24}$/i.test(String(value || "").trim());
   const { user } = useContext(AuthContext);
   const queryClient = useQueryClient();
   const router = useRouter();
-  const { navigate, prefetch } = useDashboardNavigation();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const roleLower = String(user?.role || "").toLowerCase();
@@ -110,7 +107,6 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
   const associateCompanyId = String(user?.associateCompanyId || "");
   const reserveNeedsCompany = needsCompanySelect;
 
-  const activeTab: ImportTab = mode;
   useEffect(() => {
     if (pathname !== "/dashboard/imports") return;
     const legacy = searchParams.get("tab") || (typeof window !== "undefined" ? window.location.hash.replace("#", "") : "");
@@ -180,7 +176,7 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
     refetch: refetchImports,
   } = useImportsList(
     {
-      mine: activeTab === "mine",
+      mine: mode === "mine",
       limit: 20,
     },
     { enabled: true }
@@ -193,11 +189,11 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
     refetch: refetchReservations,
   } = useImportReservations(
     {
-      mine: activeTab === "reservations",
+      mine: mode === "reservations",
       listingId: selectedListing?._id,
       limit: 20,
     },
-    { enabled: activeTab === "reservations" || !!selectedListing?._id }
+    { enabled: mode === "reservations" || !!selectedListing?._id }
   );
 
   const imports = importsResponse?.list ?? extractList(importsResponse?.raw ?? importsResponse);
@@ -639,7 +635,7 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
             </div>
           </div>
 
-          {canCreate && activeTab === "mine" && (
+          {canCreate && mode === "mine" && (
              <Button 
                 size="md"
                 className="h-11 rounded-xl font-bold  tracking-wider text-[11px] bg-warning text-black shadow-md hover:scale-105 active:scale-95 transition-all px-8"
@@ -652,63 +648,36 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
         </header>
 
         <div className="flex flex-col gap-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-divider/40 pb-2">
-            <Tabs
-              aria-label="Import tabs"
-              selectedKey={activeTab}
-              onSelectionChange={(key) => navigate(key === "mine" ? "/dashboard/imports/my-listings" : key === "reservations" ? "/dashboard/imports/reservations" : "/dashboard/imports")}
-              onMouseEnter={() => {
-                prefetch("/dashboard/imports");
-                prefetch("/dashboard/imports/my-listings");
-                prefetch("/dashboard/imports/reservations");
-              }}
-              variant="underlined"
-              color="warning"
-              classNames={{
-                base: "import-workspace-tabs",
-                tabList: "gap-12 relative rounded-none p-0",
-                cursor: "bg-warning w-full h-[3px] rounded-t-full shadow-[0_-1px_10px_rgba(var(--nextui-warning),0.4)]",
-                tab: "max-w-fit px-4 h-14",
-                tabContent: "font-semibold  tracking-wider text-[11px] text-default-400 group-data-[selected=true]:text-warning group-data-[selected=true]:scale-105 transition-transform"
-              }}
-            >
-              <Tab key="all" title="Import Opportunities" />
-              <Tab key="mine" title="My Import Listings" />
-              <Tab key="reservations" title={reservationPageLabel} />
-            </Tabs>
-          </div>
-
-
           <AnimatePresence mode="wait">
-            {activeTab !== "reservations" && importsLoading && (
+            {mode !== "reservations" && importsLoading && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <DashboardGridSkeleton />
               </motion.div>
             )}
 
-            {activeTab === "reservations" && reservationsLoading && (
+            {mode === "reservations" && reservationsLoading && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <DashboardGridSkeleton cards={4} />
               </motion.div>
             )}
 
-            {activeTab !== "reservations" && importsError && !importsLoading && (
+            {mode !== "reservations" && importsError && !importsLoading && (
               <div role="alert" className="rounded-2xl border border-danger-500/25 bg-danger-500/10 p-6 text-sm text-danger-700 dark:text-danger-300">
                 <p className="font-semibold">We could not load these import listings.</p>
                 <Button className="mt-4" size="sm" variant="bordered" color="danger" onPress={() => void refetchImports()}>Try again</Button>
               </div>
             )}
 
-            {activeTab === "reservations" && reservationsError && !reservationsLoading && (
+            {mode === "reservations" && reservationsError && !reservationsLoading && (
               <div role="alert" className="rounded-2xl border border-danger-500/25 bg-danger-500/10 p-6 text-sm text-danger-700 dark:text-danger-300">
                 <p className="font-semibold">We could not load {reservationPageLabel.toLowerCase()}.</p>
                 <Button className="mt-4" size="sm" variant="bordered" color="danger" onPress={() => void refetchReservations()}>Try again</Button>
               </div>
             )}
 
-            {activeTab !== "reservations" && !importsLoading && !importsError && (
+            {mode !== "reservations" && !importsLoading && !importsError && (
               <motion.div 
-                key={activeTab}
+                key={mode}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -810,7 +779,7 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
                           )}
 
                           <div className="flex flex-wrap gap-2.5">
-                            {activeTab === "all" && canReserve && (
+                            {mode === "all" && canReserve && (
                                <Button
                                  fullWidth
                                  isDisabled={isTerminalListing(listing)}
@@ -905,7 +874,7 @@ export function ImportsWorkspace({ mode = "all" }: { mode?: ImportTab }) {
               </motion.div>
             )}
 
-            {activeTab === "reservations" && !reservationsLoading && !reservationsError && (
+            {mode === "reservations" && !reservationsLoading && !reservationsError && (
               <motion.div 
                 key="reservations"
                 initial={{ opacity: 0 }}

@@ -848,6 +848,7 @@ export const apiRoutes = {
   },
   requirements: {
     list: "/requirements",
+    workspace: "/requirements/workspace",
     create: "/requirements",
     getOne: (id: string) => `/requirements/${id}`,
     update: (id: string) => `/requirements/${id}`,

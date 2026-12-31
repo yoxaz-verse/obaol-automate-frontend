@@ -1,15 +1,18 @@
 "use client";
 
-import { useContext, useMemo, useRef, useState } from "react";
+import { useContext, useMemo, useRef, useState, type ComponentProps, type ComponentType } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { parseDate, parseDateTime } from "@internationalized/date";
+import type { StructuredLocation } from "@/types/location";
 import { useRouter } from "next/navigation";
-import { AppButton } from "@/components/ui/AppButton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Autocomplete,
   AutocompleteItem,
   Button,
   Chip,
+  DatePicker,
   Input,
   Modal,
   ModalBody,
@@ -34,7 +37,6 @@ import {
   FiPlus,
   FiRefreshCw,
   FiSearch,
-  FiTag,
   FiX,
 } from "react-icons/fi";
 import AuthContext from "@/context/AuthContext";
@@ -43,6 +45,11 @@ import { productBiddingRoutes, productRoutes, productVariantRoutes } from "@/cor
 import { detectOffPlatformDisclosure } from "@/utils/offPlatformDisclosure";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import CompanySearch from "@/components/dashboard/Company/CompanySearch";
+
+const LocationSelector = dynamic(() => import("@/components/location/LocationSelector"), {
+  ssr: false,
+  loading: () => <p role="status" className="text-sm text-default-500">Loading map…</p>,
+});
 
 type Mode = "buyer" | "seller";
 type SellerView = "available" | "participating" | "history";
@@ -57,6 +64,9 @@ type EventRow = {
   unit: string;
   specifications?: string;
   deliveryLocation?: string;
+  deliveryPin?: string;
+  deliveryDay?: string;
+  deliveryCoordinates?: { latitude: number; longitude: number };
   deliveryDate?: string;
   opensAt?: string;
   closesAt?: string;
@@ -69,17 +79,26 @@ type EventRow = {
   buyerCompany?: { _id: string; name?: string } | string;
 };
 
-const statuses = ["DRAFT", "SCHEDULED", "OPEN", "CLOSED", "AWARDED", "CANCELLED"];
 const message = (error: any) => error?.response?.data?.message || "The request could not be completed.";
 const dateText = (value?: string) =>
   value ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) : "Not scheduled";
-type CreateField = "buyerCompany" | "buyer" | "title" | "product" | "productVariant" | "quantity" | "opensAt" | "closesAt" | "deliveryDate" | "specifications";
+type CreateField = "buyerCompany" | "buyer" | "title" | "product" | "productVariant" | "quantity" | "opensAt" | "closesAt" | "deliveryDate" | "specifications" | "deliveryPin";
 type CreateErrors = Partial<Record<CreateField, string>>;
 type OpenMode = "now" | "scheduled";
 const localDateTimeValue = (date: Date) => {
   const offset = date.getTimezoneOffset() * 60_000;
   return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 };
+// NextUI resolves its own copy of @internationalized/date, with nominally distinct date types.
+type LocalPickerDate = ReturnType<typeof parseDate> | ReturnType<typeof parseDateTime>;
+const RequirementDatePicker = DatePicker as unknown as ComponentType<
+  Omit<ComponentProps<typeof DatePicker>, "value" | "minValue" | "onChange"> & {
+    value: LocalPickerDate | null;
+    minValue?: LocalPickerDate;
+    onChange: (value: LocalPickerDate | null) => void;
+  }
+>;
+
 const nextLocalDate = (value: string) => {
   if (!value) return "";
   const date = new Date(value);
@@ -90,10 +109,11 @@ const nextLocalDate = (value: string) => {
 
 const purchasesPath = "/dashboard/requirements/purchases";
 
-export default function ProductBiddingWorkspace({ fixedMode = "seller", openCreate = false, eventId = "" }: {
+export default function ProductBiddingWorkspace({ fixedMode = "seller", openCreate = false, eventId = "", onCreateClose }: {
   fixedMode?: Mode;
   openCreate?: boolean;
   eventId?: string;
+  onCreateClose?: () => void;
 }) {
   const router = useRouter();
   const { user } = useContext(AuthContext);
@@ -105,9 +125,12 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
   const sought = user?.soughtCapabilities || [];
   const canBuy = isAdmin || (role === "associate" && (sought.includes("buyer") || provided.includes("buyer")));
   const mode = fixedMode;
-  const [status, setStatus] = useState("ALL");
   const [sellerView, setSellerView] = useState<SellerView>("available");
   const [showCreate, setShowCreate] = useState(openCreate);
+  const [titleEdited, setTitleEdited] = useState(false);
+  const [location, setLocation] = useState<StructuredLocation | null>(null);
+  const [deliveryPin, setDeliveryPin] = useState("");
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const requestKey = useRef<string | null>(null);
   const [activeOffer, setActiveOffer] = useState<EventRow | null>(null);
   const [pageError, setPageError] = useState("");
@@ -133,7 +156,6 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
     quantity: "",
     unit: "MT",
     specifications: "",
-    deliveryLocation: "",
     deliveryDate: "",
     opensAt: "",
     closesAt: "",
@@ -148,12 +170,11 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
   });
 
   const eventsQuery = useQuery({
-    queryKey: ["product-bidding", mode, status, sellerView, sellerCompanyId, eventId],
+    queryKey: ["product-bidding", mode, sellerView, sellerCompanyId, eventId],
     queryFn: async (): Promise<SellerPayload> => {
       const response = await getData(productBiddingRoutes.list, {
         mode,
         ...(mode === "buyer" && eventId ? { eventId } : {}),
-        ...(mode === "buyer" && !eventId && status !== "ALL" ? { status } : {}),
         ...(mode === "seller" ? { view: sellerView } : {}),
         ...(mode === "seller" && isInternalSellerPreview ? { sellerCompanyId } : {}),
       }, { cacheMode: "bypass" });
@@ -163,7 +184,7 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
         eligibleListings: response.data.eligibleListings || [],
       };
     },
-    enabled: mode !== "seller" || !isInternalSellerPreview || Boolean(sellerCompanyId),
+    enabled: !openCreate && Boolean(user) && (mode !== "seller" || !isInternalSellerPreview || Boolean(sellerCompanyId)),
   });
 
   const productsQuery = useQuery({
@@ -228,7 +249,10 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
     }));
   }, [matchingListings]);
 
-  const refresh = () => client.invalidateQueries({ queryKey: ["product-bidding"] });
+  const refresh = () => {
+    client.invalidateQueries({ queryKey: ["product-bidding"] });
+    client.invalidateQueries({ queryKey: ["requirements-workspace"] });
+  };
 
   const clearCreateFieldError = (field: CreateField) => {
     if (!createErrors[field]) return;
@@ -250,6 +274,9 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
 
   const resetCreateForm = () => {
     requestKey.current = null;
+    setTitleEdited(false);
+    setLocation(null);
+    setDeliveryPin("");
     setOpenMode("now");
     setCreateError("");
     setCreateErrors({});
@@ -259,7 +286,7 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
     setBuyerContact("");
     setDraft({
       title: "", product: "", productVariant: "", quantity: "", unit: "MT",
-      specifications: "", deliveryLocation: "", deliveryDate: "", opensAt: "", closesAt: "",
+      specifications: "", deliveryDate: "", opensAt: "", closesAt: "",
     });
   };
 
@@ -269,7 +296,7 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
       const field = firstField ? document.getElementById(`buying-request-${firstField}`) : null;
       if (field instanceof HTMLElement) {
         field.scrollIntoView({ behavior: "smooth", block: "center" });
-        field.focus();
+        (field.querySelector<HTMLElement>('input:not([type="hidden"]), button, [tabindex="0"]') || field).focus();
       } else {
         createErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
         createErrorRef.current?.focus();
@@ -287,16 +314,27 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
     onError: (e) => setPageError(message(e)),
   });
 
+  const selectedProduct = useRef("");
+  const selectedGrade = useRef("");
+  const titleUnit = ({ KG: "kilogram", MT: "metric ton", Quintal: "quintal" } as Record<string, string>)[draft.unit];
+  const suggestedTitle = draft.product && draft.productVariant && Number(draft.quantity) > 0 && titleUnit
+    ? `${[selectedGrade.current, selectedProduct.current].filter(Boolean).join(" ")} · ${draft.quantity} ${titleUnit}${Number(draft.quantity) === 1 ? "" : "s"}`.slice(0, 160)
+    : "";
+  const title = titleEdited ? draft.title : suggestedTitle;
+
   const create = useMutation({
     mutationFn: async ({ effectiveOpensAt }: { effectiveOpensAt: Date }) => {
       requestKey.current ??= window.crypto.randomUUID();
       const created = await postData(productBiddingRoutes.create, {
-        title: draft.title,
+        title: title.trim(),
         product: draft.product,
         productVariant: draft.productVariant,
         unit: draft.unit,
         specifications: draft.specifications,
-        deliveryLocation: draft.deliveryLocation,
+        deliveryPin: deliveryPin.trim(),
+        deliveryDay: draft.deliveryDate,
+        timeZone,
+        ...(location ? { deliveryCoordinates: { latitude: location.latitude, longitude: location.longitude } } : {}),
         ...(isAdmin ? { buyerCompany, buyer: buyerContact } : {}),
         quantity: Number(draft.quantity),
         deliveryDate: new Date(`${draft.deliveryDate}T00:00:00`).toISOString(),
@@ -306,17 +344,18 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
           ...(openMode === "scheduled" ? { opensAt: effectiveOpensAt.toISOString() } : {}),
           closesAt: new Date(draft.closesAt).toISOString(),
         },
-      });
+      }, {}, { timeoutMs: 20000 });
       return String(created.data.data._id);
     },
     onSuccess: (id) => {
       setShowCreate(false);
       resetCreateForm();
       refresh();
-      router.replace(`${purchasesPath}?eventId=${id}`);
+      router.replace(`${purchasesPath}/${id}`);
     },
     onError: (e) => {
-      setCreateError(message(e));
+      const timeout = ["ECONNABORTED", "ETIMEDOUT"].includes((e as { code?: string })?.code || "");
+      setCreateError(timeout ? "The request is taking longer than expected. Retry to check whether it was saved." : message(e));
       focusCreateError({});
     },
   });
@@ -343,15 +382,15 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
     const now = new Date();
     const effectiveOpensAt = openMode === "now" ? now : new Date(draft.opensAt);
     const closesAt = new Date(draft.closesAt);
-    const titleViolation = detectOffPlatformDisclosure(draft.title);
+    const titleViolation = detectOffPlatformDisclosure(title);
     const specificationsViolation = detectOffPlatformDisclosure(draft.specifications);
     if (isAdmin && !buyerCompany) errors.buyerCompany = "Select the company that owns this purchase request.";
     if (isAdmin && !buyerContact) errors.buyer = "Select an approved buyer contact for the company.";
-    if (!draft.title.trim()) errors.title = "Enter a title for the purchase request.";
-    else if (titleViolation) errors.title = titleViolation.message;
     if (!draft.product) errors.product = "Search for and select a product.";
     if (!draft.productVariant) errors.productVariant = "Select the required variant or grade.";
-    if (!draft.quantity || Number(draft.quantity) <= 0) errors.quantity = "Enter a quantity greater than zero.";
+    if (!Number.isFinite(Number(draft.quantity)) || Number(draft.quantity) <= 0) errors.quantity = "Enter a quantity greater than zero.";
+    if (!title.trim() && !errors.product && !errors.productVariant && !errors.quantity) errors.title = "Enter a title for the buying requirement.";
+    else if (titleViolation) errors.title = titleViolation.message;
     if (openMode === "scheduled" && (!draft.opensAt || Number.isNaN(effectiveOpensAt.getTime()) || effectiveOpensAt <= now)) {
       errors.opensAt = "Choose an opening time in the future.";
     }
@@ -359,10 +398,12 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
     else if (closesAt <= effectiveOpensAt) errors.closesAt = "Closing must be later than opening.";
     if (!draft.deliveryDate) errors.deliveryDate = "Choose a delivery date.";
     else if (draft.deliveryDate < nextLocalDate(draft.closesAt)) errors.deliveryDate = "Delivery must be on a later day than closing.";
-    if (specificationsViolation) errors.specifications = specificationsViolation.message;
+    if (!draft.specifications.trim()) errors.specifications = "Enter specifications and terms.";
+    else if (specificationsViolation) errors.specifications = specificationsViolation.message;
+    if (deliveryPin.trim() && !/^[1-9][0-9]{5}$/.test(deliveryPin.trim())) errors.deliveryPin = "Enter a six-digit Indian PIN code.";
     if (Object.keys(errors).length) {
       setCreateErrors(errors);
-      setCreateError("Review the highlighted fields before scheduling this request.");
+      setCreateError("");
       focusCreateError(errors);
       return;
     }
@@ -410,6 +451,7 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
     setDraft((current: any) => productChanged
       ? { ...current, product: selected.id, productVariant: "" }
       : { ...current, product: selected.id });
+    selectedProduct.current = selected.name;
     setProductSearch(selected.name);
     if (productChanged) setVariantSearch("");
     clearCreateFieldError("product");
@@ -427,6 +469,7 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
     const selected = variantOptions.find((option) => option.id === String(key));
     if (!selected) return;
     setDraft((current: any) => ({ ...current, productVariant: selected.id }));
+    selectedGrade.current = selected.name;
     setVariantSearch(selected.name);
     clearCreateFieldError("productVariant");
   };
@@ -453,42 +496,18 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
 
   return (
     <main className="mx-auto w-full max-w-[1400px] p-4 md:p-8">
-      {mode === "buyer" && (
-        <nav aria-label="Requirements views" className="mb-4 flex flex-wrap gap-2">
-          <Button as={Link} href="/dashboard/requirements" variant="light">All requirements</Button>
-          <Button as={Link} href={purchasesPath} aria-current="page" variant="flat">Purchase requests</Button>
-        </nav>
-      )}
-      <header className="mb-6 rounded-3xl border border-obaol-400/30 bg-gradient-to-br from-obaol-50/70 to-background p-5 dark:from-obaol-950/15">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-obaol-700 dark:text-obaol-300">
-              <FiLock />
-              <span className="text-xs font-black  tracking-[.2em]">Sealed product offers</span>
-            </div>
-            <h1 className="text-3xl font-black">{mode === "buyer" ? "Purchase requests" : "Purchase Opportunities"}</h1>
-            <p className="mt-1 max-w-2xl text-sm text-default-500">
-              {mode === "buyer"
-                ? "Create and manage sealed purchase requests, compare offers after closing, and select a winning seller."
-                : "Find product requests created by buyers and submit a confidential price offer from your company."}
-            </p>
-          </div>
-          {mode === "buyer" && canBuy && (
-            <AppButton
-              intent="primary"
-              startContent={<FiPlus />}
-              as={Link} href="/dashboard/requirements/new"
-            >
-              Create purchase request
-            </AppButton>
-          )}
+      {!openCreate && <>
+      {mode === "buyer" ? (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <Button as={Link} href="/dashboard/requirements" variant="light">Back to Requirements</Button>
+          <span className="text-sm font-semibold text-default-500">Buying requirement</span>
         </div>
-      </header>
-
-      {mode === "buyer" && openCreate && user && !canBuy && (
-        <p role="alert" className="mb-4 text-sm text-danger">An approved buyer or administrator account is required to create a purchase request.</p>
+      ) : (
+        <header className="mb-6 rounded-3xl border border-obaol-400/30 bg-gradient-to-br from-obaol-50/70 to-background p-5 dark:from-obaol-950/15">
+          <h1 className="text-3xl font-black">Purchase Opportunities</h1>
+          <p className="mt-1 text-sm text-default-500">Find product requirements and submit a confidential price offer from your company.</p>
+        </header>
       )}
-      {eventId && <Button as={Link} href={purchasesPath} variant="light" className="mb-4">Back to purchase requests</Button>}
       {pageError && (
         <div
           role="alert"
@@ -529,21 +548,6 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
         </section>
       ) : null}
 
-      {mode === "buyer" && !eventId && <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
-        {["ALL", ...statuses].map((item) => (
-          <Button
-            key={item}
-            size="sm"
-            color={status === item ? "primary" : "default"}
-            variant={status === item ? "solid" : "flat"}
-            className="font-semibold"
-            onPress={() => setStatus(item)}
-          >
-            {item.replaceAll("_", " ")}
-          </Button>
-        ))}
-      </div>}
-
       {eventsQuery.isLoading ? (
         <div className="flex h-48 items-center justify-center">
           <Spinner color="primary" />
@@ -566,13 +570,12 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
                   ? "No matching purchase opportunities are available for your company’s approved trade listings. Add or update your trade listings to match the products and grades buyers are requesting."
                   : "No purchase opportunities are available in this view."}</p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {mode === "buyer" && canBuy ? <AppButton intent="primary" startContent={<FiPlus />} as={Link} href="/dashboard/requirements/new">Create purchase request</AppButton> : null}
             {mode === "seller" ? <Button as={Link} href="/dashboard/product" variant="flat">Manage trade listings</Button> : null}
-            {mode === "seller" && canBuy ? <Button as={Link} href="/dashboard/requirements/new" variant="light">Create a purchase request</Button> : null}
+            {mode === "seller" && canBuy ? <Button as={Link} href="/dashboard/requirements/new?buy=1" variant="light">Create a buying requirement</Button> : null}
           </div>
         </div>
       ) : (
-        <section className="grid gap-4 lg:grid-cols-2">
+        <section className={eventId ? "grid gap-4" : "grid gap-4 lg:grid-cols-2"}>
           {rows.map((item) => (
             <article key={item._id} className="rounded-3xl border border-divider bg-content1 p-5 shadow-sm">
               <div className="flex items-start justify-between gap-3">
@@ -580,9 +583,9 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
                   <p className="text-xs font-bold tracking-widest text-obaol-700 dark:text-obaol-300">
                     {item.product?.name || "Product requirement"}
                   </p>
-                  <h2 className="mt-1 text-xl font-black">
-                    {mode === "buyer" && !eventId ? <Link href={`${purchasesPath}?eventId=${item._id}`}>{item.title}</Link> : item.title}
-                  </h2>
+                  {mode === "buyer"
+                    ? <h1 className="mt-1 text-3xl font-black">{item.title}</h1>
+                    : <h2 className="mt-1 text-xl font-black">{item.title}</h2>}
                 </div>
                 <Chip
                   size="sm"
@@ -623,6 +626,16 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
                 </div>
               </div>
 
+              {(item.deliveryDay || item.deliveryDate || item.deliveryPin || item.deliveryLocation || (mode === "buyer" && item.deliveryCoordinates)) && (
+                <p className="mt-3 text-sm text-default-600">
+                  {[
+                    item.deliveryDay ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(item.deliveryDay))
+                      : item.deliveryDate ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(item.deliveryDate)) : "",
+                    item.deliveryPin ? `PIN ${item.deliveryPin}` : item.deliveryLocation,
+                    mode === "buyer" && item.deliveryCoordinates ? `${item.deliveryCoordinates.latitude.toFixed(5)}, ${item.deliveryCoordinates.longitude.toFixed(5)}` : "",
+                  ].filter(Boolean).join(" · ")}
+                </p>
+              )}
               {item.specifications && <p className="mt-3 text-sm text-default-600">{item.specifications}</p>}
 
               {mode === "seller" && item.ownOffer && (
@@ -738,16 +751,26 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
         </section>
       )}
 
+      </>}
+      {openCreate && user && !canBuy && (
+        <div role="alert" className="flex items-center gap-3 text-sm text-danger">
+          An approved buyer or administrator account is required.
+          <Button onPress={onCreateClose} variant="light">Back to choices</Button>
+        </div>
+      )}
+      {openCreate && !user && <Spinner label="Loading buyer account" />}
+
       {/* Create Sealed Bidding Event Modal */}
       <Modal
         isOpen={showCreate && canBuy}
+        hideCloseButton={create.isPending}
         isDismissable={false}
         isKeyboardDismissDisabled
         onOpenChange={(isOpen) => {
           if (!isOpen) {
             setShowCreate(false);
             resetCreateForm();
-            if (openCreate) router.replace(purchasesPath);
+            onCreateClose?.();
           }
         }}
         size="3xl"
@@ -763,21 +786,21 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
       >
         <ModalContent>
           {(onClose) => (
-            <form onSubmit={handleCreateSubmit} className="contents">
+            <form noValidate onSubmit={handleCreateSubmit} className="contents" aria-busy={create.isPending}>
               <ModalHeader className="flex flex-col gap-1">
                 <div className="flex items-center gap-2 text-xs font-black tracking-[0.2em] text-obaol-700 dark:text-obaol-300">
                   <FiLock size={13} />
                   <span>Sealed Procurement</span>
                 </div>
-                <h2 className="text-xl font-black text-foreground sm:text-2xl">Create sealed purchase request</h2>
+                <h2 className="text-xl font-black text-foreground sm:text-2xl">Create buying requirement</h2>
                 <p className="text-xs font-normal text-default-500 sm:text-sm">
                   Prices remain strictly confidential and sealed until the scheduled event close.
                 </p>
               </ModalHeader>
               <ModalBody className="gap-5">
-                {createError && (
+                {(createError || Object.keys(createErrors).length > 0) && (
                   <div ref={createErrorRef} tabIndex={-1} role="alert" className="rounded-xl border border-danger-300 bg-danger-50 px-4 py-3 text-sm font-medium text-danger-700 outline-none dark:bg-danger-500/10 dark:text-danger-400">
-                    {createError}
+                    {createError || Object.values(createErrors).join(" ")}
                   </div>
                 )}
 
@@ -822,20 +845,6 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
                     <p className="text-xs text-default-500">Describe what you need without sharing direct contact details.</p>
                   </div>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <Input
-                    id="buying-request-title"
-                    label="Title"
-                    placeholder="e.g. Bulk Wheat Procurement Q4"
-                    variant="bordered"
-                    isRequired
-                    value={draft.title}
-                    onValueChange={(val) => updateDisclosureField("title", val)}
-                    className="md:col-span-2"
-                    classNames={themeField}
-                    isInvalid={Boolean(createErrors.title)}
-                    errorMessage={createErrors.title}
-                    startContent={<FiTag className="shrink-0 text-default-400 text-sm" />}
-                  />
                   <Autocomplete
                     ref={productInputRef}
                     id="buying-request-product"
@@ -971,49 +980,59 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
                       Quintal
                     </SelectItem>
                   </Select>
+                  <div className="md:col-span-2">
+                    <Input id="buying-request-title" label="Title" isRequired maxLength={160}
+                      placeholder="Suggested after product, grade and quantity"
+                      value={title} onValueChange={(value) => { setTitleEdited(true); updateDisclosureField("title", value); }}
+                      classNames={themeField} isInvalid={Boolean(createErrors.title)} errorMessage={createErrors.title}
+                    />
+                    {titleEdited && suggestedTitle && (
+                      <Button type="button" size="sm" variant="light" onPress={() => { setTitleEdited(false); clearCreateFieldError("title"); }}>
+                        Use suggested title
+                      </Button>
+                    )}
+                  </div>
                   </div>
                 </section>
 
                 <section aria-labelledby="schedule-heading" className="space-y-4 rounded-2xl border border-default-200 p-4 sm:p-5">
                   <div>
                     <h3 id="schedule-heading" className="font-bold text-foreground">Bidding schedule</h3>
-                    <p className="text-xs text-default-500">Choose when sellers can begin and when sealed offers close.</p>
+                    <p className="text-xs text-default-500">Choose when sellers can begin and when sealed offers close. Times are in {timeZone}.</p>
                   </div>
                   <div role="group" aria-label="Opening time" className="grid grid-cols-2 gap-2 rounded-xl bg-default-100 p-1">
-                    <Button type="button" size="sm" variant={openMode === "now" ? "solid" : "light"} color={openMode === "now" ? "primary" : "default"} className="font-semibold" onPress={() => { setOpenMode("now"); setDraft((current: any) => ({ ...current, opensAt: "", closesAt: "", deliveryDate: "" })); clearCreateFieldError("opensAt"); clearCreateFieldError("closesAt"); clearCreateFieldError("deliveryDate"); }}>Open now</Button>
-                    <Button type="button" size="sm" variant={openMode === "scheduled" ? "solid" : "light"} color={openMode === "scheduled" ? "primary" : "default"} className="font-semibold" onPress={() => { setOpenMode("scheduled"); setDraft((current: any) => ({ ...current, opensAt: "", closesAt: "", deliveryDate: "" })); }}>Schedule for later</Button>
+                    <Button type="button" size="sm" variant={openMode === "now" ? "solid" : "light"} color={openMode === "now" ? "primary" : "default"} className="font-semibold" onPress={() => { setOpenMode("now"); clearCreateFieldError("opensAt"); }}>Open now</Button>
+                    <Button type="button" size="sm" variant={openMode === "scheduled" ? "solid" : "light"} color={openMode === "scheduled" ? "primary" : "default"} className="font-semibold" onPress={() => setOpenMode("scheduled")}>Schedule for later</Button>
                   </div>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {openMode === "scheduled" ? <Input
+                  {openMode === "scheduled" ? <RequirementDatePicker
                     id="buying-request-opensAt"
-                    type="datetime-local"
-                    label="Opening time"
+                    label="Opening date and time"
+                    labelPlacement="outside"
                     variant="bordered"
                     isRequired
-                    min={localDateTimeValue(new Date())}
-                    value={draft.opensAt}
-                    onValueChange={(val) => { setDraft((prev: any) => ({ ...prev, opensAt: val, closesAt: "", deliveryDate: "" })); clearCreateFieldError("opensAt"); clearCreateFieldError("closesAt"); clearCreateFieldError("deliveryDate"); }}
-                    classNames={themeField}
+                    granularity="minute"
+                    minValue={parseDateTime(localDateTimeValue(new Date()))}
+                    value={draft.opensAt ? parseDateTime(draft.opensAt) : null}
+                    onChange={(value) => { setDraft((prev: any) => ({ ...prev, opensAt: value?.toString().slice(0, 16) || "" })); clearCreateFieldError("opensAt"); }}
                     isInvalid={Boolean(createErrors.opensAt)}
                     errorMessage={createErrors.opensAt}
-                    startContent={<FiClock className="shrink-0 text-default-400 text-sm" />}
                   /> : <div className="flex min-h-12 items-center gap-3 rounded-xl border border-success-300/50 bg-success-50 px-4 text-sm dark:bg-success-500/10">
                     <span className="grid size-8 place-items-center rounded-full bg-success-100 text-success-600 dark:bg-success-500/20"><FiClock /></span>
                     <div><p className="font-semibold text-success-700 dark:text-success-400">Starts immediately</p><p className="text-xs text-default-500">Opening time is set when you submit.</p></div>
                   </div>}
-                  <Input
+                  <RequirementDatePicker
                     id="buying-request-closesAt"
-                    type="datetime-local"
-                    label="Closing time"
+                    label="Closing date and time"
+                    labelPlacement="outside"
                     variant="bordered"
                     isRequired
-                    min={openMode === "scheduled" && draft.opensAt ? draft.opensAt : localDateTimeValue(new Date())}
-                    value={draft.closesAt}
-                    onValueChange={(val) => { setDraft((prev: any) => ({ ...prev, closesAt: val, deliveryDate: "" })); clearCreateFieldError("closesAt"); clearCreateFieldError("deliveryDate"); }}
-                    classNames={themeField}
+                    granularity="minute"
+                    minValue={parseDateTime((openMode === "scheduled" && draft.opensAt) || localDateTimeValue(new Date()))}
+                    value={draft.closesAt ? parseDateTime(draft.closesAt) : null}
+                    onChange={(value) => { setDraft((prev: any) => ({ ...prev, closesAt: value?.toString().slice(0, 16) || "" })); clearCreateFieldError("closesAt"); }}
                     isInvalid={Boolean(createErrors.closesAt)}
                     errorMessage={createErrors.closesAt}
-                    startContent={<FiClock className="shrink-0 text-default-400 text-sm" />}
                   />
                   </div>
                 </section>
@@ -1024,32 +1043,41 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
                     <p className="text-xs text-default-500">Delivery must be scheduled after bidding has closed.</p>
                   </div>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <Input
+                  <RequirementDatePicker
                     id="buying-request-deliveryDate"
-                    type="date"
                     label="Delivery date"
+                    labelPlacement="outside"
                     variant="bordered"
                     isRequired
-                    min={nextLocalDate(draft.closesAt)}
-                    value={draft.deliveryDate}
-                    onValueChange={(val) => { setDraft((prev: any) => ({ ...prev, deliveryDate: val })); clearCreateFieldError("deliveryDate"); }}
-                    classNames={themeField}
+                    showMonthAndYearPickers
+                    minValue={draft.closesAt ? parseDate(nextLocalDate(draft.closesAt)) : undefined}
+                    value={draft.deliveryDate ? parseDate(draft.deliveryDate) : null}
+                    onChange={(value) => { setDraft((prev: any) => ({ ...prev, deliveryDate: value?.toString().slice(0, 10) || "" })); clearCreateFieldError("deliveryDate"); }}
                     isInvalid={Boolean(createErrors.deliveryDate)}
                     errorMessage={createErrors.deliveryDate}
-                    startContent={<FiCalendar className="shrink-0 text-default-400 text-sm" />}
                   />
-                  <Input
-                    label="Delivery location"
-                    placeholder="City, State or Warehouse"
-                    variant="bordered"
-                    value={draft.deliveryLocation}
-                    onValueChange={(val) => setDraft((prev: any) => ({ ...prev, deliveryLocation: val }))}
-                    classNames={themeField}
+                  <Input id="buying-request-deliveryPin" label="Delivery PIN code" placeholder="e.g. 400001"
+                    variant="bordered" inputMode="numeric" maxLength={6} value={deliveryPin}
+                    description="Optional. You can enter a PIN or select a point on the map."
+                    onValueChange={(value) => { setDeliveryPin(value); clearCreateFieldError("deliveryPin"); }}
+                    isInvalid={Boolean(createErrors.deliveryPin)} errorMessage={createErrors.deliveryPin}
                     startContent={<FiMapPin className="shrink-0 text-default-400 text-sm" />}
                   />
+                  <div className="md:col-span-2">
+                    <LocationSelector value={location} countryCode="IN" height={250} label="Find a delivery point"
+                      searchHint={/^[1-9][0-9]{5}$/.test(deliveryPin) && !location ? deliveryPin : undefined}
+                      onClear={() => setLocation(null)}
+                      onChange={(point) => {
+                        setLocation(point);
+                        if (!deliveryPin.trim() && /^[1-9][0-9]{5}$/.test(point.postalCode)) setDeliveryPin(point.postalCode);
+                      }}
+                    />
+                  </div>
                   <Textarea
                     id="buying-request-specifications"
                     label="Specifications & Terms"
+                    isRequired
+                    maxLength={2000}
                     placeholder="Specify grading standards, moisture limits, packaging, or special inspection terms..."
                     variant="bordered"
                     minRows={3}
@@ -1072,11 +1100,11 @@ export default function ProductBiddingWorkspace({ fixedMode = "seller", openCrea
                   type="submit"
                   color="primary"
                   isLoading={create.isPending}
-                  isDisabled={create.isPending || (isAdmin && (!buyerCompany || !buyerContact))}
+                  isDisabled={create.isPending}
                   className="font-bold"
                   startContent={!create.isPending && <FiPlus />}
                 >
-                  {openMode === "now" ? "Open purchase request" : "Schedule purchase request"}
+                  {create.isPending ? "Submitting…" : openMode === "now" ? "Open purchase request" : "Schedule purchase request"}
                 </Button>
               </ModalFooter>
             </form>

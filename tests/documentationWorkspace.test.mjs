@@ -15,7 +15,7 @@ test("documentation provides one workspace and legacy redirects", () => {
   const workspaceUi = read("src/components/dashboard/Documentation/DocumentationUI.tsx");
   assert.match(workspaceUi, /Overview/);
   assert.match(workspaceUi, /Library/);
-  assert.match(workspace, /Create or upload/);
+  assert.match(workspace, /Create document/);
   assert.match(workspace, /Requirements/);
   assert.match(workspaceUi, /Recipients/);
   assert.match(read("src/app/dashboard/documents/page.tsx"), /redirect\("\/dashboard\/documentation"\)/);
@@ -76,20 +76,20 @@ test("quotation owners can record external decisions and create an invoice after
   assert.match(detail, /doc\.convertedInvoice\.route/);
 });
 
-test("uploaded documents require an extraction review before completion", () => {
+test("Documentation pauses uploads while keeping invoice creation available", () => {
   const workspace = read("src/app/dashboard/documentation/page.tsx");
-  const workspaceUi = read("src/components/dashboard/Documentation/DocumentationUI.tsx");
-  assert.match(workspace, /Confirm review and keep as draft/);
-  assert.match(workspace, /REVIEW_REQUIRED/);
-  assert.match(workspaceUi, /application\/pdf,image\/png,image\/jpeg/);
+  assert.match(workspace, /Upload existing document/);
+  assert.match(workspace, /Coming soon/);
+  assert.doesNotMatch(workspace, /FileDropzone|tradeDocuments\.upload|Upload and extract/);
+  assert.match(workspace, /useState\("INVOICE"\)/);
+  assert.match(workspace, /Open guided creator/);
 });
 
-test("document upload collects and submits governed metadata", () => {
+test("published documents are requested from the library independently of drafts", () => {
   const workspace = read("src/app/dashboard/documentation/page.tsx");
-  for (const field of ["selectedTemplateId", "issueDate", "customerId", "orderId", "notes"]) assert.match(workspace, new RegExp(`body\\.append\\(\"${field}\"`));
-  assert.match(workspace, /Published template/);
-  assert.match(workspace, /Recipient \/ customer/);
-  assert.match(workspace, /upload\.isError \? "danger" : "success"/);
+  assert.match(workspace, /navigate\("library", \{ status: "PUBLISHED" \}\)/);
+  assert.match(workspace, /\{ status \} : \{\}/);
+  assert.match(workspace, /No published documents found/);
 });
 
 test("operators receive an assigned-company documentation workspace", () => {
@@ -99,15 +99,12 @@ test("operators receive an assigned-company documentation workspace", () => {
   assert.match(workspace, /isOperator = role === "operator" \|\| role === "team"/);
   assert.match(workspace, /apiRoutes\.tradeDocuments\.companies/);
   assert.match(workspace, /All assigned companies/);
-  assert.match(workspace, /actualIsAdmin \|\| !isAssociate/);
   assert.match(detail, /\["associate", "operator", "team"\]\.includes\(role\)/);
   assert.match(routes, /TRADE_DOCUMENT}\/companies/);
 });
 
-test("continue preserves workflow state and preview failures remain actionable", () => {
-  const workspace = read("src/app/dashboard/documentation/page.tsx");
+test("preview failures remain actionable", () => {
   const detail = read("src/app/dashboard/documentation/[id]/page.tsx");
-  assert.match(workspace, /navigate\("create", \{ mode \}, false\)/);
   assert.match(detail, /empty or invalid preview/);
   assert.match(detail, /previewError\?\.response\?\.data\?\.message/);
   assert.match(detail, /Template changed and the preview was refreshed/);
@@ -132,17 +129,13 @@ test("document library filters wrap within their panel without clipping sort", (
   assert.doesNotMatch(workspace, /xl:grid-cols-\[minmax\(2(?:60|80)px,2fr\)_repeat/);
 });
 
-test("creation workflows are compact, URL-backed, and immediately actionable", () => {
+test("the create view offers the guided creator and external order workflows", () => {
   const workspace = read("src/app/dashboard/documentation/page.tsx");
-  assert.match(workspace, /type CreateMode = "create" \| "upload"/);
-  assert.match(workspace, /params\.get\("mode"\)/);
-  assert.match(workspace, /role="tablist"/);
+  assert.match(workspace, /navigate\("create"\)/);
   assert.match(workspace, /Create from OBAOL/);
-  assert.match(workspace, /Upload existing document/);
   assert.match(workspace, /documentation-create-workflow/);
   assert.match(workspace, /Open guided creator/);
-  assert.match(workspace, /Upload and extract/);
-  assert.doesNotMatch(workspace, /Start upload/);
+  assert.match(workspace, /Start external order/);
 });
 
 test("document detail shows lifecycle status in the header", () => {
@@ -151,7 +144,7 @@ test("document detail shows lifecycle status in the header", () => {
   assert.doesNotMatch(detail, /<LifecycleTracker/);
   assert.match(detail, /DashboardStatusBadge/);
   assert.match(detail, /Structured data/);
-  assert.match(detail, /Secure recipient invitation/);
+  assert.match(detail, /secure review link for linked OBAOL recipients/);
 });
 
 test("document creator is canonical, guided, and preserves the legacy URL", () => {

@@ -8,7 +8,6 @@ import {
 } from "react-icons/fi";
 import { DashboardPanel, DashboardStatusBadge } from "@/components/dashboard/DashboardUI";
 import { DOCUMENT_CATEGORIES, DOCUMENT_LABELS } from "./documentCatalog";
-import SharedFileDropzone from "@/components/ui/FileDropzone";
 import AppCombobox from "@/components/ui/AppCombobox";
 
 export type DocumentationView = "overview" | "library" | "create" | "requirements" | "recipients" | "configuration";
@@ -17,7 +16,7 @@ export type LibraryDisplay = "table" | "cards";
 export const DOCUMENTATION_VIEWS: Array<{ key: DocumentationView; label: string }> = [
   { key: "overview", label: "Overview" },
   { key: "library", label: "Library" },
-  { key: "create", label: "Create or upload" },
+  { key: "create", label: "Create document" },
   { key: "requirements", label: "Requirements" },
   { key: "recipients", label: "Recipients" },
   { key: "configuration", label: "Configuration" },
@@ -51,7 +50,7 @@ export function StatusBadge({ value, verification = false }: { value?: string; v
   const normalized = String(value || (verification ? "PENDING" : "UNKNOWN")).toUpperCase();
   const tone = normalized === "VERIFIED" || normalized === "ACCEPTED" || normalized === "COMPLETED" ? "success"
     : normalized === "REJECTED" || normalized === "FAILED" || normalized === "CANCELLED" ? "danger"
-      : normalized === "SENT" || normalized === "PROCESSING" ? "brand"
+      : normalized === "SENT" || normalized === "PUBLISHED" || normalized === "PROCESSING" ? "brand"
         : normalized === "PENDING" || normalized === "REVIEW_REQUIRED" || normalized === "QUEUED" ? "warning" : "neutral";
   return <DashboardStatusBadge tone={tone}>{humanize(normalized)}</DashboardStatusBadge>;
 }
@@ -107,24 +106,10 @@ export function SelectField({ label, value, onChange, children }: { label: strin
   return <div className="min-w-0"><AppCombobox label={label} value={value || null} onChange={next => onChange(next || "")} options={options} /></div>;
 }
 
-export function FileDropzone({ file, onFile }: { file: File | null; onFile: (file: File | null) => void }) {
-  return <SharedFileDropzone label="Document file" file={file} onChange={onFile} accept="application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg" maxSizeMb={15} required helperText="PDF, PNG, or JPEG. Uploaded documents require extraction review." />;
-}
-
-export function ProgressTimeline({ status }: { status?: string }) {
-  const normalized = String(status || "QUEUED").toUpperCase();
-  const steps = ["UPLOADING", "QUEUED", "PROCESSING", "REVIEW_REQUIRED", "COMPLETED"];
-  const current = normalized === "FAILED" ? 3 : Math.max(steps.indexOf(normalized), 1);
-  return <ol className="grid gap-2 sm:grid-cols-5" aria-label="Extraction progress">{steps.map((step, index) => {
-    const done = index < current || normalized === "COMPLETED", active = index === current && normalized !== "COMPLETED";
-    return <li key={step} className={join("rounded-xl border p-3 text-xs", done && "border-success-500/30 bg-success-500/5", active && "border-obaol-500 bg-obaol-500/10", !done && !active && "border-[var(--db-border-subtle)] db-inset")}><span className="flex items-center gap-2 font-semibold">{done ? <FiCheckCircle className="text-success-500" /> : active ? <FiClock className="text-obaol-600" /> : <span className="h-2 w-2 rounded-full bg-default-300" />}{humanize(step)}</span></li>;
-  })}</ol>;
-}
-
 export function InlineNotice({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "warning" | "danger" | "success" }) {
   return <div role={tone === "danger" ? "alert" : "status"} className={join("flex gap-3 rounded-xl border p-3 text-sm", tone === "neutral" && "border-[var(--db-border-subtle)] db-inset", tone === "warning" && "border-warning-500/30 bg-warning-500/10", tone === "danger" && "border-danger-500/30 bg-danger-500/10 text-danger-600", tone === "success" && "border-success-500/30 bg-success-500/10")}><FiAlertCircle className="mt-0.5 shrink-0" />{children}</div>;
 }
 
 export function DocumentCard({ doc }: { doc: any }) {
-  return <DashboardPanel className="group flex h-full flex-col overflow-hidden p-5 transition-all hover:-translate-y-0.5 hover:border-obaol-500/40 hover:shadow-md"><div className="flex items-start justify-between gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl border border-obaol-500/20 bg-obaol-500/10 text-obaol-700 dark:text-obaol-300"><FiFileText /></span><StatusBadge value={doc.status} /></div><Link href={`/dashboard/documentation/${doc._id}`} className="mt-4 truncate text-base font-bold text-foreground outline-none transition hover:text-obaol-700 focus-visible:text-obaol-700">{doc.documentNumber || "Untitled document"}</Link><p className="mt-1 text-xs db-muted">{documentLabel(doc.type)} · {categoryForType(doc.type)}</p><p className="mt-4 line-clamp-2 text-sm">{doc.seller?.name || "Unknown seller"} <span className="db-muted">→</span> {doc.buyer?.name || "Unknown buyer"}</p><div className="mt-auto flex items-center justify-between gap-3 pt-5"><StatusBadge value={doc.verifiedStatus} verification /><span className="text-xs db-muted">{formatDate(doc.updatedAt || doc.createdAt)}</span></div></DashboardPanel>;
+  return <DashboardPanel className="group flex h-full flex-col overflow-hidden p-5 transition-all hover:-translate-y-0.5 hover:border-obaol-500/40 hover:shadow-md"><div className="flex items-start justify-between gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl border border-obaol-500/20 bg-obaol-500/10 text-obaol-700 dark:text-obaol-300"><FiFileText /></span><StatusBadge value={doc.status === "SENT" ? "PUBLISHED" : doc.status} /></div><Link href={`/dashboard/documentation/${doc._id}`} className="mt-4 truncate text-base font-bold text-foreground outline-none transition hover:text-obaol-700 focus-visible:text-obaol-700">{doc.documentNumber || "Untitled document"}</Link><p className="mt-1 text-xs db-muted">{documentLabel(doc.type)} · {categoryForType(doc.type)}</p><p className="mt-4 line-clamp-2 text-sm">{doc.seller?.name || "Unknown seller"} <span className="db-muted">→</span> {doc.buyer?.name || "Unknown buyer"}</p><div className="mt-auto flex items-center justify-between gap-3 pt-5"><StatusBadge value={doc.verifiedStatus} verification /><span className="text-xs db-muted">{formatDate(doc.updatedAt || doc.createdAt)}</span></div></DashboardPanel>;
 }

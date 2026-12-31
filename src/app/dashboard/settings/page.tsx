@@ -47,8 +47,8 @@ const settingsLinks = [
     associateOnly: false,
   },
   {
-    title: "Mail Connection",
-    description: "Connect your company Gmail or Outlook mailbox to send quotations and documents directly from OBAOL.",
+    title: "Document email",
+    description: "See how OBAOL sends issued documents on your company’s behalf.",
     href: "/dashboard/settings/mail",
     icon: FiMail,
     associateOnly: true,

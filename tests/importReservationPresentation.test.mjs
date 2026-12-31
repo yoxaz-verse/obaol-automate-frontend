@@ -34,7 +34,6 @@ test("reservation presentation handles legacy and missing values safely", () => 
 
 test("import reservation workspace exposes lifecycle actions and an opportunity empty state", () => {
   const source = readFileSync("src/app/dashboard/imports/page.tsx", "utf8");
-  const globalStyles = readFileSync("src/app/globals.css", "utf8");
   assert.match(source, /status === "PENDING"/);
   assert.match(source, /status === "APPROVED" \|\| status === "ACCEPTED"/);
   assert.match(source, /status === "LOCKED"/);
@@ -45,7 +44,5 @@ test("import reservation workspace exposes lifecycle actions and an opportunity 
   assert.match(source, /Reserved Quantity/);
   assert.match(source, /Expected Arrival/);
   assert.match(source, /Requested On/);
-  assert.match(source, /base: "import-workspace-tabs"/);
-  assert.match(globalStyles, /\.import-workspace-tabs \[role="tab"\].*focus-visible/);
-  assert.match(globalStyles, /box-shadow: inset 0 0 0 2px rgba\(207, 152, 60, 0\.72\) !important/);
+  assert.doesNotMatch(source, /<Tabs\b|<Tab\b|import-workspace-tabs/);
 });

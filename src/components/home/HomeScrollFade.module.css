@@ -1,5 +1,15 @@
 @media (prefers-reduced-motion: no-preference) {
-  .main > section > :is(:global(.public-layout-container), :global(.public-container)):not(:focus-within) {
-    opacity: var(--home-section-opacity, 1);
+  .revealed {
+    animation: homeScrollFade 450ms ease-out;
+  }
+}
+
+@keyframes homeScrollFade {
+  from {
+    opacity: 0.65;
+  }
+
+  to {
+    opacity: 1;
   }
 }

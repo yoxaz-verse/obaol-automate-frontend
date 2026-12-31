@@ -1,5 +1,11 @@
 import { featureFlags } from "../config/featureFlags.ts";
 
+export const getPausedPartnerService = (path: string) => {
+  if (/^\/dashboard\/financial-partners(?:\/|$)/.test(path)) return "Finance & Advisory";
+  if (/^\/dashboard\/insurance-partners(?:\/|$)/.test(path)) return "Insurance";
+  return null;
+};
+
 export type DashboardRole = "admin" | "associate" | "operator" | "team" | "customer-support";
 export type DashboardSection =
   | "Overview"

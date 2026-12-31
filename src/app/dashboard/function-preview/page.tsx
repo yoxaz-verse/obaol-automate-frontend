@@ -26,8 +26,8 @@ export default function FunctionPreviewPage() {
   const { user } = useContext(AuthContext);
   const client = useQueryClient();
   const isAdmin = String(user?.role || "").toLowerCase() === "admin";
-  const [companyId, setCompanyId] = useState("");
-  const [companyName, setCompanyName] = useState("");
+  const [selectedCompany, setSelectedCompany] = useState<{ _id: string; name: string } | null>(null);
+  const companyId = selectedCompany?._id;
   const [perspective, setPerspective] = useState<Perspective>("provided");
   const [search, setSearch] = useState("");
   const [providedIds, setProvidedIds] = useState<string[]>([]);
@@ -115,7 +115,7 @@ export default function FunctionPreviewPage() {
         client.invalidateQueries({ queryKey: ["dashboard"] }),
         client.invalidateQueries({ queryKey: ["companies"] }),
       ]);
-      showToastMessage({ type: "success", message: `${companyName || "Company"} dashboard functions updated.`, position: "top-right" });
+      showToastMessage({ type: "success", message: `${selectedCompany?.name || "Company"} dashboard functions updated.`, position: "top-right" });
     },
     onError: (error: any) => showToastMessage({ type: "error", message: error?.response?.data?.message || "Unable to update company functions.", position: "top-right" }),
   });
@@ -124,7 +124,19 @@ export default function FunctionPreviewPage() {
 
   return <div className="space-y-6">
     <PageHeader variant="plain" title="Dashboard function configuration" description="Select a company, configure its functions, and preview the exact cards shown on its dashboard." />
-    <Card className="rounded-2xl border border-default-200 shadow-sm"><CardBody className="gap-3 p-5"><label className="text-sm font-bold">Company</label><CompanySearch defaultSelected={companyId || null} onSelect={(id) => { setCompanyId(id || ""); setCompanyName(""); setDirty(false); }} onSelectCompany={(row) => setCompanyName(row?.name || "")} /><p className="text-xs text-default-500">Changes apply immediately to the selected company after you save.</p></CardBody></Card>
+    <Card className="rounded-2xl border border-default-200 shadow-sm">
+      <CardBody className="gap-3 p-5">
+        <label className="text-sm font-bold">Company</label>
+        <CompanySearch
+          isDisabled={save.isPending}
+          onSelectCompany={(row) => {
+            setSelectedCompany(row);
+            setDirty(false);
+          }}
+        />
+        <p className="text-xs text-default-500">Changes apply immediately to the selected company after you save.</p>
+      </CardBody>
+    </Card>
     {!companyId ? <EmptyState title="Select a company" message="Search for the company whose dashboard functions you want to configure." /> : companyQuery.isLoading || functionsQuery.isLoading ? <LoadingState title="Loading company functions" /> : companyQuery.isError || functionsQuery.isError ? <ErrorState title="Configuration could not be loaded" message="Try loading the selected company again." onRetry={() => { companyQuery.refetch(); functionsQuery.refetch(); }} /> : <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="tablist" aria-label="Function perspective" className="grid w-full grid-cols-2 rounded-xl border border-default-200 bg-default-100 p-1 sm:inline-flex sm:w-auto">{(["provided", "sought"] as Perspective[]).map((key) => <Button key={key} role="tab" aria-selected={perspective === key} variant="light" className={`min-w-0 sm:min-w-20 ${perspective === key ? "bg-obaol-500 font-bold text-obaol-950" : ""}`} onPress={() => setPerspective(key)}>{key === "provided" ? "Providing" : "Seeking"}</Button>)}</div>

@@ -17,6 +17,7 @@ import { DashboardEmptyState, DashboardField, DashboardPage, DashboardPanel, Das
 import { DocumentationButton, InlineNotice, StatusBadge, documentationActionClass, documentLabel, formatDate, formatDateTime, humanize, join } from "@/components/dashboard/Documentation/DocumentationUI";
 import { formatDocumentMoney } from "@/components/dashboard/Documentation/documentMoney";
 import { featureFlags } from "@/config/featureFlags";
+import { InvoicePayments } from "@/components/dashboard/Documentation/InvoicePayments";
 import { freshAuthorization } from "@/utils/freshAuthorization";
 
 type Tab = "preview" | "data" | "original" | "activity" | "revisions" | "sharing";
@@ -34,8 +35,20 @@ export default function DocumentationDetail() {
   const revisions = useQuery({ queryKey: ["documentation-revisions", key], queryFn: async () => (await getData(`${apiRoutes.tradeDocuments.getOne(key)}/revisions`)).data.data || [], enabled: Boolean(key) && canOwn });
   const doc = query.data;
   const isDraft = isDraftStatus(doc?.status);
+  const canEditCompanyDocument = role === "associate"
+    ? Boolean(user?.companyRole !== "VIEWER" && doc?.ownerCompanyId && String(doc.ownerCompanyId) === String(user?.associateCompanyId || user?.companyApproval?.companyId || ""))
+    : canOwn;
+  const acceptedQuotation = doc?.type === "QUOTATION" && doc.status === "ACCEPTED";
+  const publishedProforma = doc?.type === "PROFORMA_INVOICE" && doc.status === "SENT";
+  const canCreateInvoice = (canEditCompanyDocument || role === "admin") && (acceptedQuotation || publishedProforma);
   const templates = useQuery({ queryKey: ["documentation-templates", doc?.type, doc?.ownerCompanyId], queryFn: async () => (await getData(apiRoutes.documentTemplates.available, { documentType: doc.type, ...(doc.ownerCompanyId ? { companyId: doc.ownerCompanyId } : {}) })).data.data || [], enabled: Boolean(doc?.type) });
   const conversions = useQuery({ queryKey: ["document-conversion-rules", doc?.type, doc?.status], queryFn: async () => (await getData(apiRoutes.documentConversionRules.list, { sourceType: doc.type, status: doc.status })).data.data || [], enabled: Boolean(doc?.type && doc?.status && canConvert) });
+  const availableConversions = canEditCompanyDocument || role === "admin"
+    ? (conversions.data || []).filter((rule: any) => rule.isActive !== false &&
+      (rule.targetKind !== "ORDER" || doc?.orderId || doc?.enquiryId) &&
+      !(canCreateInvoice && rule.targetKind === "DOCUMENT" && rule.targetDocumentType === "INVOICE"))
+    : [];
+  const linkedInvoice = doc?.convertedInvoice || doc?.relatedDocuments?.find((related: any) => related.relationship === "DERIVED" && related.type === "INVOICE");
   const rendered = useQuery({ queryKey: ["documentation-render", key, doc?.selectedTemplateId, doc?.selectedTemplateVersion], queryFn: async () => { const response = await instance.get(apiRoutes.tradeDocuments.render(key), { responseType: "text", headers: { "Cache-Control": "no-cache, no-store, must-revalidate", Pragma: "no-cache", Expires: "0" } }); const value = String(response.data || ""); if (!value.trim() || !/<(?:!doctype|html|body|main|section|div)\b/i.test(value)) throw new Error("The renderer returned an empty or invalid preview."); return value; }, enabled: Boolean(key && doc), retry: 1 });
   const deliveries = useQuery({ queryKey: ["document-email-deliveries", key], queryFn: async () => (await getData(apiRoutes.tradeDocuments.emailDeliveries(key))).data.data || [], enabled: Boolean(key && canOwn && doc && !isDraft) });
   const whatsappConnection = useQuery({ queryKey: ["company-whatsapp-connection"], queryFn: async () => (await getData(apiRoutes.whatsapp.status)).data.data, enabled: Boolean(canOwn && featureFlags.associateWhatsappIntegration) });
@@ -53,10 +66,20 @@ export default function DocumentationDetail() {
     }
     const result = await postData(`${apiRoutes.tradeDocuments.getOne(key)}/${name}`, body);
     if (name === "issue" && result.data?.data) client.setQueryData(["documentation-document", key], result.data.data);
+    if (name === "to-invoice") {
+      void refreshDocumentViews();
+      router.push(`/dashboard/documentation/${result.data.data._id}`);
+      return;
+    }
     await refreshDocumentViews();
     if (name === "issue") { setIssueOpen(false); setNotice(body.signatureId ? "Document published with the selected signature. Share it with an authorized OBAOL recipient when ready." : "Document published without a signature. Share it with an authorized OBAOL recipient when ready."); }
-    if (["revise", "to-invoice"].includes(name)) router.push(`/dashboard/documentation/${result.data.data._id}`);
+    if (name === "revise") router.push(`/dashboard/documentation/${result.data.data._id}`);
   } catch (e: any) { setError(e?.response?.data?.message || e?.message || "Action failed."); } finally { setBusyAction(null); } }
+  async function recordPayment(payment: { amount: number; paidAt?: string; reference: string; requestId: string }) {
+    const response = await postData(`${apiRoutes.tradeDocuments.getOne(key)}/payments`, payment);
+    client.setQueryData(["documentation-document", key], (current: typeof doc) => current ? { ...current, ...response.data.data } : response.data.data);
+    void refreshDocumentViews();
+  }
   async function recordExternalDecision(value: { decision: "ACCEPTED" | "REJECTED"; reference?: string; notes?: string }) { if (busyAction) return; setBusyAction("decision"); setError(""); setNotice(""); try { await postData(`${apiRoutes.tradeDocuments.getOne(key)}/decision`, value); await refreshDocumentViews(); setDecisionOpen(false); setNotice(value.decision === "ACCEPTED" ? "External acceptance recorded. The quotation can now be converted." : "External rejection recorded."); } catch (e: any) { setError(e?.response?.data?.message || "The external decision could not be recorded."); throw e; } finally { setBusyAction(null); } }
   async function executeConversion(rule: any, conversionOrder?: any) { if (busyAction) return; setBusyAction(`convert:${rule._id}`); setError(""); setNotice(""); try { const response = await postData(apiRoutes.documentConversionRules.convert(key, rule._id), conversionOrder ? { conversionOrder } : {}); await refreshDocumentViews(); setConversionRule(null); if (response.data.targetKind === "ORDER") router.push(response.data.route || `/dashboard/orders/${response.data.data._id}`); else router.push(`/dashboard/documentation/${response.data.data._id}`); } catch (e: any) { setError(e?.response?.data?.message || "Conversion could not be completed."); } finally { setBusyAction(null); } }
   function convert(rule: any) { if (rule.targetKind === "ORDER") setConversionRule(rule); else if (rule.requiresConfirmation === false || window.confirm(`${rule.name}? The source document will remain unchanged.`)) executeConversion(rule); }
@@ -112,19 +135,22 @@ export default function DocumentationDetail() {
     {doc.authorityLabel === "OBAOL draft" && <InlineNotice tone="warning">Draft — not carrier issued. Upload the carrier-issued original before verification.</InlineNotice>}
     {canOwn && doc.type === "QUOTATION" && doc.status === "SENT" && <div className="dashboard-panel flex flex-wrap items-center gap-3 p-3"><div className="mr-auto"><p className="text-sm font-bold">Decision received outside OBAOL?</p><p className="text-xs db-muted">Record the recipient&apos;s response and keep the issued quotation unchanged.</p></div><DocumentationButton size="sm" variant="secondary" disabled={Boolean(busyAction)} onClick={() => setDecisionOpen(true)}><FiCheck /> Record external decision</DocumentationButton></div>}
     {canVerify && doc.sourceMode === "UPLOADED" && <div className="dashboard-panel flex flex-wrap gap-2 p-3"><span className="mr-2 self-center text-xs font-bold tracking-wide db-muted">Verification</span><button disabled={Boolean(busyAction)} onClick={() => verify("VERIFIED")} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-success-500 px-4 text-sm font-bold text-white"><FiShield /> Verify upload</button><button disabled={Boolean(busyAction)} onClick={() => verify("REJECTED")} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-danger-500 px-4 text-sm font-bold text-danger-600"><FiXCircle /> Reject</button></div>}
-    {doc.type === "QUOTATION" && doc.status === "ACCEPTED" && <DashboardPanel className="border-success-500/30 bg-success-500/5 p-5">
-      <DashboardSectionHeader title="Ready to continue" description="This quotation has been accepted. Create the next linked document or continue into the configured operational order flow." />
-      {canConvert ? <div className="mt-4 flex flex-wrap gap-2">
-        {doc.convertedOrder && <Link href={doc.convertedOrder.route} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-success-600 px-5 text-sm font-bold text-success-700">Open order <FiArrowRight /></Link>}
-        {conversions.data?.map((rule: any) => <button key={rule._id} disabled={Boolean(busyAction)} onClick={() => convert(rule)} className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-xl border border-[var(--db-border)] px-5 text-left text-sm font-bold leading-5 disabled:opacity-50"><FiArrowRight className="shrink-0" />{busyAction === `convert:${rule._id}` ? "Converting…" : rule.name}</button>)}
-      </div> : <div className="mt-4"><InlineNotice>The quotation owner or an administrator can review available conversions.</InlineNotice></div>}
-      {canConvert && conversions.isLoading && <div className="mt-4"><LoadingState compact title="Loading order actions" /></div>}
-      {canConvert && !conversions.isLoading && !doc.convertedOrder && !conversions.data?.length && <div className="mt-4"><InlineNotice tone="warning">No active order conversion rule matches this quotation. {role === "admin" ? <Link className="font-bold underline" href="/dashboard/documentation-conversions">Open Conversion Configuration</Link> : "Ask an administrator to configure the order action."}</InlineNotice></div>}
+    {(canCreateInvoice || availableConversions.length > 0 || doc.convertedOrder) && <DashboardPanel className="p-4">
+      <DashboardSectionHeader title={acceptedQuotation ? "Continue from quotation" : "Create linked document"} />
+      <div className="mt-3 flex flex-wrap gap-2">
+        {canCreateInvoice && <DocumentationButton size="sm" variant="primary" className="app-button--primary" disabled={Boolean(busyAction)} onClick={() => linkedInvoice?.route ? router.push(linkedInvoice.route) : action("to-invoice")}>
+          {busyAction === "to-invoice" ? "Opening invoice…" : linkedInvoice ? "Open invoice" : "Create invoice"} <FiArrowRight aria-hidden="true" />
+        </DocumentationButton>}
+        {availableConversions.map((rule: any) => (
+          <DocumentationButton key={rule._id} size="sm" disabled={Boolean(busyAction)} onClick={() => convert(rule)}>
+            {busyAction === `convert:${rule._id}` ? "Opening…" : acceptedQuotation && rule.targetKind === "DOCUMENT" && rule.targetDocumentType === "PROFORMA_INVOICE" ? "Create proforma invoice" : rule.name} <FiArrowRight aria-hidden="true" />
+          </DocumentationButton>
+        ))}
+        {doc.convertedOrder && <Link href={doc.convertedOrder.route} className={documentationActionClass("secondary", false, "sm")}>Open order <FiArrowRight aria-hidden="true" /></Link>}
+      </div>
+      {canCreateInvoice && conversions.isError && <p className="mt-2 text-sm db-muted">Other conversion choices could not be loaded. <button type="button" className="font-bold underline" onClick={() => void conversions.refetch()}>Try again</button></p>}
     </DashboardPanel>}
-    {!(doc.type === "QUOTATION" && doc.status === "ACCEPTED") && canConvert && !conversions.isLoading && Boolean(conversions.data?.length) && <DashboardPanel className="p-5">
-      <DashboardSectionHeader title="Create linked document" description="Continue this documentation chain without changing the published source document." />
-      <div className="mt-4 flex flex-wrap gap-2">{conversions.data?.map((rule: any) => <button key={rule._id} disabled={Boolean(busyAction)} onClick={() => convert(rule)} className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-xl border border-[var(--db-border)] px-5 text-left text-sm font-bold leading-5 disabled:opacity-50"><FiArrowRight className="shrink-0" />{busyAction === `convert:${rule._id}` ? "Creating…" : rule.name}</button>)}</div>
-    </DashboardPanel>}
+    {doc.type === "INVOICE" && !isDraft && <InvoicePayments key={key} invoice={doc} canRecord={canEditCompanyDocument && ["SENT", "ACCEPTED", "REJECTED"].includes(doc.status)} onRecord={recordPayment} />}
     {Boolean(doc.relatedDocuments?.length) && <DashboardPanel className="p-5">
       <DashboardSectionHeader title="Related documents" description="Source and derived documents in this documentation chain." />
       <div className="mt-4 grid gap-3 md:grid-cols-2">{doc.relatedDocuments.map((related: any) => <Link key={`${related.relationship}-${related.id}`} href={related.route} className="rounded-2xl border border-[var(--db-border)] p-4 transition hover:border-obaol-500"><div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wide text-obaol-700">{related.relationship === "SOURCE" ? "Created from" : "Created next"}</p><p className="mt-1 font-bold">{related.documentNumber}</p><p className="mt-1 text-xs db-muted">{documentLabel(related.type)} · Revision {related.revision}</p></div><StatusBadge value={related.status} /></div></Link>)}</div>

@@ -1,44 +1,112 @@
 "use client";
 
-import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { getData } from "@/core/api/apiHandler";
+import { apiRoutes } from "@/core/api/apiRoutes";
+import { extractDependentOptionRows } from "@/utils/dependentOptionContract";
 import { Button, Chip, Progress } from "@nextui-org/react";
 import dayjs from "dayjs";
-import { FiArrowRight, FiCheck, FiClock, FiPackage } from "react-icons/fi";
+import { FiArrowRight, FiCheck, FiClock, FiMapPin, FiPackage } from "react-icons/fi";
 
 const value = (input: unknown, fallback = "Not specified") => input === null || input === undefined || input === "" ? fallback : String(input);
 const money = (amount: unknown, currency = "INR") => typeof amount === "number"
   ? new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount)
   : "Not specified";
 
-export function OrderOverviewPanel({ order, snapshot }: { order: any; snapshot: any }) {
-  const sourceId = snapshot?.source?.enquiryId || order?.enquiry?._id || order?.enquiry;
+type LocationRef = string | { _id?: string; id?: string; name?: string; label?: string } | null | undefined;
+type RouteEndpoint = { country: LocationRef; state: LocationRef; district: LocationRef; port: LocationRef };
+
+const locationId = (ref: LocationRef) => typeof ref === "string" ? ref.trim() : ref?._id || ref?.id || "";
+const isLocationId = (id: string) => /^[a-f0-9]{24}$/i.test(id);
+
+function locationName(ref: LocationRef, response: unknown) {
+  if (typeof ref === "object" && ref) {
+    const name = ref.name || ref.label;
+    if (name) return name;
+  }
+  const id = locationId(ref);
+  if (!id) return "";
+  const payload = response as { data?: { docs?: unknown; data?: { docs?: unknown } } } | undefined;
+  const rows = extractDependentOptionRows(payload?.data?.data?.docs ?? payload?.data?.docs ?? response);
+  const match = rows.find((row) => [row._id, row.id, row.code, row.loCode].includes(id) && !row.isDeleted);
+  return match?.name || match?.label || (isLocationId(id) ? "" : id);
+}
+
+function OrderRouteEndpoint({ label, endpoint }: { label: "Origin" | "Destination"; endpoint: RouteEndpoint }) {
+  const countryId = locationId(endpoint.country);
+  const stateId = locationId(endpoint.state);
+  const districtStateId = isLocationId(stateId) ? stateId : "";
+  const country = useQuery({
+    queryKey: ["countries"],
+    queryFn: ({ signal }) => getData(apiRoutes.country.getAll, { page: 1, limit: 300 }, { signal }),
+    enabled: Boolean(countryId),
+  });
+  const state = useQuery({
+    queryKey: ["states"],
+    queryFn: ({ signal }) => getData(apiRoutes.state.getAll, { page: 1, limit: 500 }, { signal }),
+    enabled: isLocationId(stateId),
+  });
+  const district = useQuery({
+    queryKey: ["districts", districtStateId],
+    queryFn: ({ signal }) => getData(apiRoutes.district.getAll, {
+      page: 1, limit: districtStateId ? 500 : 2000, ...(districtStateId ? { state: [districtStateId] } : {}),
+    }, { signal }),
+    enabled: isLocationId(locationId(endpoint.district)),
+  });
+  const port = useQuery({
+    queryKey: ["order-route-ports", countryId],
+    queryFn: ({ signal }) => getData(apiRoutes.enquiry.seaPorts, { country: countryId, page: 1, limit: 300 }, { signal }),
+    enabled: isLocationId(locationId(endpoint.port)) || (isLocationId(countryId) && Boolean(locationId(endpoint.port))),
+  });
+  const names = [
+    locationName(endpoint.port, port.data),
+    locationName(endpoint.district, district.data),
+    locationName(endpoint.state, state.data),
+    locationName(endpoint.country, country.data),
+  ].filter(Boolean);
+  const hasReferences = Object.values(endpoint).some(Boolean);
+  const loading = [country, state, district, port].some((query) => query.isLoading);
+
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs font-medium text-default-600">{label}</dt>
+      <dd className="mt-1 break-words text-sm font-semibold text-foreground">
+        {[...new Set(names)].join(", ") || (loading ? "Loading location…" : hasReferences ? "Location unavailable" : "Not specified")}
+      </dd>
+    </div>
+  );
+}
+
+export function OrderOverviewPanel({ order, snapshot, isExternal }: { order: any; snapshot: any; isExternal: boolean }) {
   const product = snapshot?.product || order?.externalProduct || {};
   const commercial = snapshot?.commercial || {};
   const parties = snapshot?.parties || {
     buyer: order?.externalBuyer,
     supplier: order?.externalSeller,
   };
+  const tradeParties = [
+    { label: isExternal ? "Consignee (buyer)" : "Buyer", party: parties.buyer, email: isExternal ? order.externalBuyer?.email : undefined },
+    { label: isExternal ? "Consignor (seller)" : "Supplier", party: parties.supplier, email: isExternal ? order.externalSeller?.email : undefined },
+    { label: "Mediator", party: parties.mediator },
+  ];
   const route = snapshot?.delivery?.executionContext || order?.executionContext || {};
-  const routeLabel = [route.originDistrict || route.originState || route.originCountry, route.destinationDistrict || route.destinationState || route.destinationCountry]
-    .filter(Boolean).join(" → ");
 
   return (
-    <section id="overview" aria-labelledby="order-overview-title" className="space-y-5 scroll-mt-40">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[10px] font-black tracking-[0.2em] text-obaol-500">Finalized commercial record</p>
-          <h2 id="order-overview-title" className="mt-1 text-2xl font-black tracking-tight text-foreground">Deal overview</h2>
-          <p className="mt-1 text-sm text-default-500">Captured at conversion and protected from later enquiry changes.</p>
-        </div>
-        {sourceId && (
-          <Link href={`/dashboard/enquiries/${sourceId}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-divider bg-content1 px-4 text-sm font-bold text-foreground hover:border-obaol-500/50 hover:text-obaol-600">
-            Open source enquiry <FiArrowRight />
-          </Link>
-        )}
-      </div>
+    <section id="overview" aria-labelledby="order-overview-title" className="min-w-0 space-y-4">
+      <h2 id="order-overview-title" className="text-xl font-bold tracking-tight">Deal overview</h2>
+      <section aria-labelledby="order-route-title" className="rounded-xl bg-content1 px-4 py-4 sm:px-5">
+        <h3 id="order-route-title" className="flex items-center gap-2 text-sm font-semibold">
+          <FiMapPin aria-hidden="true" className="text-obaol-500" /> Route
+        </h3>
+        <dl className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
+          <OrderRouteEndpoint label="Origin" endpoint={{ country: route.originCountry, state: route.originState, district: route.originDistrict, port: route.originPort }} />
+          <div aria-hidden="true" className="hidden text-default-500 sm:block"><FiArrowRight /></div>
+          <OrderRouteEndpoint label="Destination" endpoint={{ country: route.destinationCountry, state: route.destinationState, district: route.destinationDistrict, port: route.destinationPort }} />
+        </dl>
+      </section>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className="rounded-3xl border border-divider bg-content1 p-6 xl:col-span-5">
+        <div className="min-w-0 rounded-xl bg-content1 p-4 sm:p-5 xl:col-span-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-[10px] font-black tracking-[0.18em] text-default-400">Product</p>
@@ -47,32 +115,33 @@ export function OrderOverviewPanel({ order, snapshot }: { order: any; snapshot: 
             </div>
             <div className="rounded-2xl bg-obaol-500/10 p-3 text-obaol-600"><FiPackage size={22} /></div>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-4 border-t border-divider pt-5">
+          <div className="mt-4 grid grid-cols-2 gap-4">
             <div><p className="text-xs font-bold text-default-400">Quantity</p><p className="mt-1 font-black text-foreground">{value(product.quantity)} {value(product.unit, "")}</p></div>
             <div><p className="text-xs font-bold text-default-400">Unit rate</p><p className="mt-1 font-black text-foreground">{money(commercial.unitRate, commercial.currency)}</p></div>
             <div className="col-span-2"><p className="text-xs font-bold text-default-400">Agreed order value</p><p className="mt-1 text-2xl font-black text-obaol-600">{money(commercial.totalValue, commercial.currency)}</p></div>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-divider bg-content1 p-6 xl:col-span-4">
+        <div className="min-w-0 rounded-xl bg-content1 p-4 sm:p-5 xl:col-span-4">
           <p className="text-[10px] font-black tracking-[0.18em] text-default-400">Trade parties</p>
           <div className="mt-5 space-y-4">
-            {[['Buyer', parties?.buyer], ['Supplier', parties?.supplier], ['Mediator', parties?.mediator]].filter(([, party]) => party).map(([label, party]: any) => (
-              <div key={label} className="flex items-center justify-between gap-3 border-b border-divider pb-3 last:border-0 last:pb-0">
-                <span className="text-xs font-bold text-default-400">{label}</span>
-                <span className="text-right text-sm font-black text-foreground">{value(party?.name)}</span>
+            {tradeParties.filter(({ party, email }) => party || email).map(({ label, party, email }) => (
+              <div key={label} className="grid gap-1">
+                <span className="text-xs font-bold text-default-500">{label}</span>
+                <span className="break-words text-sm font-semibold text-foreground">{value(party?.name)}</span>
+                {email && <span className="break-words text-xs text-default-600">{email}</span>}
               </div>
             ))}
+            {tradeParties.every(({ party, email }) => !party && !email) && <p className="text-sm text-default-500">No trade parties specified</p>}
           </div>
         </div>
 
-        <div className="rounded-3xl border border-divider bg-content1 p-6 xl:col-span-3">
+        <div className="min-w-0 rounded-xl bg-content1 p-4 sm:p-5 xl:col-span-3">
           <p className="text-[10px] font-black tracking-[0.18em] text-default-400">Commitments</p>
           <div className="mt-5 space-y-4">
             <div><p className="text-xs font-bold text-default-400">Incoterm</p><p className="mt-1 font-black text-foreground">{value(commercial.incoterm)}</p></div>
             <div><p className="text-xs font-bold text-default-400">Payment term</p><p className="mt-1 font-black text-foreground">{value(commercial.paymentTerm)}</p></div>
             <div><p className="text-xs font-bold text-default-400">Delivery target</p><p className="mt-1 font-black text-foreground">{snapshot?.delivery?.commitmentDate ? dayjs(snapshot.delivery.commitmentDate).format("DD MMM YYYY") : "Not specified"}</p></div>
-            <div><p className="text-xs font-bold text-default-400">Route</p><p className="mt-1 font-black text-foreground">{value(routeLabel)}</p></div>
           </div>
         </div>
       </div>
@@ -93,9 +162,9 @@ export function OrderPaymentsPanel({ milestones, incoterm, paymentTerm, canManag
     ? new Intl.NumberFormat("en-IN", { style: "currency", currency: String(item?.currency || "INR"), maximumFractionDigits: 2 }).format(Number(item.amount))
     : null;
   return (
-    <section id="payments" aria-labelledby="order-payments-title" className="scroll-mt-40 rounded-3xl border border-divider bg-content1 p-6 md:p-8">
+    <section id="payments" aria-labelledby="order-payments-title" className="rounded-xl bg-content1 p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div><p className="text-[10px] font-black tracking-[0.2em] text-obaol-500">Commercial settlement</p><h2 id="order-payments-title" className="mt-1 text-2xl font-black text-foreground">Payment milestones</h2><p className="mt-1 text-sm text-default-500">{incoterm} · {paymentTerm}</p></div>
+        <div><h2 id="order-payments-title" className="mt-1 text-2xl font-black text-foreground">Payment milestones</h2><p className="mt-1 text-sm text-default-500">{incoterm} · {paymentTerm}</p></div>
         <div className="min-w-44"><div className="mb-2 flex justify-between text-xs font-bold"><span className="text-default-500">Paid</span><span>{paid}%</span></div><Progress aria-label="Payment progress" value={paid} color="success" /></div>
       </div>
       <div className="mt-6 space-y-3">

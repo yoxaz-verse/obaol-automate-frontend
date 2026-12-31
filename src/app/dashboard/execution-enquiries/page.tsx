@@ -30,7 +30,6 @@ import {
   FiShield,
   FiZap,
   FiPackage,
-  FiGlobe,
   FiCalendar,
   FiExternalLink,
 } from "react-icons/fi";
@@ -400,17 +399,7 @@ export default function ExecutionEnquiriesPage() {
       {/* Dynamic Header: Command Interface */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-8 border-b border-divider">
         <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-3">
-            <div className="rounded-2xl bg-[var(--brand-flame)] p-3 text-[var(--brand-abyssal)]">
-              <FiGlobe className="text-2xl" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-black text-foreground  tracking-tighter leading-none">Agro Trading Ecosystem</h1>
-              <p className="mt-2 text-sm font-medium text-default-500">Coordinate services, responsibilities, and logistics in one place.</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1 mt-4">
+          <div className="flex items-center gap-1">
             <Button
               size="sm"
               variant={activeTab === "deal-execution" ? "solid" : "light"}

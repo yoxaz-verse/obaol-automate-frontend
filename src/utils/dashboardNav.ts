@@ -12,7 +12,7 @@ import {
 } from "@/utils/dashboardAccess";
 import { getCapabilityActionLinks } from "@/utils/companyFunctionPreview";
 import type { ResolvedSidebarPage } from "@/types/sidebarGovernance";
-import { getGovernedRouteStatus, SIDEBAR_COMMON_ROUTES, SIDEBAR_HOME_ROUTES, SIDEBAR_UTILITY_ROUTES } from "@/utils/sidebarGovernance";
+import { DOCUMENTATION_ROUTE, getGovernedRouteStatus, SIDEBAR_COMMON_ROUTES, SIDEBAR_HOME_ROUTES, SIDEBAR_UTILITY_ROUTES } from "@/utils/sidebarGovernance";
 import { DASHBOARD_ADMIN_WORKFLOW_GROUPS, type AdminWorkflowGroup } from "@/utils/adminSidebarGroups";
 import { groupAssociateServiceLinks } from "@/utils/associateServiceFamilies";
 
@@ -147,6 +147,9 @@ export const getDashboardSidebarSections = (
         .filter((row) => row.placement === placement)
         .map((row) => row.routePath);
       const importantLinks = Array.from(new Set(links("IMPORTANT")));
+      if (optionMap.has(DOCUMENTATION_ROUTE) && !visible.some(row => row.routePath === DOCUMENTATION_ROUTE)) {
+        importantLinks.push(DOCUMENTATION_ROUTE);
+      }
       const importantSet = new Set(importantLinks);
       const serviceLinks = Array.from(new Set(visible
         .filter((row) => row.placement !== "IMPORTANT")

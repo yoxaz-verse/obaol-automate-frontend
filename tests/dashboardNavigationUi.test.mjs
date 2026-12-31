@@ -116,7 +116,7 @@ test("warehouse navigation is live for all associates and available cards expose
   assert.equal(warehousePage.includes("tel:${normalizeDialPhone(phone)}"), true);
 });
 
-test("documents workspace is live for every authenticated dashboard user", () => {
+test("Documentation is available without a company-function mapping", () => {
   const documentsLayout = read("../src/app/dashboard/documents/layout.tsx");
   const documentsPage = read("../src/app/dashboard/documentation/page.tsx");
   const externalOrdersLayout = read("../src/app/dashboard/external-orders/layout.tsx");
@@ -124,7 +124,8 @@ test("documents workspace is live for every authenticated dashboard user", () =>
 
   assert.equal(documentsLayout.includes("RoleGatedComingSoon"), false);
   assert.equal(documentsLayout.includes("return <>{children}</>"), true);
-  assert.equal(documentsPage.includes("Documentation workspace"), true);
+  assert.equal(documentsPage.includes("Create document"), true);
+  assert.match(read("../src/utils/sidebarGovernance.ts"), /SIDEBAR_RECOVERY_ROUTES[\s\S]*?"\/dashboard\/documentation"/);
   assert.equal(documentsPage.includes('role === "associate"'), true);
   assert.equal(documentsPage.includes('role === "admin"'), true);
   assert.equal(externalOrdersLayout.includes('<RoleGatedComingSoon feature="external-orders">'), true);

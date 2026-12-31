@@ -139,10 +139,6 @@ function CreateView({ isAssociate }: { isAssociate: boolean }) {
       <h2 className="text-sm font-bold">Upload existing document</h2>
       <DashboardStatusBadge tone="neutral">Coming soon</DashboardStatusBadge>
     </DashboardPanel>
-    <DashboardPanel className="flex flex-wrap items-center justify-between gap-2 p-4">
-      <h2 className="text-sm font-bold">External order and document trail</h2>
-      <Link href="/dashboard/external-orders/new?source=documentation" className={documentationActionClass("secondary", false, "sm")}>Start external order <FiArrowRight aria-hidden="true" /></Link>
-    </DashboardPanel>
   </div>;
 }
 

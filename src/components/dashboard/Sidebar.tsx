@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import AuthContext from "@/context/AuthContext";
 import { sidebarOptions } from "@/utils/utils";
 import { getDashboardSidebarSections, getRoleFilteredSidebarOptions, isComingSoonDashboardNavigation } from "@/utils/dashboardNav";
-import { isDashboardRouteActive } from "@/utils/dashboardAccess";
+import { getPausedPartnerService, isDashboardRouteActive } from "@/utils/dashboardAccess";
 import Image from "next/image";
 import { Button, Tooltip } from "@nextui-org/react";
 import { useSoundEffect } from "@/context/SoundContext";
@@ -148,7 +148,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed, isOnboar
                 onFocus={() => !isDisabled && warmDestination(opt.link)}
                 onTouchStart={() => !isDisabled && warmDestination(opt.link)}
                 disabled={isDisabled}
-                title={isCollapsed ? (isComingSoon ? `${opt.name} — Coming soon` : opt.name) : undefined}
+                title={isCollapsed ? (getPausedPartnerService(opt.link) ? `${opt.name} · Paused` : isComingSoon ? `${opt.name} — Coming soon` : opt.name) : undefined}
                 className={`w-full group relative flex items-center h-10 rounded-xl border border-transparent outline-none ring-0 transition-all duration-300 ${
                     isActive
                     ? "border-obaol-500/25 db-selected text-[var(--brand-truffle)] dark:text-[var(--brand-flame)] font-bold"
@@ -157,7 +157,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed, isOnboar
                 aria-disabled={isDisabled}
                 aria-current={isActive ? "page" : undefined}
                 aria-busy={isPending || undefined}
-                aria-label={isComingSoon ? `${opt.name}, coming soon` : opt.name}
+                aria-label={getPausedPartnerService(opt.link) ? `${opt.name}, paused` : isComingSoon ? `${opt.name}, coming soon` : opt.name}
             >
                 {isActive && (
                     <div className="absolute left-0 h-5 w-[3px] rounded-r-full bg-[var(--brand-flame)]" />
@@ -271,7 +271,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed, isOnboar
                                     onClick={() => setOpenNavigationGroup(isOpen ? null : row.label)}
                                     className={`flex h-9 w-full items-center justify-between rounded-xl border border-transparent px-3 text-[11px] font-semibold outline-none ring-0 transition-colors ${hasActiveLink ? "border-obaol-500/20 text-[var(--brand-truffle)] dark:text-[var(--brand-flame)]" : "db-muted hover:border-obaol-500/20 hover:text-foreground hover:db-inset"}`}
                                 >
-                                    <span className="truncate">{row.label}</span>
+                                    <span className="truncate">{row.label}{row.links.some(getPausedPartnerService) && " · Paused"}</span>
                                     <FiChevronDown size={13} className={`shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
                                 </button>
                                 {isOpen && (

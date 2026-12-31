@@ -57,12 +57,12 @@ test("accepted quotations expose reviewed conversion and bidirectional order nav
   const detail = read("src/app/dashboard/documentation/[id]/page.tsx");
   const order = read("src/app/dashboard/orders/[id]/page.tsx");
 
-  assert.match(detail, /Ready to convert/);
+  assert.match(detail, /Continue from quotation/);
   assert.match(detail, /doc\.convertedOrder\.route/);
   assert.match(detail, /packaging specifications/);
   assert.match(detail, /externalProduct: \{ name: form\.product\.trim\(\), variant: form\.variant\.trim\(\)/);
-  assert.match(order, /Created from accepted quotation/);
-  assert.match(order, /sourceQuotation\.route/);
+  assert.match(order, /sourceQuotation\?\.route/);
+  assert.match(order, /href=\{sourceQuotation\.route\}/);
 });
 
 test("quotation owners can record external decisions and create an invoice after acceptance", () => {
@@ -73,7 +73,8 @@ test("quotation owners can record external decisions and create an invoice after
   assert.match(detail, /Create invoice/);
   assert.match(detail, /Open invoice/);
   assert.match(detail, /to-invoice/);
-  assert.match(detail, /doc\.convertedInvoice\.route/);
+  assert.match(detail, /linkedInvoice\.route/);
+  assert.match(detail, /Create proforma invoice/);
 });
 
 test("Documentation pauses uploads while keeping invoice creation available", () => {
@@ -129,13 +130,13 @@ test("document library filters wrap within their panel without clipping sort", (
   assert.doesNotMatch(workspace, /xl:grid-cols-\[minmax\(2(?:60|80)px,2fr\)_repeat/);
 });
 
-test("the create view offers the guided creator and external order workflows", () => {
+test("the create view opens the standalone guided creator", () => {
   const workspace = read("src/app/dashboard/documentation/page.tsx");
   assert.match(workspace, /navigate\("create"\)/);
   assert.match(workspace, /Create from OBAOL/);
   assert.match(workspace, /documentation-create-workflow/);
   assert.match(workspace, /Open guided creator/);
-  assert.match(workspace, /Start external order/);
+  assert.doesNotMatch(workspace, /Start external order/);
 });
 
 test("document detail shows lifecycle status in the header", () => {

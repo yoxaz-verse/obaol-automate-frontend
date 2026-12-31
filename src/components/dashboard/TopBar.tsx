@@ -21,7 +21,7 @@ import Link from "next/link";
 import AuthContext from "@/context/AuthContext";
 import { sidebarOptions } from "@/utils/utils";
 import { getDashboardSidebarSections, getRoleFilteredSidebarOptions, isComingSoonDashboardNavigation } from "@/utils/dashboardNav";
-import { isDashboardRouteActive } from "@/utils/dashboardAccess";
+import { getPausedPartnerService, isDashboardRouteActive } from "@/utils/dashboardAccess";
 import Image from "next/image";
 import { FiBell, FiChevronDown, FiRefreshCw, FiSettings, FiVolume2, FiVolumeX, FiX, FiUser, FiGlobe, FiLogOut } from "react-icons/fi";
 import NotificationPanel from "./NotificationPanel";
@@ -281,7 +281,7 @@ const TopBar = ({ username, role, isOnboardingLocked = false }: TopbarProps) => 
                                        onClick={() => setOpenMobileNavigationGroup(isOpen ? null : group.label)}
                                        className={`w-full min-h-11 flex items-center justify-between px-4 py-2.5 rounded-xl text-[10px] font-black  tracking-[0.16em] transition-all ${hasActiveLink ? "text-obaol-700 dark:text-obaol-300 bg-obaol-500/5" : "text-default-500 hover:db-inset"}`}
                                      >
-                                       <span>{group.label}</span>
+                                       <span>{group.label}{group.links.some(getPausedPartnerService) && " · Paused"}</span>
                                        <FiChevronDown size={14} className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
                                      </button>
                                      {isOpen && (

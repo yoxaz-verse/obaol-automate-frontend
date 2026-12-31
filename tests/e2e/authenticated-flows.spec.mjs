@@ -45,6 +45,26 @@ const login = async (page, account) => {
   await expect(page.locator("[data-dashboard-shell]")).toBeVisible();
 };
 
+test("Function Preview keeps company search text and opens the selected configuration", async ({ page }) => {
+  await login(page, accounts.find(({ role }) => role === "Admin"));
+  await page.goto("/dashboard/function-preview");
+
+  const companySearch = page.getByRole("combobox", { name: "Select a company" });
+  await companySearch.pressSequentially("E2E Buyer");
+  await expect(companySearch).toHaveValue("E2E Buyer");
+  const companyOption = page.getByRole("option", { name: /^E2E Buyer / });
+  const companyName = await companyOption.innerText();
+  await companyOption.click();
+  await expect(companySearch).toHaveValue(companyName.trim());
+  await expect(page.getByRole("heading", { name: "Live dashboard preview" })).toBeVisible();
+
+  await companySearch.fill("E2E Seller");
+  await expect(companySearch).toHaveValue("E2E Seller");
+  await page.getByRole("option", { name: /^E2E Seller / }).click();
+  await expect(companySearch).toHaveValue(/^E2E Seller /);
+  await expect(page.getByRole("heading", { name: "Live dashboard preview" })).toBeVisible();
+});
+
 for (const recovery of ["retry", "switch after timeout", "switch immediately"]) {
   test(`dashboard can ${recovery} during a stalled sidebar request`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "authenticated-desktop", "Exercises the desktop sidebar.");

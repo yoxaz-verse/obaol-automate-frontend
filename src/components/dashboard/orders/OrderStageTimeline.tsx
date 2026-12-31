@@ -25,7 +25,7 @@ export default function OrderStageTimeline({ stages, currentStage, labels }: Ord
   return (
     <section aria-labelledby="order-progress-heading" className="relative w-full">
       <div className="mb-3 flex items-center justify-between gap-4 px-1">
-        <h2 id="order-progress-heading" className="text-xs font-black uppercase tracking-[0.16em] text-foreground">
+        <h2 id="order-progress-heading" className="text-xs font-black tracking-[0.16em] text-foreground">
           Order progress
         </h2>
         <span className="shrink-0 text-[11px] font-semibold text-default-500">
@@ -52,12 +52,6 @@ export default function OrderStageTimeline({ stages, currentStage, labels }: Ord
               aria-current={current ? "step" : undefined}
               className="relative min-w-[10.5rem] flex-1 snap-center first:ml-0 sm:min-w-[12rem]"
             >
-              {index < stages.length - 1 ? (
-                <div
-                  aria-hidden="true"
-                  className={`absolute left-[calc(50%+1.25rem)] top-5 h-px w-[calc(100%+0.75rem)] sm:w-[calc(100%+1rem)] ${completed ? "bg-success-500/60" : "bg-default-300"}`}
-                />
-              ) : null}
               <div
                 className={`relative z-10 min-h-[5.5rem] rounded-2xl border px-3 py-3 transition-colors sm:px-4 ${
                   current
@@ -79,7 +73,7 @@ export default function OrderStageTimeline({ stages, currentStage, labels }: Ord
                   >
                     {completed ? <FiCheck aria-hidden="true" /> : index + 1}
                   </span>
-                  <span className={`text-[9px] font-black uppercase tracking-wider ${current ? "text-obaol-600 dark:text-obaol-400" : completed ? "text-success-600 dark:text-success-400" : "text-default-400"}`}>
+                  <span className={`text-[9px] font-black tracking-wider ${current ? "text-obaol-600 dark:text-obaol-400" : completed ? "text-success-600 dark:text-success-400" : "text-default-400"}`}>
                     {current ? "Current" : completed ? "Complete" : "Upcoming"}
                   </span>
                 </div>

@@ -1,16 +1,13 @@
 "use client";
 
 import React, { useContext, useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getData, patchData, postData, postMultipart } from "@/core/api/apiHandler";
 import { apiRoutes } from "@/core/api/apiRoutes";
 import { useCurrency } from "@/context/CurrencyContext";
 import {
-    Card,
-    CardBody,
-    CardHeader,
     Button,
     Chip,
     Divider,
@@ -33,6 +30,7 @@ import {
 } from "@nextui-org/react";
 import { toast } from "react-toastify";
 import {
+    FiArrowLeft,
     FiArrowRight,
     FiCheckCircle,
     FiPackage,
@@ -45,15 +43,13 @@ import {
 } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
 import AuthContext from "@/context/AuthContext";
 import BrandedLoader from "@/components/ui/BrandedLoader";
 import AppSelect from "@/components/ui/AppSelect";
 import FileDropzone from "@/components/ui/FileDropzone";
 import OrderStageTimeline from "@/components/dashboard/orders/OrderStageTimeline";
 import DocumentTemplatePreview from "@/components/dashboard/Documents/DocumentTemplatePreview";
-import { classificationBadgeClass, classificationIcon, getClassificationBadges, resolveActiveClassificationTheme } from "@/utils/classificationTheme";
-import DashboardBreadcrumb from "@/components/dashboard/DashboardBreadcrumb";
+import { classificationBadgeClass, classificationIcon, getClassificationBadges } from "@/utils/classificationTheme";
 import { OrderOverviewPanel, OrderPaymentsPanel } from "@/components/dashboard/orders/OrderWorkspacePanels";
 import { OWNER_OPTIONS, getOwnerLabel } from "@/features/trade-workflow/domain";
 import { normalizeApiError } from "@/core/api/apiErrors";
@@ -82,19 +78,42 @@ import {
     isInternalOrderActor,
 } from "@/features/orders/permissions";
 
-dayjs.extend(relativeTime);
+const orderSections = ["overview", "execution", "payments", "order-docs"] as const;
+const executionAnchors = ["order-plan", "subflows", "execution-bidding"];
+type OrderSection = (typeof orderSections)[number];
+
+function sectionForHash(hash: string): OrderSection {
+    const target = hash.slice(1);
+    if (executionAnchors.includes(target)) return "execution";
+    return orderSections.find((section) => section === target) ?? "overview";
+}
 
 export default function OrderDetailsPage() {
-    useEffect(() => {
-        // Ensure relativeTime is extended for this component instance
-        dayjs.extend(require("dayjs/plugin/relativeTime"));
-    }, []);
     const { user } = useContext(AuthContext);
     const { id } = useParams();
-    const router = useRouter();
     const orderId = Array.isArray(id) ? id[0] : id;
     const queryClient = useQueryClient();
     const { formatRate } = useCurrency();
+    const [sectionHash, setSectionHash] = useState("");
+    const activeSection = sectionForHash(sectionHash);
+
+    useEffect(() => {
+        const syncSection = () => setSectionHash(window.location.hash);
+        syncSection();
+        window.addEventListener("hashchange", syncSection);
+        window.addEventListener("popstate", syncSection);
+        return () => {
+            window.removeEventListener("hashchange", syncSection);
+            window.removeEventListener("popstate", syncSection);
+        };
+    }, [orderId]);
+
+    function selectSection(section: OrderSection) {
+        if (section === activeSection) return;
+        window.history.pushState(null, "", `#${section}`);
+        setSectionHash(`#${section}`);
+    }
+
     const [logisticsList, setLogisticsList] = useState<any[]>([]);
     const [trackingId, setTrackingId] = useState("");
     const [planError, setPlanError] = useState<string>("");
@@ -174,6 +193,12 @@ export default function OrderDetailsPage() {
         select: (res) => res?.data?.data,
         enabled: !!orderId,
     });
+
+    useEffect(() => {
+        const target = sectionHash.slice(1);
+        if (!order || !executionAnchors.includes(target)) return;
+        document.getElementById(target)?.scrollIntoView({ block: "start" });
+    }, [order, sectionHash]);
 
     const { data: orderRulesResponse } = useQuery({
         queryKey: ["flow-rules", "TRADE_ORDER"],
@@ -814,7 +839,10 @@ export default function OrderDetailsPage() {
     } as Record<string, string>)[String(direction || "").toUpperCase()] || "View";
     const classificationRateObj = (order as any)?.enquiry?.variantRateId || (order as any)?.variantRateId || null;
     const classificationBadges = getClassificationBadges(classificationRateObj);
-    const classificationTheme = resolveActiveClassificationTheme(classificationBadges.map((item) => item.key));
+    const enquiryId = dealSnapshot?.source?.enquiryId || order.enquiry?._id ||
+        (typeof order.enquiry === "string" ? order.enquiry : undefined);
+    const sourceQuotation = order.sourceQuotation;
+    const canOpenInternalControls = ["admin", "operator", "team"].includes(roleLower);
     const transactionBuyerId = String((linkedEnquiry as any)?.buyerAssociateId?._id || (linkedEnquiry as any)?.buyerAssociateId || "");
     const transactionSellerId = String((linkedEnquiry as any)?.sellerAssociateId?._id || (linkedEnquiry as any)?.sellerAssociateId || "");
     const currentUserId = String(user?.id || "");
@@ -827,320 +855,116 @@ export default function OrderDetailsPage() {
     const nextOrderAction = String((order as any)?.nextAction || "Review the current milestone and complete any available action.");
 
     return (
-        <div className="w-full min-h-screen p-6 flex flex-col gap-8 bg-background text-foreground selection:bg-obaol-500/30">
-            <DashboardBreadcrumb parentLabel="Orders" parentPath="/dashboard/orders" currentLabel={`Order ${String(order?._id || "").slice(-6).toUpperCase()}`} />
-            <section aria-label="Your role and next action" className="rounded-2xl border border-obaol-500/25 bg-obaol-500/5 p-4">
-                <p className="text-sm font-bold text-foreground">You are the {transactionRole} in this transaction.</p>
-                <p className="mt-1 text-sm text-default-500"><strong className="text-foreground">Next action:</strong> {nextOrderAction}</p>
-                <p className="mt-1 text-sm text-default-500"><strong className="text-foreground">Responsible party:</strong> {nextResponsibleParty}</p>
-            </section>
-            {(order as any)?.sourceQuotation?.route && (
-                <section aria-label="Source quotation" className="flex flex-col gap-3 rounded-2xl border border-success-500/30 bg-success-500/5 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <p className="text-sm font-bold text-foreground">Created from accepted quotation</p>
-                        <p className="mt-1 text-sm text-default-500">{(order as any).sourceQuotation.documentNumber} remains the immutable commercial source for this order.</p>
-                    </div>
-                    <Link href={(order as any).sourceQuotation.route} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-success-500/40 px-4 text-sm font-bold text-success-700">
-                        Open quotation <FiArrowRight />
-                    </Link>
-                </section>
-            )}
-            <div className={`w-full rounded-3xl border px-5 py-4 ${classificationTheme.shellClass} ${classificationTheme.shellBorderClass}`}>
-                <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] font-black  tracking-widest text-default-500">Classification Signal</span>
-                    {classificationBadges.map((badge) => (
-                        <span key={badge.key} className={`px-2 py-0.5 rounded-full border text-[9px] font-black  tracking-wider inline-flex items-center gap-1 ${classificationBadgeClass(badge.key)}`}>
-                            {React.createElement(classificationIcon(badge.key), { size: 10 })}
-                            {badge.label}
-                        </span>
-                    ))}
-                </div>
-            </div>
-            {/* Header: Elite Identification */}
-            <div className={`flex items-center justify-between gap-6 pb-6 border-b ${classificationTheme.shellBorderClass}`}>
-                <div className="flex items-center gap-5">
-                    <Button
-                        isIconOnly
-                        variant="light"
-                        className="text-default-400 hover:text-obaol-500 hover:bg-default-100 transition-all"
-                        onPress={() => router.back()}
-                    >
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-                    </Button>
-                    <div>
-                        <div className="flex items-center gap-3">
-                            <h1 className="text-3xl font-black text-foreground  tracking-tighter leading-none">ORDER: {orderId?.slice(-8).toUpperCase()}</h1>
-                            <div className="px-2 py-0.5 rounded bg-obaol-500 text-xs font-black text-black  tracking-widest">In progress</div>
-                        </div>
-                        <p className="text-sm font-bold text-default-500 mt-2  tracking-wider opacity-80">
-                            {isExternal ? "External logistics order" : `ENQUIRY REF: ${(order.enquiry?._id || order.enquiry)?.slice(-8).toUpperCase()}`}
-                        </p>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-10">
-                    <div className="h-12 w-px bg-divider hidden md:block" />
-                    <div className="text-right">
-                        <div className="text-xs font-black text-obaol-500  tracking-widest mb-1">Workflow Stage</div>
-                        <div className="text-xl font-black text-foreground  tracking-tight">{String(workflowStage || order.workflowStage || order.status || "").replaceAll("_", " ")}</div>
-                        {canManageMainFlow && workflowStageOptions.length > 0 && (
-                            <div className="mt-3 flex justify-end">
-                                <Select
-                                    aria-label="Change workflow stage"
-                                    placeholder="Switch stage"
-                                    selectedKeys={workflowStageOptions.includes(workflowStage) ? [workflowStage] : []}
-                                    onSelectionChange={(keys) => {
-                                        const nextStage = Array.from(keys as Set<string>)[0];
-                                        if (nextStage && nextStage !== workflowStage) {
-                                            handleWorkflowStageChange(String(nextStage));
-                                        }
-                                    }}
-                                    size="sm"
-                                    variant="bordered"
-                                    className="max-w-[220px]"
-                                    classNames={{
-                                        trigger: "h-9 bg-default-100/60 border-divider",
-                                        value: "text-[10px] font-black  tracking-widest",
-                                    }}
-                                    isDisabled={updateWorkflowStageMutation.isPending}
-                                >
-                                    {workflowStageOptions.map((stageKey) => (
-                                        <SelectItem key={stageKey} value={stageKey} className="text-[10px] font-black  tracking-widest">
-                                            {String(stageLabelMap.get(stageKey) || stageKey).replaceAll("_", " ")}
-                                        </SelectItem>
-                                    ))}
-                                </Select>
-                            </div>
-                        )}
-                    </div>
-                    <div className="text-right hidden sm:block">
-                        <div className="text-xs font-black text-default-500  tracking-widest mb-1">Last updated</div>
-                        <div className="text-sm font-black text-foreground/60 ">
-                            {order.updatedAt ? (
-                                typeof (dayjs(order.updatedAt) as any).fromNow === 'function' ?
-                                    dayjs(order.updatedAt).fromNow() :
-                                    dayjs(order.updatedAt).format("DD MMM YY HH:mm")
-                            ) : "Recent"}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <nav aria-label="Order workspace sections" className="sticky top-20 z-30 w-full rounded-2xl border border-divider bg-background/90 p-2 shadow-sm backdrop-blur-xl flex flex-wrap items-center gap-2">
-                <Link
-                    href={ordersBackHref}
-                    className="inline-flex items-center justify-center rounded-xl border border-divider bg-default-100/60 px-3 py-1.5 text-[10px] font-black  tracking-widest text-foreground hover:border-obaol-500/40 hover:text-obaol-500 transition-all"
-                >
-                    Back To Orders
+        <div className="mx-auto flex w-full min-w-0 max-w-screen-2xl flex-col gap-5 px-4 py-5 text-foreground sm:px-6 lg:px-8">
+            <header className="rounded-2xl bg-content1 px-4 py-4 sm:px-6">
+                <Link href={ordersBackHref} className="inline-flex items-center gap-2 text-sm font-semibold text-default-600 hover:text-obaol-600">
+                    <FiArrowLeft aria-hidden="true" /> {isExternal ? "External orders" : "Orders"}
                 </Link>
-                <div className="hidden h-6 w-px bg-divider sm:block" />
-                <a
-                    href="#overview"
-                    className="rounded-xl px-3 py-2 text-xs font-black text-default-600 hover:bg-obaol-500/10 hover:text-obaol-600 transition-all"
-                >
-                    Overview
-                </a>
-                <a
-                    href="#execution"
-                    className="rounded-xl px-3 py-2 text-xs font-black text-default-600 hover:bg-obaol-500/10 hover:text-obaol-600 transition-all"
-                >
-                    Execution
-                </a>
-                <a
-                    href="#payments"
-                    className="rounded-xl px-3 py-2 text-xs font-black text-default-600 hover:bg-obaol-500/10 hover:text-obaol-600 transition-all"
-                >
-                    Payments
-                </a>
-                <a href="#order-docs" className="rounded-xl px-3 py-2 text-xs font-black text-default-600 hover:bg-obaol-500/10 hover:text-obaol-600 transition-all">Documents</a>
-                {(roleLower === "admin" || roleLower === "operator" || roleLower === "team") && <Button size="sm" variant="flat" className="ml-auto font-bold" onPress={() => setAdminDrawerOpen(true)}>Internal controls</Button>}
-            </nav>
-
-            <OrderOverviewPanel order={order} snapshot={dealSnapshot} />
-
-            {(roleLower === "admin" || roleLower === "operator" || roleLower === "team") && (
-                <Card className="hidden border border-divider bg-content1/60">
-                    <CardBody className="flex flex-col gap-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                            <div>
-                                <div className="text-xs font-semibold text-default-500  tracking-wide mb-2">
-                                    Supplier Ownership Operator
-                                </div>
-                                <Select
-                                    aria-label="Supplier operator"
-                                    placeholder="Select supplier operator"
-                                    selectedKeys={selectedSupplierOperatorId ? [selectedSupplierOperatorId] : []}
-                                    onSelectionChange={(keys) => {
-                                        const nextId = Array.from(keys as Set<string>)[0] || "";
-                                        setSelectedSupplierOperatorId(String(nextId));
-                                    }}
-                                >
-                                    {operatorOptions.map((op: any) => (
-                                        <SelectItem key={String(op._id)} value={String(op._id)}>
-                                            {op.name || "Operator"}
-                                        </SelectItem>
-                                    ))}
-                                </Select>
-                            </div>
-                            <div>
-                                <div className="text-xs font-semibold text-default-500  tracking-wide mb-2">
-                                    Deal Closer Operator
-                                </div>
-                                <Select
-                                    aria-label="Deal closer operator"
-                                    placeholder="Select deal closer operator"
-                                    selectedKeys={selectedDealCloserOperatorId ? [selectedDealCloserOperatorId] : []}
-                                    onSelectionChange={(keys) => {
-                                        const nextId = Array.from(keys as Set<string>)[0] || "";
-                                        setSelectedDealCloserOperatorId(String(nextId));
-                                    }}
-                                >
-                                    {operatorOptions.map((op: any) => (
-                                        <SelectItem key={String(op._id)} value={String(op._id)}>
-                                            {op.name || "Operator"}
-                                        </SelectItem>
-                                    ))}
-                                </Select>
-                            </div>
-                            <div>
-                                <div className="text-xs font-semibold text-default-500  tracking-wide mb-2">
-                                    Procurement Operator
-                                </div>
-                                <Select
-                                    aria-label="Procurement operator"
-                                    placeholder="Select procurement operator"
-                                    selectedKeys={selectedProcurementOperatorId ? [selectedProcurementOperatorId] : []}
-                                    onSelectionChange={(keys) => {
-                                        const nextId = Array.from(keys as Set<string>)[0] || "";
-                                        setSelectedProcurementOperatorId(String(nextId));
-                                    }}
-                                >
-                                    {operatorOptions.map((op: any) => (
-                                        <SelectItem key={String(op._id)} value={String(op._id)}>
-                                            {op.name || "Operator"}
-                                        </SelectItem>
-                                    ))}
-                                </Select>
-                            </div>
-                            <div>
-                                <div className="text-xs font-semibold text-default-500  tracking-wide mb-2">
-                                    Handler Operator
-                                </div>
-                                <Select
-                                    aria-label="Handler operator"
-                                    placeholder="Select handler operator"
-                                    selectedKeys={selectedHandlerOperatorId ? [selectedHandlerOperatorId] : []}
-                                    onSelectionChange={(keys) => {
-                                        const nextId = Array.from(keys as Set<string>)[0] || "";
-                                        setSelectedHandlerOperatorId(String(nextId));
-                                    }}
-                                >
-                                    {operatorOptions.map((op: any) => (
-                                        <SelectItem key={String(op._id)} value={String(op._id)}>
-                                            {op.name || "Operator"}
-                                        </SelectItem>
-                                    ))}
-                                </Select>
-                            </div>
+                <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+                    <div className="min-w-0">
+                        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Order {String(order._id || orderId || "").slice(-8).toUpperCase()}</h1>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <Chip size="sm" variant="flat" color="warning">
+                                {String(stageLabelMap.get(workflowStage) || workflowStage || order.status || "Stage unavailable").replaceAll("_", " ")}
+                            </Chip>
+                            {classificationBadges.map((badge) => (
+                                <span key={badge.key} className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold ${classificationBadgeClass(badge.key)}`}>
+                                    {React.createElement(classificationIcon(badge.key), { size: 12 })}
+                                    {badge.label}
+                                </span>
+                            ))}
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <Input
-                                type="number"
-                                min={1}
-                                max={5}
-                                step={1}
-                                label="Handler Buyer Rating"
-                                labelPlacement="outside"
-                                placeholder="1-5"
-                                value={handlerBuyerRating}
-                                onChange={(event) => setHandlerBuyerRating(event.target.value)}
-                            />
-                            <Input
-                                type="number"
-                                min={1}
-                                max={5}
-                                step={1}
-                                label="Handler Seller Rating"
-                                labelPlacement="outside"
-                                placeholder="1-5"
-                                value={handlerSellerRating}
-                                onChange={(event) => setHandlerSellerRating(event.target.value)}
-                            />
-                        </div>
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                            <div className="text-[11px] font-semibold text-default-500">
-                                Handler payout = buyer stars + seller stars (max 10%).
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <Button
-                                    className="bg-warning text-black font-bold"
-                                    isLoading={updateOrderOperatorsMutation.isPending}
-                                    onPress={() => {
-                                        const parseRating = (value: string) => {
-                                            if (!value && value !== "0") return null;
-                                            const num = Number(value);
-                                            return Number.isFinite(num) ? num : null;
-                                        };
-                                        updateOrderOperatorsMutation.mutate({
-                                            supplierOperatorId: selectedSupplierOperatorId || null,
-                                            dealCloserOperatorId: selectedDealCloserOperatorId || null,
-                                            procurementOperatorId: selectedProcurementOperatorId || null,
-                                            handlerOperatorId: selectedHandlerOperatorId || null,
-                                            handlerBuyerRating: parseRating(handlerBuyerRating),
-                                            handlerSellerRating: parseRating(handlerSellerRating),
-                                        });
-                                    }}
-                                >
-                                    Save Operators
-                                </Button>
-                            </div>
-                        </div>
-                    </CardBody>
-                </Card>
-            )}
-
-            {isExternal && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="bg-default-100/40 border border-divider rounded-2xl p-5 hover:bg-default-100 transition-colors backdrop-blur-md">
-                        <div className="text-xs font-black text-obaol-500  tracking-wider mb-3">CONSIGNEE (BUYER)</div>
-                        <div className="text-lg font-black text-foreground  truncate">{(order as any)?.externalBuyer?.name || "Buyer"}</div>
-                        <div className="text-sm text-default-500 mt-1 font-medium">{(order as any)?.externalBuyer?.email || "No email"}</div>
                     </div>
-                    <div className="bg-default-100/40 border border-divider rounded-2xl p-5 hover:bg-default-100 transition-colors backdrop-blur-md">
-                        <div className="text-xs font-black text-obaol-500  tracking-wider mb-3">CONSIGNOR (SELLER)</div>
-                        <div className="text-lg font-black text-foreground  truncate">{(order as any)?.externalSeller?.name || "Seller"}</div>
-                        <div className="text-sm text-default-500 mt-1 font-medium">{(order as any)?.externalSeller?.email || "No email"}</div>
-                    </div>
-                    <div className="bg-default-100/40 border border-divider rounded-2xl p-5 hover:bg-default-100 transition-colors backdrop-blur-md">
-                        <div className="text-xs font-black text-obaol-500  tracking-wider mb-3">PRODUCT SCOPE</div>
-                        <div className="text-lg font-black text-foreground  truncate">{(order as any)?.externalProduct?.name || "Product"}</div>
-                        <div className="text-sm text-default-500 mt-1 font-medium">{(order as any)?.externalProduct?.quantity || "0"} {(order as any)?.externalProduct?.unit || ""}</div>
+                    <div className="flex flex-wrap gap-x-4 gap-y-2">
+                        {enquiryId && (
+                            <Link href={`/dashboard/enquiries/${encodeURIComponent(enquiryId)}`} className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-obaol-500/15 px-3 text-sm font-semibold text-foreground hover:bg-obaol-500/25">
+                                Open source enquiry <FiArrowRight aria-hidden="true" />
+                            </Link>
+                        )}
+                        {sourceQuotation?.route && (
+                            <Link href={sourceQuotation.route} className="inline-flex min-h-9 items-center gap-2 text-sm font-semibold text-default-600 hover:text-obaol-600">
+                                {sourceQuotation.documentNumber ? `Quotation ${sourceQuotation.documentNumber}` : "Open quotation"} <FiArrowRight aria-hidden="true" />
+                            </Link>
+                        )}
+                        {canOpenInternalControls && <Button size="sm" variant="flat" onPress={() => setAdminDrawerOpen(true)}>Internal controls</Button>}
                     </div>
                 </div>
-            )}
+            </header>
 
-            {workflowStageOptions.length === 0 ? (
-                <div className="w-full rounded-2xl border border-obaol-500/20 bg-obaol-500/5 px-5 py-4 text-xs font-bold text-obaol-600  tracking-widest">
-                    No flow rules configured for orders. Configure Flow Rules to unlock order stages.
-                </div>
-            ) : (
-                <div id="execution" className="w-full scroll-mt-40 py-6">
-                    <OrderStageTimeline stages={workflowStageOptions} currentStage={workflowStage} labels={stageLabelMap} />
-                </div>
-            )}
+            <Tabs
+                aria-label="Order workspace sections"
+                selectedKey={activeSection}
+                onSelectionChange={(key) => selectSection(key as OrderSection)}
+                destroyInactiveTabPanel={false}
+                keyboardActivation="manual"
+                variant="underlined"
+                classNames={{
+                    base: "sticky top-0 z-30 w-full min-w-0 bg-background py-1",
+                    tabList: "grid w-full grid-cols-2 gap-1 rounded-xl bg-default-100/50 p-1 sm:grid-cols-4",
+                    tab: "h-10 min-w-0 rounded-lg data-[selected=true]:bg-obaol-500/15",
+                    tabContent: "text-sm font-semibold group-data-[selected=true]:text-foreground",
+                    cursor: "hidden",
+                    panel: "min-w-0 p-0",
+                }}
+            >
+                <Tab key="overview" title="Overview">
+                    <div className="space-y-5">
+                        <section aria-label="Next action" className="rounded-xl bg-obaol-500/10 px-4 py-3">
+                            <h2 className="text-sm font-semibold">Next action</h2>
+                            <p className="mt-1 text-sm">{nextOrderAction}</p>
+                            <p className="mt-1 text-xs text-default-600">Responsible party: {nextResponsibleParty} · Your role: {transactionRole}</p>
+                        </section>
+                        <OrderOverviewPanel order={order} snapshot={dealSnapshot} isExternal={isExternal} />
+                    </div>
+                </Tab>
 
-            <div id="order-plan" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Strategic Command: Global Summary */}
-                <div className="lg:col-span-2 bg-default-100/40 border border-divider rounded-3xl p-8 backdrop-blur-xl relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500/5 blur-[80px] rounded-full -mr-32 -mt-32" />
+                <Tab key="execution" title="Execution">
+                    <div id="execution" className="min-w-0 space-y-6">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <h2 className="text-xl font-bold">Order execution</h2>
+                            {canManageMainFlow && workflowStageOptions.length > 0 && (
+                                <div className="mt-2 flex">
+                                    <Select
+                                        aria-label="Change workflow stage"
+                                        placeholder="Switch stage"
+                                        selectedKeys={workflowStageOptions.includes(workflowStage) ? [workflowStage] : []}
+                                        onSelectionChange={(keys) => {
+                                            const nextStage = Array.from(keys as Set<string>)[0];
+                                            if (nextStage && nextStage !== workflowStage) {
+                                                handleWorkflowStageChange(String(nextStage));
+                                            }
+                                        }}
+                                        size="sm"
+                                        variant="bordered"
+                                        className="max-w-[220px]"
+                                        classNames={{
+                                            trigger: "h-9 bg-default-100/60 border-divider",
+                                            value: "text-xs font-semibold",
+                                        }}
+                                        isDisabled={updateWorkflowStageMutation.isPending}
+                                    >
+                                        {workflowStageOptions.map((stageKey) => (
+                                            <SelectItem key={stageKey} value={stageKey} className="text-xs font-semibold">
+                                                {String(stageLabelMap.get(stageKey) || stageKey).replaceAll("_", " ")}
+                                            </SelectItem>
+                                        ))}
+                                    </Select>
+                                </div>
+                            )}
+                        </div>
+                        {workflowStageOptions.length === 0 ? (
+                            <p className="rounded-xl bg-default-100 p-4 text-sm text-default-600">No flow rules configured for orders. Configure Flow Rules to unlock order stages.</p>
+                        ) : activeSection === "execution" && (
+                            <OrderStageTimeline stages={workflowStageOptions} currentStage={workflowStage} labels={stageLabelMap} />
+                        )}
 
+            <div id="order-plan" className="scroll-mt-28 grid grid-cols-1 gap-5 xl:grid-cols-3">
+                <div className="min-w-0 xl:col-span-2 rounded-2xl bg-content1 p-4 sm:p-6">
                     <div className="flex justify-between items-center mb-8">
                         <div>
-                            <h2 className="text-xs font-black  tracking-widest text-foreground flex items-center gap-3 mb-1">
-                                <span className="w-2 h-2 rounded-full bg-primary-500 block shadow-[0_0_8px_rgba(0,111,238,0.6)]" />
-                                Strategic Command
+                            <h2 className="text-base font-semibold text-foreground">
+                                Execution plan
                             </h2>
-                            <p className="text-[10px] font-black text-default-400  tracking-widest ml-5">Global Planning & Date Summary</p>
                         </div>
                         {isSchedulingFinalized && (
                             <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-success-500/10 border border-success-500/20 text-success-500 text-[10px] font-black  tracking-[0.2em]">
@@ -1187,7 +1011,7 @@ export default function OrderDetailsPage() {
                         {/* @ts-ignore */}
                         <Textarea
                             className="md:col-span-2"
-                            label="EXECUTION NOTES"
+                            label="Execution notes"
                             placeholder="Planning summary..."
                             value={milestones.schedulingNotes}
                             onValueChange={(v) => updateMilestone("schedulingNotes", v)}
@@ -1256,7 +1080,7 @@ export default function OrderDetailsPage() {
                             </Link>
                         </div>
                     )}
-                    <div className="bg-default-100/40 border border-divider rounded-3xl p-8 backdrop-blur-xl relative overflow-hidden group flex flex-col h-full">
+                    <div className="min-w-0 rounded-2xl bg-content1 p-4 sm:p-6 relative overflow-hidden group flex flex-col h-full">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-obaol-500/10 blur-[60px] rounded-full -mr-16 -mt-16 group-hover:bg-obaol-500/20 transition-all duration-700" />
 
                         <h2 className="text-xs font-black  tracking-widest text-obaol-500 mb-6 flex items-center gap-3">
@@ -1344,10 +1168,10 @@ export default function OrderDetailsPage() {
                 </div>
             </div>
 
-            <div id="subflows" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div id="subflows" className="scroll-mt-28 grid grid-cols-1 gap-5 xl:grid-cols-3">
                 {/* Status Pipeline / Subflow Manifest */}
                 {subflowStatus.length > 0 ? (
-                    <div className="lg:col-span-2 bg-default-100/40 border border-divider rounded-3xl backdrop-blur-xl overflow-hidden h-full">
+                    <div className="xl:col-span-2 bg-default-100/40 border border-divider rounded-3xl backdrop-blur-xl overflow-hidden h-full">
                         <div className="p-8 border-b border-divider flex justify-between items-end">
                             <div>
                                 <h2 className="text-xs font-black  tracking-[0.2em] text-obaol-500 flex items-center gap-3 mb-2">
@@ -1686,14 +1510,14 @@ export default function OrderDetailsPage() {
                         </div>
                     </div>
                 ) : hasLinkedExecutionTasks ? (
-                    <div className="lg:col-span-2 bg-default-100/30 border border-divider rounded-3xl p-10 text-center text-default-500">
+                    <div className="xl:col-span-2 bg-default-100/30 border border-divider rounded-3xl p-10 text-center text-default-500">
                         <div className="text-sm font-black  tracking-widest">No execution subflows selected</div>
                         <p className="text-xs mt-2">This order doesn’t require procurement/logistics/packaging flows.</p>
                     </div>
                 ) : null}
 
                 {/* Authority Configuration */}
-                <div className="bg-default-100/40 border border-divider rounded-3xl p-8 backdrop-blur-xl h-full flex flex-col">
+                <div className="min-w-0 rounded-2xl bg-content1 p-4 sm:p-6 h-full flex flex-col">
                     <h2 className="text-xs font-black  tracking-widest text-obaol-500 mb-8 flex items-center gap-3">
                         <span className="w-1.5 h-1.5 rounded-full bg-obaol-500 block" />
                         Authority Configuration
@@ -1826,7 +1650,7 @@ export default function OrderDetailsPage() {
             </div>
 
             {hasLinkedExecutionTasks && (
-                <div id="execution-bidding" className="mt-10 bg-default-100/40 border border-divider rounded-3xl p-8 backdrop-blur-xl">
+                <div id="execution-bidding" className="scroll-mt-28 mt-10 min-w-0 rounded-2xl bg-content1 p-4 sm:p-6">
                     <div className="flex items-start justify-between gap-4 mb-6">
                         <div>
                             <h2 className="text-xs font-black  tracking-[0.2em] text-obaol-500 flex items-center gap-3 mb-2">
@@ -1938,6 +1762,9 @@ export default function OrderDetailsPage() {
                 </div>
             )}
 
+                    </div>
+                </Tab>
+                <Tab key="payments" title="Payments">
             <OrderPaymentsPanel
                 milestones={paymentMilestones}
                 incoterm={incotermLabel}
@@ -1947,9 +1774,11 @@ export default function OrderDetailsPage() {
                 onStatus={(index, status) => updatePaymentStatusMutation.mutate({ index, status })}
             />
 
-            <div id="order-docs" className="grid grid-cols-1 md:grid-cols-2 gap-8 scroll-mt-40">
+                </Tab>
+                <Tab key="order-docs" title="Documents">
+            <div id="order-docs" className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-2">
                 {/* Order Core Documents */}
-                <div className="bg-default-100/40 border border-divider rounded-3xl p-8 backdrop-blur-xl">
+                <div className="min-w-0 rounded-2xl bg-content1 p-4 sm:p-6">
                     <h2 className="text-xs font-black  tracking-widest text-obaol-500 mb-8 flex items-center gap-3">
                         <span className="w-1.5 h-1.5 rounded-full bg-obaol-500 block" /> Order Core Documents
                     </h2>
@@ -2005,6 +1834,9 @@ export default function OrderDetailsPage() {
                     </div>
                 </div>
             </div>
+                </Tab>
+            </Tabs>
+
             <Modal isOpen={adminDrawerOpen} onOpenChange={setAdminDrawerOpen} size="3xl" placement="center" scrollBehavior="inside">
                 <ModalContent>
                     <ModalHeader className="flex flex-col gap-1">Internal order controls<span className="text-xs font-normal text-default-500">Assignments and handler scoring are visible only to the OBAOL team.</span></ModalHeader>

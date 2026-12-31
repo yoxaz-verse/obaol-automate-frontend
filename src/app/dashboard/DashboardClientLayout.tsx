@@ -13,7 +13,7 @@ import { apiRoutes } from "@/core/api/apiRoutes";
 import { ACTION_ROUTES, loadShortcuts, ShortcutAction } from "@/utils/shortcutConfig";
 import dynamic from "next/dynamic";
 import { AuthenticatedProviders } from "@/app/authenticated-provider";
-import { canAccessDashboardRoute } from "@/utils/dashboardAccess";
+import { canAccessDashboardRoute, getPausedPartnerService } from "@/utils/dashboardAccess";
 import { isComingSoonDashboardNavigation } from "@/utils/dashboardNav";
 import DashboardContextBar from "@/components/dashboard/DashboardContextBar";
 import CompanyApprovalBanner from "@/components/dashboard/CompanyApprovalBanner";
@@ -58,6 +58,7 @@ function DashboardLayoutContent({
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const pathname = usePathname();
+  const pausedPartnerService = getPausedPartnerService(pathname);
   const router = useRouter();
   // The dashboard scrolls inside its own container, so Next.js cannot restore
   // its position when routes change. Always start a newly opened page at the top.
@@ -251,7 +252,12 @@ function DashboardLayoutContent({
                 <AccountVerificationBanner />
                 <CompanyApprovalBanner />
                 <div data-dashboard-navigation-region className="relative" aria-busy={isNavigating || undefined}>
-                  {children}
+                  {pausedPartnerService ? (
+                    <section aria-labelledby="paused-partner-title" className="rounded-2xl border db-border-subtle db-panel p-5 sm:p-6">
+                      <h1 id="paused-partner-title" className="text-xl font-semibold">{pausedPartnerService} is paused</h1>
+                      <p className="mt-2 text-sm db-muted">This service is currently unavailable.</p>
+                    </section>
+                  ) : children}
                 </div>
               </div>
             </div>

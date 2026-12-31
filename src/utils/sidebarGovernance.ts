@@ -3,6 +3,7 @@ import type { ResolvedSidebarPage, SidebarGovernanceMapping, SidebarPageStatus }
 export const SIDEBAR_RECOVERY_ROUTES = new Set([
   "/dashboard",
   "/dashboard/onboarding",
+  "/dashboard/documentation",
   "/dashboard/pending-approval",
   "/dashboard/rejected",
   "/dashboard/access-info",

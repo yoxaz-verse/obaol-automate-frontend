@@ -70,6 +70,7 @@ test("legacy External Orders governance immediately resolves to Requirements", (
 
 test("unmapped routes fail closed while recovery routes remain live", () => {
   assert.equal(getGovernedRouteStatus([], "/dashboard/product"), "HIDDEN");
+  assert.equal(getGovernedRouteStatus([], "/dashboard/documentation"), "LIVE");
   assert.equal(getGovernedRouteStatus([], "/dashboard"), "LIVE");
   assert.equal(getGovernedRouteStatus([], "/dashboard/settings"), "LIVE");
   assert.equal(getGovernedRouteStatus([], "/dashboard/notifications"), "LIVE");

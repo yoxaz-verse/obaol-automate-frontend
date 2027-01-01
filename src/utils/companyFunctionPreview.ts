@@ -111,15 +111,6 @@ const soughtServiceActions: Record<string, CompanyFunctionAction[]> = {
   ],
 };
 
-export const getCompanyFunctionDisplayName = (slug: unknown, perspective: "provided" | "sought" = "provided") => {
-  const definition = getPreviewDefinition(slug, perspective);
-  if (!definition) return "";
-  if (definition.slug === "buyer") return "Product sourcing";
-  if (definition.slug === "seller") return "Product supply";
-  if (definition.slug === "warehouse-storage") return "Warehousing";
-  return definition.name;
-};
-
 export const getPreviewDefinition = (slug: unknown, perspective: "provided" | "sought" = "provided") => {
   const normalized = normalizePreviewFunctionSlug(slug);
   const definition = COMPANY_FUNCTION_PREVIEW_DEFINITIONS.find((item) => item.slug === normalized);

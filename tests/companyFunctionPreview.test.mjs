@@ -9,6 +9,7 @@ import {
   getPreviewDefinition,
 } from "../src/utils/companyFunctionPreview.ts";
 import { getDashboardRoute } from "../src/utils/dashboardAccess.ts";
+import { orderCompanyFunctionIds } from "../src/utils/companyFunctionPriorities.ts";
 import { readFileSync } from "node:fs";
 
 test("preview contains the complete canonical taxonomy once", () => {
@@ -109,12 +110,20 @@ test("function configuration and Associate dashboard use persisted company capab
   const dashboard = readFileSync("src/components/dashboard/AssociateDashboard.tsx", "utf8");
   const card = readFileSync("src/components/dashboard/CompanyFunctionComponent.tsx", "utf8");
   assert.match(configuration, /associateCompanyId: companyId/);
-  assert.match(configuration, /providedFunctionIds: providedIds/);
-  assert.match(configuration, /soughtFunctionIds: soughtIds/);
+  assert.match(configuration, /providedFunctionIds: provided\.ids/);
+  assert.match(configuration, /soughtFunctionIds: sought\.ids/);
   assert.match(configuration, /activeIds\.length >= 6/);
   assert.match(configuration, /CompanyFunctionComponent/);
-  assert.match(dashboard, /useCompanyFunctionDashboard/);
-  assert.match(dashboard, /orderedFunctions\.map/);
-  assert.match(card, /definition\.actions\.map/);
-  assert.doesNotMatch(card, /definition\.actions\.slice/);
+  assert.match(dashboard, /useCompanyWorkspaceCapabilities/);
+  assert.match(dashboard, /orderCompanyFunctionIds/);
+  assert.match(card, /<summary[^>]*>More actions/);
+  assert.match(card, /activity\?\.nextAction/);
+});
+
+
+test("approved functions keep their stored priorities and catalog order", () => {
+  assert.deepEqual(orderCompanyFunctionIds(["buyer", "seller", "testing", "freight"], ["seller", "missing"]), [
+    "seller", "buyer", "testing", "freight",
+  ]);
+  assert.deepEqual(orderCompanyFunctionIds(["seller", "testing"], []), ["seller", "testing"]);
 });

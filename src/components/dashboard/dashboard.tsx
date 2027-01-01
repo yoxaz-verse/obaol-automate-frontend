@@ -554,12 +554,17 @@ const Dashboard: NextPage = () => {
     </>
   );
 
+  const sellingEnquiry = Array.isArray(summary?.pendingActions)
+    ? summary.pendingActions.find((row: any) =>
+      String(row.sellerAssociateId || "") === userId && !row.sellerAcceptedAt &&
+      !["COMPLETED", "CLOSED", "CANCELLED", "CONVERTED"].includes(String(row.status).toUpperCase())
+    )
+    : undefined;
   const renderAssociateDashboard = () => (
     <AssociateDashboard
-      providedCapabilities={user?.providedCapabilities || []}
-      soughtCapabilities={user?.soughtCapabilities || []}
       associateCompanyId={associateCompanyId}
       actionRequired={associateActionRequired}
+      sellingEnquiryId={sellingEnquiry?.id ? String(sellingEnquiry.id) : undefined}
       perspective={associatePerspective}
       onPerspectiveChange={changeAssociatePerspective}
       canManageMembers={Boolean(user?.companyPermissions?.includes("company:members"))}

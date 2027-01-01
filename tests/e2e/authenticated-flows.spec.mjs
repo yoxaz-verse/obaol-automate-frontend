@@ -56,7 +56,7 @@ test("Function Preview keeps company search text and opens the selected configur
   await signInForDashboard(page, accounts.find(({ role }) => role === "Admin"));
   await page.goto("/dashboard/function-preview");
 
-  const companySearch = page.getByRole("combobox", { name: "Select a company" });
+  const companySearch = page.getByPlaceholder("Search by company name");
   await companySearch.pressSequentially("E2E Buyer");
   await expect(companySearch).toHaveValue("E2E Buyer");
   const companyOption = page.locator('[role="option"]').filter({ hasText: "E2E Buyer" });
@@ -71,6 +71,50 @@ test("Function Preview keeps company search text and opens the selected configur
   await page.locator('[role="option"]').filter({ hasText: "E2E Seller" }).click();
   await expect(companySearch).toHaveValue(/^E2E Seller /);
   await expect(page.getByRole("heading", { name: "Live dashboard preview" })).toBeVisible();
+});
+
+test("an approved capability change reaches an open Associate dashboard", async ({ page, browser, baseURL }, testInfo) => {
+  test.skip(testInfo.project.name !== "authenticated-desktop", "Uses a dedicated company to verify an admin save across sessions.");
+  test.setTimeout(75_000);
+  const associateSession = await browser.newContext({ baseURL });
+  try {
+    const associate = await associateSession.newPage();
+    await signInForDashboard(associate, { email: "capability-profile@e2e.obaol.test", role: "Associate" });
+    await associate.goto("/dashboard");
+
+    const services = associate.getByRole("group", { name: "Configured services" });
+    await expect(services.getByRole("button", { name: "Seller", exact: true })).toBeVisible();
+    await expect(associate.getByText("Priority 1", { exact: true })).toHaveCount(0);
+    const moreActions = associate.getByText("More actions", { exact: true });
+    await expect(moreActions).toBeVisible();
+    await expect(associate.getByRole("link", { name: "Purchase opportunities" })).toBeHidden();
+    await moreActions.click();
+    await expect(associate.getByRole("link", { name: "Purchase opportunities" })).toBeVisible();
+
+    await signInForDashboard(page, accounts.find(({ role }) => role === "Admin"));
+    await page.goto("/dashboard/function-preview");
+    await page.getByRole("combobox", { name: "Select a company" }).fill("E2E Capability Profile");
+    await page.locator('[role="option"]').filter({ hasText: "E2E Capability Profile" }).click();
+    await expect(page.getByRole("heading", { name: "Seller", exact: true })).toBeVisible();
+    await expect(page.getByText("Priority 1", { exact: true })).toHaveCount(0);
+
+    await page.getByRole("tab", { name: "Seeking" }).click();
+    await page.getByRole("checkbox", { name: "Packaging", exact: true }).check();
+    const packagingRow = page.locator("div").filter({ has: page.getByRole("checkbox", { name: "Packaging", exact: true }) }).filter({ has: page.getByRole("button", { name: "Set as priority" }) }).last();
+    await packagingRow.getByRole("button", { name: "Set as priority" }).click();
+    await page.getByRole("button", { name: "Save dashboard functions" }).click();
+    await expect(page.getByRole("button", { name: "Save dashboard functions" })).toBeDisabled();
+
+    await associate.getByRole("button", { name: "Seeking", exact: true }).click();
+    await expect(services.getByRole("button").first()).toHaveText("Packaging", { timeout: 38_000 });
+    await expect(associate.getByText("Priority 1", { exact: true })).toBeVisible();
+    await associate.goto("/dashboard/company");
+    const seeking = associate.getByRole("heading", { name: "What your company is seeking" }).locator("..");
+    await expect(seeking.getByText("Packaging", { exact: true })).toBeVisible();
+    await expect(seeking.getByText("P1", { exact: true })).toBeVisible();
+  } finally {
+    await associateSession.close();
+  }
 });
 
 test("the Associate dashboard offers separate referral details and copy actions", async ({ page }) => {

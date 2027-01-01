@@ -97,18 +97,17 @@ test("buyer and seller workspaces invert for sought counterparty roles", () => {
 });
 
 test("the Associate dashboard scopes its controls, panel, and inquiry count to the current service", () => {
-  const hook = readFileSync("src/core/data/useCompanyFunctionDashboard.ts", "utf8");
+  const hook = readFileSync("src/core/data/useCompanyWorkspaceCapabilities.ts", "utf8");
   const panel = readFileSync("src/components/dashboard/AssociateDashboard.tsx", "utf8");
-  assert.match(hook, /const canLoad = enabled && Boolean\(companyId\)/);
-  assert.match(hook, /enabled: canLoad && includeMetrics/);
-  assert.match(panel, /includeMetrics: false/);
+  assert.match(hook, /\/auth\/company-interests\/status/);
+  assert.match(panel, /useCompanyWorkspaceCapabilities/);
   assert.match(panel, /aria-label="Service perspective"/);
   assert.match(panel, /aria-label="Configured services"/);
   assert.match(panel, /aria-pressed=\{key === slug\}/);
-  assert.match(panel, /<CompanyFunctionComponent slug=\{slug\} perspective=\{activePerspective\}/);
+  assert.match(panel, /<CompanyFunctionComponent\s+slug=\{selected.slug\}/);
   assert.match(panel, /slug === "packaging" && activePerspective === "provided"/);
   assert.match(panel, /usePackagingRequirements\(associateCompanyId, "providing", showPackagingCount, "OPEN"\)/);
-  assert.match(panel, /packaging.isError \|\| !packaging.data/);
+  assert.match(panel, /packaging.isSuccess && !packaging.isError/);
   assert.match(panel, /<TradeScoreCard compact/);
   assert.match(panel, /<CompanyReferralShareCard compact/);
 });

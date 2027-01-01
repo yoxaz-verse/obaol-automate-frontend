@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Button, Progress, Skeleton } from "@nextui-org/react";
+import { Button, Progress } from "@nextui-org/react";
 import { LuArrowRight, LuFlaskConical, LuLayers, LuPackage, LuTruck, LuWarehouse } from "react-icons/lu";
 import { useQuery } from "@tanstack/react-query";
 import { apiRoutes } from "@/core/api/apiRoutes";
 import { getData } from "@/core/api/apiHandler";
-import { useCompanyFunctionDashboard } from "@/core/data/useCompanyFunctionDashboard";
 import { useCompanyWorkspaceCapabilities } from "@/core/data/useCompanyWorkspaceCapabilities";
 import { useCompanyWorkspaceProfile } from "@/core/data/useCompanyWorkspaceProfile";
 import { usePackagingRequirements } from "@/core/data/usePackagingRequirements";
@@ -15,7 +14,7 @@ import CompanyFunctionComponent from "@/components/dashboard/CompanyFunctionComp
 import CompanyReferralShareCard from "@/components/referrals/CompanyReferralShareCard";
 import TradeScoreCard from "@/components/trade-score/TradeScoreCard";
 import { getCompanyProfileReadiness } from "@/utils/companyProfileReadiness";
-import { getCompanyFunctionDisplayName, getPreviewDefinition, normalizePreviewFunctionSlug } from "@/utils/companyFunctionPreview";
+import { orderCompanyFunctionIds } from "@/utils/companyFunctionPriorities";
 
 type Perspective = "provided" | "sought";
 
@@ -31,44 +30,53 @@ const icons = {
 };
 
 type Props = {
-  providedCapabilities: string[];
-  soughtCapabilities: string[];
   associateCompanyId: string;
   perspective: Perspective;
   onPerspectiveChange: (perspective: Perspective) => void;
   canManageMembers: boolean;
   actionRequired: number;
+  sellingEnquiryId?: string;
 };
 
 export default function AssociateDashboard({
-  providedCapabilities, soughtCapabilities, associateCompanyId, perspective, onPerspectiveChange,
-  canManageMembers, actionRequired,
+  associateCompanyId, perspective, onPerspectiveChange,
+  canManageMembers, actionRequired, sellingEnquiryId,
 }: Props) {
   const [selection, setSelection] = useState<Partial<Record<Perspective, string>>>({});
   const { companyQuery, membersQuery } = useCompanyWorkspaceProfile(associateCompanyId);
   const company = companyQuery.data;
-  const { providedFunctionIds, soughtFunctionIds, interestsQuery, registerOptionsQuery } =
-    useCompanyWorkspaceCapabilities(associateCompanyId, company, Boolean(associateCompanyId));
-  const provided: string[] = (Array.isArray(company?.providedCapabilities) ? company.providedCapabilities : providedCapabilities)
-    .filter((value: string) => Boolean(getPreviewDefinition(value)));
-  const sought: string[] = (Array.isArray(company?.soughtCapabilities) ? company.soughtCapabilities : soughtCapabilities)
-    .filter((value: string) => Boolean(getPreviewDefinition(value, "sought")));
-  const activePerspective = perspective === "provided" && !provided.length && sought.length
-    ? "sought" : perspective === "sought" && !sought.length && provided.length ? "provided" : perspective;
-  const functionDashboard = useCompanyFunctionDashboard({
-    companyId: associateCompanyId, isAdmin: false, perspective: activePerspective, includeMetrics: false,
-  });
-  const activeCapabilities = activePerspective === "provided" ? provided : sought;
-  const activeSlugs = new Set(activeCapabilities.map(normalizePreviewFunctionSlug).filter(Boolean));
-  const { company: configuredCompany, orderedFunctions, isLoading, isError } = functionDashboard;
-  const services = configuredCompany && !isLoading && !isError
-    ? orderedFunctions.map(({ slug }) => normalizePreviewFunctionSlug(slug))
-    : [...activeSlugs];
-  const selected = selection[activePerspective];
-  const slug = selected && services.includes(selected) ? selected : services[0];
-  const priorityRank = orderedFunctions.find((fn) => normalizePreviewFunctionSlug(fn.slug) === slug)?.priorityRank;
+  const {
+    capabilityOptions, providedFunctionIds, soughtFunctionIds, providedPriorityIds, soughtPriorityIds,
+    interestsQuery, registerOptionsQuery,
+  } = useCompanyWorkspaceCapabilities(associateCompanyId, Boolean(associateCompanyId));
+  const activePerspective = perspective === "provided" && !providedFunctionIds.length && soughtFunctionIds.length
+    ? "sought" : perspective === "sought" && !soughtFunctionIds.length && providedFunctionIds.length ? "provided" : perspective;
+  const activeIds = activePerspective === "provided" ? providedFunctionIds : soughtFunctionIds;
+  const priorities = activePerspective === "provided" ? providedPriorityIds : soughtPriorityIds;
+  const byId = new Map(capabilityOptions.map((item) => [String(item._id), item]));
+  const services = orderCompanyFunctionIds(activeIds, priorities).map((id) => byId.get(id)!);
+  const selected = services.find((item) => item.slug === selection[activePerspective]) ?? services[0];
+  const slug = selected?.slug;
+  const priorityRank = priorities.indexOf(String(selected?._id)) + 1;
   const showPackagingCount = slug === "packaging" && activePerspective === "provided" && Boolean(associateCompanyId);
   const packaging = usePackagingRequirements(associateCompanyId, "providing", showPackagingCount, "OPEN");
+  const selling = (slug === "seller" && activePerspective === "provided") || (slug === "buyer" && activePerspective === "sought");
+  const activity = selling && sellingEnquiryId
+    ? {
+      label: "A buyer enquiry needs your response.",
+      nextAction: {
+        label: "Review enquiry",
+        href: `/dashboard/enquiries/${sellingEnquiryId}`,
+        description: "Reply to the buyer to keep the enquiry moving.",
+      },
+    }
+    : showPackagingCount && packaging.isSuccess && !packaging.isError
+      ? { label: packaging.data.length
+        ? `${packaging.data.length.toLocaleString()} matching open ${packaging.data.length === 1 ? "inquiry" : "inquiries"}`
+        : "No matching open packaging inquiries." }
+      : undefined;
+  const capabilitiesLoading = interestsQuery.isLoading || registerOptionsQuery.isLoading;
+  const capabilitiesError = interestsQuery.isError || registerOptionsQuery.isError;
   const { profileChecks, profileCompleteness } = getCompanyProfileReadiness(
     company, providedFunctionIds.length > 0 && soughtFunctionIds.length > 0, Boolean(membersQuery.data?.members?.length),
   );
@@ -120,37 +128,44 @@ export default function AssociateDashboard({
                 variant={mode === activePerspective ? "solid" : "light"}
                 className={mode === activePerspective ? "bg-obaol-500 font-bold text-obaol-950" : "font-semibold"}
                 onPress={() => onPerspectiveChange(mode)}
-                isDisabled={mode === "provided" ? !provided.length : !sought.length}>
+                isDisabled={mode === "provided" ? !providedFunctionIds.length : !soughtFunctionIds.length}>
                 {perspectives[mode]}
               </Button>
             ))}
           </div>
           {services.length > 0 && (
             <div role="group" aria-label="Configured services" className="mt-3 flex flex-wrap gap-2">
-              {services.map((key) => {
+              {services.map(({ slug: key, name }) => {
                 const Icon = icons[key as keyof typeof icons] || LuLayers;
                 return <Button key={key} variant={key === slug ? "flat" : "bordered"}
                   color={key === slug ? "warning" : "default"} aria-pressed={key === slug}
                   className="h-auto min-h-11 min-w-0 whitespace-normal text-left"
                   startContent={<Icon aria-hidden className="shrink-0" />}
                   onPress={() => setSelection((previous) => ({ ...previous, [activePerspective]: key }))}>
-                  {getCompanyFunctionDisplayName(key, activePerspective)}
+                  {name}
                 </Button>;
               })}
             </div>
           )}
           <div className="mt-4">
-            {slug ? (
-              <>
-                <CompanyFunctionComponent slug={slug} perspective={activePerspective} priorityRank={priorityRank} />
-                {showPackagingCount && (
-                  <div role="status" className="mt-3 text-sm font-semibold">
-                    {packaging.isLoading ? <Skeleton className="h-5 w-36 rounded" /> :
-                      packaging.isError || !packaging.data ? "Inquiry count is unavailable." :
-                      `${packaging.data.length.toLocaleString()} matching open ${packaging.data.length === 1 ? "inquiry" : "inquiries"}`}
-                  </div>
-                )}
-              </>
+            {capabilitiesLoading ? (
+              <p role="status" className="text-sm text-default-600">Loading approved capabilities…</p>
+            ) : capabilitiesError ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <p role="status" className="text-sm text-default-600">Approved capabilities are temporarily unavailable.</p>
+                <Button size="sm" variant="flat" onPress={() => {
+                  void interestsQuery.refetch();
+                  void registerOptionsQuery.refetch();
+                }}>Retry</Button>
+              </div>
+            ) : selected ? (
+              <CompanyFunctionComponent
+                slug={selected.slug}
+                name={selected.name}
+                perspective={activePerspective}
+                priorityRank={priorityRank}
+                activity={activity}
+              />
             ) : (
               <section className="rounded-xl border db-border-subtle db-inset p-4">
                 <h2 className="text-lg font-bold">Set up your services</h2>

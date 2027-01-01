@@ -1,5 +1,6 @@
 "use client";
 
+import { companyWorkspaceInterestsKey } from "@/core/data/useCompanyWorkspaceCapabilities";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Chip, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Spinner, Textarea } from "@nextui-org/react";
@@ -99,6 +100,7 @@ export default function CompanyCapabilityManager({ companyId, company, interestD
     await Promise.all([
       client.invalidateQueries({ queryKey: ["company-capability-pending", companyId] }),
       client.invalidateQueries({ queryKey: ["company-capability-requests"] }),
+      client.invalidateQueries({ queryKey: [...companyWorkspaceInterestsKey, companyId] }),
     ]);
     onChanged();
   };

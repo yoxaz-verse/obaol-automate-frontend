@@ -3,61 +3,67 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getData } from "@/core/api/apiHandler";
+import { filterCanonicalPreviewFunctions } from "@/utils/companyFunctionPreview";
 import { COMPANY_FUNCTION_TAXONOMY_VERSION, fetchRegisterOptions } from "@/utils/registerOptions";
 
-const MAIN_CATEGORY_SLUGS = new Set([
-  "buyer", "seller", "agritech-companies", "packaging", "testing", "warehouse-storage",
-  "importing-to-india", "freight-forwarding", "inland-logistics",
-]);
+export const companyWorkspaceInterestsKey = ["company-workspace-interests"] as const;
+
+const toIds = (values: unknown): string[] => Array.isArray(values) ? values.map(String) : [];
 
 export function useCompanyWorkspaceCapabilities(
   associateCompanyId: string,
-  company: { providedCapabilities?: unknown; soughtCapabilities?: unknown } | undefined | null,
   enabled = true,
+  scope: "associate" | "admin" = "associate",
 ) {
   const interestsQuery = useQuery({
-    queryKey: ["company-workspace-interests", associateCompanyId],
-    queryFn: async () => {
-      const response = await getData("/auth/company-interests/status");
-      return response?.data?.data || null;
+    queryKey: [...companyWorkspaceInterestsKey, associateCompanyId, scope],
+    queryFn: async ({ signal }) => {
+      const params = scope === "admin" ? { associateCompanyId } : {};
+      const response = await getData("/auth/company-interests/status", params, { signal, cacheMode: "bypass" });
+      const profile = response?.data?.data;
+      if (String(profile?.associateCompanyId || "") !== associateCompanyId) {
+        throw new Error("Approved capabilities are unavailable for this company.");
+      }
+      return profile;
     },
     enabled: enabled && Boolean(associateCompanyId),
+    refetchOnWindowFocus: true,
+    refetchInterval: 30_000,
   });
 
   const registerOptionsQuery = useQuery({
     queryKey: ["company-workspace-capability-options", COMPANY_FUNCTION_TAXONOMY_VERSION],
-    queryFn: fetchRegisterOptions,
+    queryFn: async () => {
+      const options = await fetchRegisterOptions();
+      if (options.meta.failedKeys.includes("companyFunctions")) {
+        throw new Error("Company capability options are unavailable.");
+      }
+      return options;
+    },
     enabled,
     staleTime: 5 * 60 * 1000,
   });
 
-  const capabilityOptions = useMemo(
-    () => (Array.isArray(registerOptionsQuery.data?.companyFunctions) ? registerOptionsQuery.data.companyFunctions : [])
-      .filter((item: any) => MAIN_CATEGORY_SLUGS.has(String(item?.slug || "")))
-      .sort((a: any, b: any) => Number(a?.orderIndex || 0) - Number(b?.orderIndex || 0)),
-    [registerOptionsQuery.data]
-  );
-  const capabilityBySlug = useMemo(
-    () => new Map(capabilityOptions.map((item: any) => [String(item?.slug || "").toLowerCase(), item])),
-    [capabilityOptions]
-  );
-  const idsFromSlugs = (values: any) => (Array.isArray(values) ? values : [])
-    .map((slug: any) => String(capabilityBySlug.get(String(slug).toLowerCase())?._id || ""))
-    .filter(Boolean);
-  const providedFunctionIds = Array.isArray(interestsQuery.data?.providedFunctionIds)
-    ? interestsQuery.data.providedFunctionIds.map(String)
-    : idsFromSlugs(interestsQuery.data?.providedCapabilities || company?.providedCapabilities);
-  const soughtFunctionIds = Array.isArray(interestsQuery.data?.soughtFunctionIds)
-    ? interestsQuery.data.soughtFunctionIds.map(String)
-    : Array.isArray(interestsQuery.data?.approvedCompanyFunctionIds)
-      ? interestsQuery.data.approvedCompanyFunctionIds.map(String)
-      : idsFromSlugs(interestsQuery.data?.soughtCapabilities || company?.soughtCapabilities);
-  const selectableIds = new Set(capabilityOptions.map((item: any) => String(item._id)));
-  return {
-    capabilityOptions,
-    providedFunctionIds: providedFunctionIds.filter((id: string) => selectableIds.has(id)),
-    soughtFunctionIds: soughtFunctionIds.filter((id: string) => selectableIds.has(id)),
-    interestsQuery,
-    registerOptionsQuery,
-  };
+  const capabilityOptions = useMemo(() => {
+    const options = registerOptionsQuery.data?.companyFunctions ?? [];
+    const canonical = filterCanonicalPreviewFunctions(options);
+    return canonical.sort((a, b) => Number(a.orderIndex || 0) - Number(b.orderIndex || 0)
+      || String(a.name).localeCompare(String(b.name)));
+  }, [registerOptionsQuery.data]);
+  const approved = useMemo(() => {
+    const profile = interestsQuery.data;
+    const selectableIds = new Set(capabilityOptions.map((item) => String(item._id)));
+    const providedFunctionIds = toIds(profile?.providedFunctionIds).filter((id) => selectableIds.has(id));
+    const soughtFunctionIds = toIds(profile?.soughtFunctionIds ?? profile?.approvedCompanyFunctionIds)
+      .filter((id) => selectableIds.has(id));
+    return {
+      providedFunctionIds,
+      soughtFunctionIds,
+      providedPriorityIds: toIds(profile?.providedFunctionPriorities).filter((id) => providedFunctionIds.includes(id)),
+      soughtPriorityIds: toIds(profile?.soughtFunctionPriorities ?? profile?.approvedCompanyFunctionPriorities)
+        .filter((id) => soughtFunctionIds.includes(id)),
+    };
+  }, [capabilityOptions, interestsQuery.data]);
+
+  return { capabilityOptions, ...approved, interestsQuery, registerOptionsQuery };
 }

@@ -8,3 +8,8 @@ export const reconcileCompanyFunctionPriorities = (
   const candidates = selected.filter((id) => !retained.includes(id));
   return [...retained, ...candidates].slice(0, Math.min(limit, selected.length));
 };
+
+export const orderCompanyFunctionIds = (selectedIds: string[], priorities: string[]) => {
+  const selected = new Set(selectedIds);
+  return [...new Set([...priorities, ...selectedIds])].filter((id) => selected.has(id));
+};

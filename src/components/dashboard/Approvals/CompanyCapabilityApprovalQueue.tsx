@@ -1,5 +1,6 @@
 "use client";
 
+import { companyWorkspaceInterestsKey } from "@/core/data/useCompanyWorkspaceCapabilities";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Chip, Input, Select, SelectItem, Spinner, Textarea } from "@nextui-org/react";
@@ -28,7 +29,13 @@ export default function CompanyCapabilityApprovalQueue() {
   });
   const review = useMutation({
     mutationFn: ({ id, action }: { id: string; action: string }) => patchData(apiRoutes.companyCapabilityChangeRequests.review(id), { action, notes: notes[id] || "" }),
-    onSuccess: () => { client.invalidateQueries({ queryKey: ["company-capability-approvals"] }); showToastMessage({ type: "success", message: "Capability request reviewed." }); },
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["company-capability-approvals"] }),
+        client.invalidateQueries({ queryKey: companyWorkspaceInterestsKey }),
+      ]);
+      showToastMessage({ type: "success", message: "Capability request reviewed." });
+    },
     onError: (error: any) => showToastMessage({ type: "error", message: error?.response?.data?.message || "Unable to review request." }),
   });
   const renderProfile = (title: string, ids: any[], priorities: any[]) => <div className="rounded-xl bg-default-100/70 p-4"><p className="mb-2 text-xs font-bold  tracking-wider text-default-500">{title}</p><div className="flex flex-wrap gap-2">{(ids || []).map((id: any) => { const value = String(id); const priority = (priorities || []).map(String).indexOf(value); return <Chip key={value} size="sm" color={priority >= 0 ? "warning" : "default"} variant="flat">{names.get(value) || (options.isSuccess ? "Unavailable category" : "Company category")}{priority >= 0 ? ` · P${priority + 1}` : ""}</Chip>; })}</div></div>;

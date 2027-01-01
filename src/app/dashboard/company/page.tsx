@@ -26,7 +26,7 @@ import { showToastMessage } from "@/utils/utils";
 import OnboardingModal from "@/components/dashboard/Company/OnboardingModal";
 import { useCompanyWorkspaceCapabilities } from "@/core/data/useCompanyWorkspaceCapabilities";
 import { CompanyMetricCard, CompanyProfileReadiness } from "@/components/dashboard/Company/CompanyOverviewCards";
-import { reconcileCompanyFunctionPriorities } from "@/utils/companyFunctionPriorities";
+import { orderCompanyFunctionIds, reconcileCompanyFunctionPriorities } from "@/utils/companyFunctionPriorities";
 import { getCompanyFunctionPerspectiveDescription } from "@/utils/companyFunctionDescriptions";
 import { getCapabilityActions } from "@/utils/companyFunctionPreview";
 import ImagePicker from "@/components/ui/ImagePicker";
@@ -390,32 +390,16 @@ export default function CompanyWorkspacePage() {
     () => extractList(obaolCompanyDirectoryQuery.data),
     [obaolCompanyDirectoryQuery.data]
   );
-  const { capabilityOptions, providedFunctionIds, soughtFunctionIds, interestsQuery, registerOptionsQuery } =
-    useCompanyWorkspaceCapabilities(associateCompanyId, company, isAssociate);
+  const {
+    capabilityOptions, providedFunctionIds, soughtFunctionIds, providedPriorityIds, soughtPriorityIds,
+    interestsQuery, registerOptionsQuery,
+  } = useCompanyWorkspaceCapabilities(associateCompanyId, isAssociate);
   const capabilityById = useMemo(
     () => new Map(capabilityOptions.map((item: any) => [String(item?._id || ""), item])),
     [capabilityOptions]
   );
-  const providedPriorityIds = Array.isArray(interestsQuery.data?.providedFunctionPriorities)
-    ? interestsQuery.data.providedFunctionPriorities.map(String)
-    : [];
-  const soughtPriorityIds = Array.isArray(interestsQuery.data?.soughtFunctionPriorities)
-    ? interestsQuery.data.soughtFunctionPriorities.map(String)
-    : Array.isArray(interestsQuery.data?.approvedCompanyFunctionPriorities)
-      ? interestsQuery.data.approvedCompanyFunctionPriorities.map(String)
-      : [];
-  const orderedCapabilitySlugs = (selectedIds: string[], priorityIds: string[]) => {
-    const selected = new Set(selectedIds);
-    const seen = new Set<string>();
-    return [...priorityIds, ...capabilityOptions.map((item: any) => String(item?._id || ""))]
-      .filter((id) => {
-        if (!selected.has(id) || seen.has(id)) return false;
-        seen.add(id);
-        return true;
-      })
-      .map((id) => String(capabilityById.get(id)?.slug || ""))
-      .filter(Boolean);
-  };
+  const orderedCapabilitySlugs = (selectedIds: string[], priorityIds: string[]) =>
+    orderCompanyFunctionIds(selectedIds, priorityIds).map((id) => String(capabilityById.get(id)?.slug || "")).filter(Boolean);
   const providingQuickActions = getCapabilityActions(
     orderedCapabilitySlugs(providedFunctionIds, providedPriorityIds),
     "provided",
@@ -560,10 +544,7 @@ export default function CompanyWorkspacePage() {
     <div>
       <h3 className="mb-3 text-xs font-black  tracking-widest text-default-500">{title}</h3>
       {ids.length ? <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {[...ids].sort((a, b) => {
-          const ai = priorities.indexOf(a); const bi = priorities.indexOf(b);
-          return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
-        }).map((id) => {
+        {orderCompanyFunctionIds(ids, priorities).map((id) => {
           const capability = capabilityById.get(id);
           const priority = priorities.indexOf(id);
           return <div key={`${title}-${id}`} className="rounded-xl border border-default-200 bg-default-50/50 p-3"><div className="flex items-start justify-between gap-2"><p className="text-sm font-bold">{capability?.name || "Company category"}</p>{priority >= 0 ? <Chip size="sm" color="warning" variant="flat">P{priority + 1}</Chip> : null}</div><p className="mt-1 text-xs text-default-500">{capability?.description || "Company capability"}</p></div>;
@@ -1025,10 +1006,22 @@ export default function CompanyWorkspacePage() {
             </div>
           </div>
         ) : null}
-        <div className="grid gap-6 xl:grid-cols-2">
-          {renderApprovedProfile("What your company provides", providedFunctionIds, providedPriorityIds)}
-          {renderApprovedProfile("What your company is seeking", soughtFunctionIds, soughtPriorityIds)}
-        </div>
+        {interestsQuery.isLoading || registerOptionsQuery.isLoading ? (
+          <p role="status" className="text-sm text-default-600">Loading approved capabilities…</p>
+        ) : interestsQuery.isError || registerOptionsQuery.isError ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p role="status" className="text-sm text-default-600">Approved capabilities are temporarily unavailable.</p>
+            <Button size="sm" variant="flat" onPress={() => {
+              void interestsQuery.refetch();
+              void registerOptionsQuery.refetch();
+            }}>Retry</Button>
+          </div>
+        ) : (
+          <div className="grid gap-6 xl:grid-cols-2">
+            {renderApprovedProfile("What your company provides", providedFunctionIds, providedPriorityIds)}
+            {renderApprovedProfile("What your company is seeking", soughtFunctionIds, soughtPriorityIds)}
+          </div>
+        )}
       </div>
 
       <div className="rounded-xl border border-default-200 bg-content1 p-4 md:p-6">

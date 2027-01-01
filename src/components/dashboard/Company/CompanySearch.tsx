@@ -87,6 +87,8 @@ export default function CompanySearch({
   const [isOpen, setIsOpen] = useState(false);
   const scrollRef = useRef<HTMLElement | null>(null);
   const userSelectedKeyRef = useRef<string | null>(null);
+  const previousDefaultSelected = useRef<string | null | undefined>(undefined);
+  const pendingDefaultSelection = useRef<string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -150,19 +152,27 @@ export default function CompanySearch({
   }, [companyQuery.data?.pages, itemsFilter, selectedCompanyQuery.data]);
 
   useEffect(() => {
-    if (defaultSelected === undefined) return;
-    const nextKey = defaultSelected ?? null;
-    setSelectedKey(nextKey);
-    userSelectedKeyRef.current = nextKey;
-    if (!nextKey) {
-      setInputValue("");
-      if (onSelectCompany) onSelectCompany(null);
-      return;
+    if (previousDefaultSelected.current !== defaultSelected) {
+      previousDefaultSelected.current = defaultSelected;
+      pendingDefaultSelection.current = null;
+
+      // The parent can echo a local selection or clear while the user is typing.
+      if (defaultSelected !== undefined && defaultSelected !== userSelectedKeyRef.current) {
+        setSelectedKey(defaultSelected);
+        userSelectedKeyRef.current = defaultSelected;
+        pendingDefaultSelection.current = defaultSelected;
+        setInputValue("");
+        if (defaultSelected === null) onSelectCompany?.(null);
+      }
     }
-    const match = companies.find((c) => String(c._id) === String(nextKey));
+
+    const pendingKey = pendingDefaultSelection.current;
+    if (pendingKey === null) return;
+    const match = companies.find((company) => String(company._id) === pendingKey);
     if (match) {
+      pendingDefaultSelection.current = null;
       setInputValue(match.name || "");
-      if (onSelectCompany) onSelectCompany(match);
+      onSelectCompany?.(match);
     }
   }, [companies, defaultSelected, onSelectCompany]);
 
@@ -222,7 +232,7 @@ export default function CompanySearch({
         placeholder="Search by company name"
         variant="bordered"
         radius="full"
-        selectedKey={selectedKey || undefined}
+        selectedKey={selectedKey}
         onOpenChange={setIsOpen}
         isClearable
         isDisabled={isDisabled}
@@ -252,6 +262,7 @@ export default function CompanySearch({
         }}
         inputValue={inputValue}
         onInputChange={(value: string) => {
+          pendingDefaultSelection.current = null;
           const nextValue = String(value || "");
           const trimmed = nextValue.trim();
           setInputValue(value);
@@ -267,7 +278,7 @@ export default function CompanySearch({
 
           if (selectedKey) {
             const selected = companies.find((c) => String(c._id) === String(selectedKey));
-            if (selected && trimmed.toLowerCase() !== (selected.name || "").toLowerCase()) {
+            if (!selected || trimmed.toLowerCase() !== (selected.name || "").toLowerCase()) {
               setSelectedKey(null);
               userSelectedKeyRef.current = null;
               if (onSelect) onSelect(null);
@@ -276,6 +287,7 @@ export default function CompanySearch({
           }
         }}
         onClear={() => {
+          pendingDefaultSelection.current = null;
           setInputValue("");
           setSelectedKey(null);
           userSelectedKeyRef.current = null;
@@ -284,6 +296,7 @@ export default function CompanySearch({
           if (onSelectCompany) onSelectCompany(null);
         }}
         onSelectionChange={(key: any) => {
+          pendingDefaultSelection.current = null;
           if (!key) {
              setSelectedKey(null);
              userSelectedKeyRef.current = null;

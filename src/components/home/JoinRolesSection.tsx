@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FiArrowRight, FiClipboard, FiPackage, FiTruck } from "react-icons/fi";
 import { LuFlaskConical, LuHandshake, LuShip, LuSprout, LuWarehouse } from "react-icons/lu";
+import RoleCardLink from "./RoleCardLink";
 
 const roles = [
   { title: "Buyer", detail: "Source commodities and coordinate purchasing.", slug: "traders", icon: LuHandshake },
@@ -37,15 +38,14 @@ export default function JoinRolesSection() {
         <ul role="list" className="mt-6 grid grid-cols-1 gap-4 min-[380px]:grid-cols-2 lg:grid-cols-4">
           {roles.map(({ title, detail, slug, icon: Icon }) => (
             <li key={slug}>
-              <Link
+              <RoleCardLink
                 href={`/roles/associate/${slug}`}
-                prefetch={false}
+                icon={<Icon aria-hidden="true" className="text-brand-truffle dark:text-brand-flame" size={28} />}
                 className="flex h-full flex-col items-center rounded-xl border border-[var(--public-border)] bg-[var(--public-surface)] px-4 py-5 text-center sm:px-5 sm:py-6 transition-colors hover:border-brand-truffle hover:bg-brand-truffle/5 focus-visible:border-brand-truffle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-truffle motion-reduce:transition-none dark:hover:border-brand-flame dark:hover:bg-brand-flame/5 dark:focus-visible:border-brand-flame dark:focus-visible:outline-brand-flame"
               >
-                <Icon aria-hidden="true" className="text-brand-truffle dark:text-brand-flame" size={28} />
                 <h3 className="mt-3 text-base font-extrabold sm:text-lg text-foreground">{title}</h3>
                 <p className="mt-2 text-sm font-medium leading-relaxed text-foreground/70">{detail}</p>
-              </Link>
+              </RoleCardLink>
             </li>
           ))}
         </ul>

@@ -117,6 +117,57 @@ test("an approved capability change reaches an open Associate dashboard", async 
   }
 });
 
+test("the Associate dashboard explains the trade tier and exposes secondary actions", async ({ page }, testInfo) => {
+  const scoreResponse = page.waitForResponse((response) =>
+    new URL(response.url()).pathname.endsWith("/trade-score/me") && response.ok()
+  );
+  await signInForDashboard(page, accounts.find(({ name }) => name === "SELL Associate"));
+  await page.goto("/dashboard");
+
+  const overview = page.getByRole("complementary", { name: "Company overview" });
+  const tradeScore = overview.getByRole("region", { name: "Trade Score" });
+  const invitation = overview.getByRole("heading", { name: "Invite associates and earn 10%" });
+  const { data } = await (await scoreResponse).json();
+  await expect(tradeScore.getByRole("progressbar")).toHaveAttribute("aria-valuenow", String(data.score));
+  const nextTier = data.tierStanding?.nextTier;
+  expect(data.tierStanding).toBeTruthy();
+  await expect(tradeScore.getByText(nextTier
+    ? `${(nextTier.minScore - data.score).toLocaleString()} points to ${nextTier.label}`
+    : "You’re in the highest tier.",
+  )).toBeVisible();
+  const scoreBox = await tradeScore.boundingBox();
+  const inviteBox = await invitation.boundingBox();
+  expect(inviteBox.y).toBeGreaterThanOrEqual(scoreBox.y + scoreBox.height);
+  if (testInfo.project.name === "authenticated-desktop") {
+    const capabilities = await page.getByRole("group", { name: "Service perspective" }).boundingBox();
+    expect(scoreBox.x).toBeGreaterThan(capabilities.x + capabilities.width);
+  }
+
+  const moreActions = page.locator("summary").filter({ hasText: "More actions" });
+  const purchaseOpportunities = page.getByRole("link", { name: "Purchase opportunities" });
+  await expect(purchaseOpportunities).toBeHidden();
+  if (testInfo.project.name === "authenticated-mobile") {
+    await moreActions.tap();
+  } else {
+    await moreActions.focus();
+    await moreActions.press("Enter");
+  }
+  await expect(purchaseOpportunities).toBeVisible();
+
+  await page.route("**/trade-score/me", (route) => route.fulfill({
+    json: { data: {
+      ...data,
+      score: 800,
+      tierKey: "TRUSTED",
+      tierLabel: "Trusted",
+      tierStanding: { minScore: 750, maxScore: 1000, nextTier: null },
+    } },
+  }));
+  await page.reload();
+  await expect(tradeScore.getByText("Trusted", { exact: true })).toBeVisible();
+  await expect(tradeScore.getByText("You’re in the highest tier.")).toBeVisible();
+});
+
 test("the Associate dashboard offers separate referral details and copy actions", async ({ page }) => {
   const referralResponse = page.waitForResponse((response) =>
     new URL(response.url()).pathname.endsWith("/associate-referrals/company-link") && response.ok()

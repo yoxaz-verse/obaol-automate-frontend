@@ -118,8 +118,6 @@ export default function AssociateDashboard({
           showValueLabel aria-label="Company profile completeness" />}
       </section>
 
-      {associateCompanyId && <CompanyReferralShareCard compact />}
-
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,18rem)]">
         <div className={panelClass}>
           <div role="group" aria-label="Service perspective" className="inline-flex gap-1 rounded-xl bg-default-100 p-1">
@@ -186,8 +184,9 @@ export default function AssociateDashboard({
           )}
         </div>
 
-        {associateCompanyId && <aside aria-label="Company overview" className="min-w-0">
+        {associateCompanyId && <aside aria-label="Company overview" className="grid min-w-0 gap-3">
           <TradeScoreCard compact companyId={associateCompanyId} />
+          <CompanyReferralShareCard compact />
         </aside>}
       </div>
     </div>

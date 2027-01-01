@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Card, CardBody, Chip } from "@nextui-org/react";
-import { LuArrowRight } from "react-icons/lu";
+import { LuArrowRight, LuChevronDown } from "react-icons/lu";
 import { getPreviewDefinition, type CompanyFunctionAction } from "@/utils/companyFunctionPreview";
 
 type Props = {
@@ -48,8 +48,13 @@ export default function CompanyFunctionComponent({
           </div>
         )}
         {moreActions.length > 0 && (
-          <details>
-            <summary className="w-fit cursor-pointer rounded p-1 text-sm font-semibold text-foreground">More actions</summary>
+          <details className="group/actions">
+            <summary className="w-fit cursor-pointer list-none rounded-lg border border-default-300 bg-content1/65 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-obaol-500/50 hover:bg-content1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obaol-500 [&::-webkit-details-marker]:hidden">
+              <span className="inline-flex min-h-6 items-center gap-2">
+                More actions
+                <LuChevronDown aria-hidden size={16} className="transition-transform group-open/actions:rotate-180 motion-reduce:transition-none" />
+              </span>
+            </summary>
             <ul className="mt-2 space-y-2">
               {moreActions.map((action) => (
                 <li key={action.href}>

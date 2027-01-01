@@ -116,7 +116,7 @@ test("function configuration and Associate dashboard use persisted company capab
   assert.match(configuration, /CompanyFunctionComponent/);
   assert.match(dashboard, /useCompanyWorkspaceCapabilities/);
   assert.match(dashboard, /orderCompanyFunctionIds/);
-  assert.match(card, /<summary[^>]*>More actions/);
+  assert.match(card, /<summary[^>]*>[\s\S]*?More actions/);
   assert.match(card, /activity\?\.nextAction/);
 });
 

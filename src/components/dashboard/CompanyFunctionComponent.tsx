@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useId } from "react";
 import { Card, CardBody, Chip } from "@nextui-org/react";
 import { LuArrowRight, LuChevronDown } from "react-icons/lu";
 import { getPreviewDefinition, type CompanyFunctionAction } from "@/utils/companyFunctionPreview";
@@ -16,6 +17,7 @@ type Props = {
 export default function CompanyFunctionComponent({
   slug, name, priorityRank, perspective = "provided", activity,
 }: Props) {
+  const actionDescriptionId = useId();
   const definition = getPreviewDefinition(slug, perspective);
   if (!definition) return null;
   const nextAction = activity?.nextAction ?? definition.actions.find((action) => action.primary) ?? definition.actions[0];
@@ -55,13 +57,18 @@ export default function CompanyFunctionComponent({
                 <LuChevronDown aria-hidden size={16} className="transition-transform group-open/actions:rotate-180 motion-reduce:transition-none" />
               </span>
             </summary>
-            <ul className="mt-2 space-y-2">
-              {moreActions.map((action) => (
-                <li key={action.href}>
-                  <Link href={action.href} className="text-sm font-semibold text-foreground underline underline-offset-4">
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {moreActions.map((action, index) => (
+                <li key={action.href} className="max-w-full">
+                  <Link
+                    href={action.href}
+                    aria-describedby={`${actionDescriptionId}-${index}`}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-default-300 bg-content1/65 px-2.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-obaol-500/60 hover:bg-content1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obaol-500"
+                  >
                     {action.label}
+                    <LuArrowRight aria-hidden size={13} className="shrink-0" />
                   </Link>
-                  <p className="mt-0.5 text-xs text-default-600">{action.description}</p>
+                  <span id={`${actionDescriptionId}-${index}`} className="sr-only">{action.description}</span>
                 </li>
               ))}
             </ul>

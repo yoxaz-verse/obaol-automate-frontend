@@ -8,8 +8,9 @@ const read = (relative) => readFileSync(fileURLToPath(new URL(relative, import.m
 test("Buying Requests uses brand styling for identity and ordinary actions", () => {
   const page = read("../src/components/dashboard/ProductBiddingWorkspace.tsx");
   assert.match(page, /border-obaol-400\/30/);
-  assert.match(page, /color=\{openMode === "now" \? "primary" : "default"\}/);
-  assert.doesNotMatch(page, /color="warning"/);
+  const form = read("../src/components/dashboard/BuyingRequirementForm.tsx");
+  assert.match(form, /color=\{openMode === "now" \? "primary" : "default"\}/);
+  assert.doesNotMatch(form, /color="warning"/);
 });
 
 test("Quality Labs uses brand identity while preserving semantic success", () => {

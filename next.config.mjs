@@ -120,6 +120,12 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: "/dashboard/requirements/new",
+        has: [{ type: "query", key: "buy", value: "1" }],
+        destination: "/dashboard/requirements/new/buy",
+        permanent: false,
+      },
       { source: "/dashboard/documentation-preview", destination: "/dashboard/documentation-template-studio", permanent: false },
       { source: "/dashboard/documentation-templates", destination: "/dashboard/documentation-template-studio", permanent: false },
       {

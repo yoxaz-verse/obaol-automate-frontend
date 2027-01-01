@@ -1,6 +1,5 @@
 "use client";
 
-import ProductBiddingWorkspace from "@/components/dashboard/ProductBiddingWorkspace";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -163,11 +162,6 @@ export default function NewRequirementPage() {
           : ["transportation", "freight"].includes(serviceHint)
             ? "LOGISTICS"
             : "";
-  const [showBuyingForm, setShowBuyingForm] = useState(params.get("buy") === "1");
-  const closeBuyingForm = () => {
-    setShowBuyingForm(false);
-    if (params.get("buy") === "1") router.replace("/dashboard/requirements/new");
-  };
   const [step, setStep] = useState(1);
   const [journey, setJourney] = useState<Journey>(
     hintedCategory ? "HIRE_SERVICE" : "BUY_PRODUCT",
@@ -382,7 +376,7 @@ export default function NewRequirementPage() {
   const JourneyIcon = selectedJourney.icon;
   const chooseJourney = (value: Journey) => {
     if (value === "BUY_PRODUCT") {
-      setShowBuyingForm(true);
+      router.push("/dashboard/requirements/new/buy");
       return;
     }
     setJourney(value);
@@ -1543,7 +1537,7 @@ export default function NewRequirementPage() {
                 isDisabled={!valid}
                 onPress={() => {
                   if (step === 1 && journey === "BUY_PRODUCT") {
-                    setShowBuyingForm(true);
+                    router.push("/dashboard/requirements/new/buy");
                   } else {
                     setStep(step + 1);
                   }
@@ -1618,7 +1612,6 @@ export default function NewRequirementPage() {
           </div>
         </aside>
       </div>
-      {showBuyingForm && <ProductBiddingWorkspace fixedMode="buyer" openCreate onCreateClose={closeBuyingForm} />}
     </section>
   );
 }

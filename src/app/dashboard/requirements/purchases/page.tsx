@@ -7,5 +7,5 @@ export default function LegacyPurchaseRequestsPage({ searchParams }: {
   if (typeof eventId === "string" && /^[0-9a-f]{24}$/i.test(eventId)) {
     redirect(`/dashboard/requirements/purchases/${eventId}`);
   }
-  redirect(create === "1" ? "/dashboard/requirements/new?buy=1" : "/dashboard/requirements");
+  redirect(create === "1" ? "/dashboard/requirements/new/buy" : "/dashboard/requirements");
 }

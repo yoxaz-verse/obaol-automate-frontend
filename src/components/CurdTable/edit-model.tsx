@@ -107,7 +107,9 @@ export default function EditModal({
   const isOpenActual = isControlled ? controlledOpen : open;
   const isAssociateDrawer = presentation === "drawer" || currentTable === "associate";
 
+  const [section, setSection] = useState("Personal");
   const handleClose = () => {
+    setSection("Personal");
     if (isControlled && controlledClose) {
       controlledClose();
     } else {
@@ -131,6 +133,19 @@ export default function EditModal({
     formFields.some((field) => field.key === "name") &&
     !formFields.some((field) => field.key === "associateCompany");
 
+  const hasSections = isAssociateDrawer && !isAssociateCompanyOnly;
+  const hasLocationFields = formFields.some((field) => field.key === "state");
+  const lastSection = hasLocationFields && !formFields.some((field) => field.key === "associateCompany") ? "Location" : "Company";
+  const sectionForField = (key: string) => {
+    if (key === "email" || /phone|address/i.test(key)) {
+      return key === "address" && lastSection === "Location" ? "Location" : "Contact";
+    }
+    if (["geoType", "country", "state", "district", "division", "pincodeEntry", "associateCompany"].includes(key)) {
+      return lastSection;
+    }
+    return "Personal";
+  };
+
   // 1) Fetch the record when modal opens
   const { data: fetched } = useQuery({
     queryKey: [apiEndpoint, _id],
@@ -140,6 +155,7 @@ export default function EditModal({
   });
 
   useEffect(() => {
+    if (!isOpenActual) return;
     const preloadDynamicSelectOptions = async () => {
       const fetchOptionsPromises = formFields
         .filter(
@@ -170,18 +186,19 @@ export default function EditModal({
     };
 
     preloadDynamicSelectOptions();
-  }, [formFields]);
+  }, [formFields, isOpenActual]);
 
   // 3) Populate formData from fetched.data.data
   useEffect(() => {
-    if (!fetched?.data?.data) return;
-    const raw = fetched.data.data;
+    if (!isOpenActual) return;
+    const raw = fetched?.data?.data || (presentation === "drawer" ? initialData : undefined);
+    if (!raw) return;
     const clone: Record<string, any> = { ...raw };
 
     formFields.forEach((f) => {
       const val = raw[f.key];
       if (f.type === "select" && val) {
-        clone[f.key] = val._id || val;
+        clone[f.key] = String(val._id ?? val.id ?? val);
       }
       if (f.type === "multiselect" && Array.isArray(val)) {
         clone[f.key] = val.map((x: any) => x._id || x);
@@ -195,37 +212,35 @@ export default function EditModal({
       }
     });
 
+    if (isAssociatePersonalProfile && !clone.geoType) {
+      clone.geoType = clone.country && !clone.state ? "INTERNATIONAL" : "INDIAN";
+    }
     setFormData(clone);
-  }, [fetched, formFields]);
+  }, [fetched, formFields, initialData, isAssociatePersonalProfile, isOpenActual, presentation]);
 
-  // 3.5) Pre-fetch dependent options when formData is populated
   useEffect(() => {
-    if (Object.keys(formData).length === 0) return;
-
-    const fetchDependencies = async () => {
-      const updates: Record<string, any[]> = {};
-
-      for (const field of formFields) {
-        if (field.dependsOn && typeof field.dynamicValuesFn === "function") {
-          const parentValue = formData[field.dependsOn];
-          if (parentValue && !dynamicOptions[field.key]) {
-            try {
-              const updatedValues = await field.dynamicValuesFn(String(parentValue));
-              updates[field.key] = updatedValues;
-            } catch (error: unknown) {
-              toast.error(normalizeApiError(error, `Could not load ${field.label.toLowerCase()} options.`).message);
-            }
-          }
+    if (!isOpenActual) return;
+    let active = true;
+    const loadOptions = async () => {
+      const updates = await Promise.all(formFields.map(async (field) => {
+        const parentValue = field.dependsOn && formData[field.dependsOn];
+        if (!parentValue || !field.dynamicValuesFn) return null;
+        try {
+          return [field.key, await field.dynamicValuesFn(String(parentValue))] as const;
+        } catch (error: unknown) {
+          if (active) toast.error(normalizeApiError(error, `Could not load ${field.label.toLowerCase()} options.`).message);
+          return null;
         }
-      }
-
-      if (Object.keys(updates).length > 0) {
-        setDynamicOptions((prev) => ({ ...prev, ...updates }));
+      }));
+      if (active) {
+        setDynamicOptions((prev) => ({ ...prev, ...Object.fromEntries(updates.filter((entry) => entry !== null)) }));
       }
     };
-
-    fetchDependencies();
-  }, [formData, formFields, dynamicOptions]);
+    void loadOptions();
+    return () => { active = false; };
+    // Only refresh when a field's parent selection changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpenActual, formFields, JSON.stringify(formFields.map((field) => field.dependsOn && formData[field.dependsOn]))]);
 
   // 4) Compute lock & unlock using raw = fetched.data.data
   const { isLocked, unlockAt } = useMemo(() => {
@@ -247,8 +262,7 @@ export default function EditModal({
       refetchData();
       toast.success(`${capitalize(currentTable)} updated successfully`);
       setLoading(false);
-      if (isControlled && controlledClose) controlledClose();
-      else setOpen(false);
+      handleClose();
     },
     onError: (err: any) => {
       const msg = normalizeApiError(err, "Update failed").message;
@@ -315,6 +329,16 @@ export default function EditModal({
       : formData;
     const basePayload = currentTable === "inventories" ? { ...formData, unit: "MT" } : associatePayload;
     const payload = { ...basePayload };
+    if (presentation === "drawer" && ["associate", "operator"].includes(currentTable)) {
+      const savedPhone = fetched?.data?.data?.phone ?? initialData?.phone;
+      if (String(payload.phone || "") === String(savedPhone || "")) {
+        delete payload.phone;
+        delete payload.phoneCountryCode;
+        delete payload.phoneNational;
+      }
+      delete payload.isEmailVerified;
+      delete payload.isPhoneVerified;
+    }
     if (currentTable === "associate") {
       const editableFieldKeys = new Set(formFields.map((field) => field.key));
       ASSOCIATE_ADMIN_CONTROLLED_FIELDS.forEach((field) => {
@@ -337,7 +361,10 @@ export default function EditModal({
       delete payload.warehouseId;
     }
     formFields.forEach((field) => {
-      if (field.showWhen && !isFieldVisible(field, basePayload)) {
+      if (isAssociatePersonalProfile && ["country", "state", "district", "division", "pincodeEntry"].includes(field.key) && payload[field.key] === "") {
+        payload[field.key] = null;
+      }
+      if (field.showWhen && !isFieldVisible(field, basePayload) && payload[field.key] !== null) {
         delete payload[field.key];
       }
       const isWebsite =
@@ -361,33 +388,27 @@ export default function EditModal({
   ) => {
     const { name, value } = e.target;
 
-    setFormData((prevData) => ({
-      ...prevData,
+    const changedKeys = new Set([name]);
+    for (const field of formFields) {
+      if (field.dependsOn && changedKeys.has(field.dependsOn)) changedKeys.add(field.key);
+    }
+    changedKeys.delete(name);
+    if (isAssociatePersonalProfile && name === "geoType") {
+      ["country", "state", "district", "division", "pincodeEntry"].forEach((key) => changedKeys.add(key));
+    }
+
+    setFormData((prev) => ({
+      ...prev,
+      ...Object.fromEntries([...changedKeys].map((key) => [key, ""])),
       [name]: value,
     }));
-
-    // Update dependent fields if any
-    formFields.forEach(async (field) => {
-      if (
-        field.dependsOn === name &&
-        typeof field.dynamicValuesFn === "function"
-      ) {
-        const updatedValues = await field.dynamicValuesFn(String(value));
-        setDynamicOptions((prev) => ({
-          ...prev,
-          [field.key]: updatedValues,
-        }));
-
-        setFormData((prevData) => ({
-          ...prevData,
-          [field.key]: "",
-        }));
-        setAutocompleteInput((prev) => ({
-          ...prev,
-          [field.key]: "",
-        }));
-      }
-    });
+    setDynamicOptions((prev) => Object.fromEntries(
+      Object.entries(prev).filter(([key]) => !changedKeys.has(key) || !formFields.some((field) => field.key === key && field.dependsOn)),
+    ));
+    setAutocompleteInput((prev) => ({
+      ...prev,
+      ...Object.fromEntries([...changedKeys].map((key) => [key, ""])),
+    }));
   };
 
   const handleDate = (key: string, d: any) =>
@@ -877,18 +898,30 @@ export default function EditModal({
           ) : (
             <ModalBody>
               <form onSubmit={handleSubmit} className={isAssociateDrawer ? "flex min-h-full flex-col" : undefined}>
-                {isAssociateDrawer && !isAssociateCompanyOnly && (
-                  <div className="mb-5 grid grid-cols-3 gap-2 rounded-2xl border border-default-200/70 bg-default-50/70 p-2 text-center text-[11px] font-bold text-default-500 dark:border-white/10 dark:bg-white/[0.03]">
-                    <span className="flex items-center justify-center gap-1.5 rounded-xl bg-content1 px-2 py-2 shadow-sm"><FiUser /> Personal</span>
-                    <span className="flex items-center justify-center gap-1.5 px-2 py-2"><FiPhone /> Contact</span>
-                    <span className="flex items-center justify-center gap-1.5 px-2 py-2">{isAssociatePersonalProfile ? <><FiMapPin /> Location</> : <><FiBriefcase /> Company</>}</span>
+                {hasSections && (
+                  <div aria-label="Profile sections" role="group" className="mb-5 grid grid-cols-3 gap-2 rounded-xl border border-default-200 p-1">
+                    {[
+                      { label: "Personal", icon: FiUser },
+                      { label: "Contact", icon: FiPhone },
+                      { label: lastSection, icon: lastSection === "Location" ? FiMapPin : FiBriefcase },
+                    ].filter(({ label }) => formFields.some((field) => (field.inEdit ?? field.inForm) && sectionForField(field.key) === label))
+                    .map(({ label, icon: Icon }) => (
+                      <Button key={label} type="button" size="sm" aria-pressed={section === label}
+                        variant={section === label ? "flat" : "light"} onPress={() => setSection(label)}
+                        startContent={<Icon aria-hidden="true" />}>
+                        {label}
+                      </Button>
+                    ))}
                   </div>
+                )}
+                {isAssociatePersonalProfile && section === "Location" && (
+                  <p className="mb-4 text-sm text-default-500">These fields are for your personal location. Manage your company address in My Company.</p>
                 )}
                 <div className={isAssociateDrawer ? "grid grid-cols-1 gap-x-4 sm:grid-cols-2" : undefined}>
                 {formFields
-                  .filter((f) => (f.inEdit ?? f.inForm) && f.type !== "password" && isFieldVisible(f, formData))
-                  .map((f, i) => (
-                    <div key={i} className={`mb-4 ${isAssociateDrawer && ["name", "email", "associateCompany"].includes(f.key) ? "sm:col-span-2" : ""}`}>
+                  .filter((f) => (f.inEdit ?? f.inForm) && f.type !== "password" && isFieldVisible(f, formData) && (!hasSections || sectionForField(f.key) === section))
+                  .map((f) => (
+                    <div key={f.key} className={`mb-4 ${isAssociateDrawer && ["name", "email", "associateCompany"].includes(f.key) ? "sm:col-span-2" : ""}`}>
                       {renderField(f)}
                     </div>
                   ))}

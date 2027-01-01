@@ -53,21 +53,24 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed, isOnboar
         user?.soughtCapabilities || [],
         governedPages,
     ), [capabilities, filteredOptions, governedPages, user?.providedCapabilities, user?.role, user?.soughtCapabilities]);
-    type NavigationRow = { kind: "group" | "section"; label: string; links: string[] };
-    const navigationRows = sidebarSections.flatMap<NavigationRow>((section) => section.groups
-        ? section.groups.map((group) => ({
-            kind: "group",
-            label: group.label,
-            links: group.links,
-        }))
-        : [{
-            kind: "section",
-            label: section.label,
-            links: section.links,
-        }]);
-    const activeNavigationGroup = sidebarSections
-        .flatMap((section) => section.groups || [])
-        .find((group) => group.links.some((link) => isDashboardRouteActive(pathname, link)));
+    type NavigationRow = { kind: "group" | "section" | "paused"; label: string; links: string[] };
+    const navigationRows = sidebarSections.flatMap<NavigationRow>((section) => {
+        if (!section.groups) return [{ kind: "section", label: section.label, links: section.links }];
+
+        const activeGroups: NavigationRow[] = [];
+        const pausedGroups: NavigationRow[] = [];
+        for (const group of section.groups) {
+            if (group.links.length > 0 && group.links.every(getPausedPartnerService)) {
+                pausedGroups.push({ ...group, kind: "paused" });
+            } else {
+                activeGroups.push({ ...group, kind: "group" });
+            }
+        }
+        return [...activeGroups, ...pausedGroups];
+    });
+    const activeNavigationGroup = navigationRows.find((row) => (
+        row.kind === "group" && row.links.some((link) => isDashboardRouteActive(pathname, link))
+    ));
 
     const { play } = useSoundEffect();
     const warmDestination = React.useCallback((path: string) => {
@@ -260,6 +263,22 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed, isOnboar
                     const rowOptions = row.links.map((link) => optionMap.get(link)).filter(Boolean) as typeof filteredOptions;
                     if (rowOptions.length === 0) return null;
 
+                    if (row.kind === "paused") {
+                        const label = `${row.label} · Paused`;
+                        return (
+                            <div
+                                key={row.label}
+                                title={isCollapsed ? label : undefined}
+                                className={`flex h-9 items-center text-[11px] font-semibold text-red-700 dark:text-red-300 ${isCollapsed ? "justify-center" : "px-3"}`}
+                            >
+                                {isCollapsed && (
+                                    <span aria-hidden="true" className="text-[18px]">{rowOptions[0].icon}</span>
+                                )}
+                                <span className={isCollapsed ? "sr-only" : "truncate"}>{label}</span>
+                            </div>
+                        );
+                    }
+
                     if (row.kind === "group" && !isCollapsed) {
                         const isOpen = openNavigationGroup === row.label;
                         const hasActiveLink = row.links.some((link) => isDashboardRouteActive(pathname, link));
@@ -271,7 +290,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed, isOnboar
                                     onClick={() => setOpenNavigationGroup(isOpen ? null : row.label)}
                                     className={`flex h-9 w-full items-center justify-between rounded-xl border border-transparent px-3 text-[11px] font-semibold outline-none ring-0 transition-colors ${hasActiveLink ? "border-obaol-500/20 text-[var(--brand-truffle)] dark:text-[var(--brand-flame)]" : "db-muted hover:border-obaol-500/20 hover:text-foreground hover:db-inset"}`}
                                 >
-                                    <span className="truncate">{row.label}{row.links.some(getPausedPartnerService) && " · Paused"}</span>
+                                    <span className="truncate">{row.label}</span>
                                     <FiChevronDown size={13} className={`shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
                                 </button>
                                 {isOpen && (

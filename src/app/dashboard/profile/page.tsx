@@ -19,8 +19,8 @@ import { deleteDataBody, getData, patchData, postData } from "@/core/api/apiHand
 import { apiRoutes } from "@/core/api/apiRoutes";
 import { extractCount, extractList } from "@/core/data/queryUtils";
 import InsightCard from "@/components/dashboard/InsightCard";
-import { FiClock, FiActivity, FiLayers, FiBriefcase, FiDatabase, FiCheckCircle, FiInfo, FiArrowRight, FiKey, FiMail, FiPhone, FiTrash2, FiMapPin } from "react-icons/fi";
-import PageHeader from "@/components/ui/PageHeader";
+import { FiClock, FiActivity, FiLayers, FiBriefcase, FiDatabase, FiCheckCircle, FiInfo, FiArrowRight, FiArrowUpRight, FiKey, FiMail, FiPhone, FiTrash2, FiMapPin } from "react-icons/fi";
+import Link from "next/link";
 import { DashboardField, DashboardPage, DashboardPanel, DashboardSectionHeader, DashboardStatusBadge } from "@/components/dashboard/DashboardUI";
 import { featureFlags } from "@/config/featureFlags";
 import ProfilePictureManager from "@/components/profile/ProfilePictureManager";
@@ -251,7 +251,7 @@ const roleConfigs: Record<string, any> = {
         ],
       },
       {
-        title: "Location",
+        title: "Company location",
         fields: [
           { key: "associateCompany.state.name", label: "State" },
           { key: "associateCompany.district.name", label: "District" },
@@ -466,8 +466,10 @@ function PasskeySecurityPanel() {
   );
 }
 
-function AccountVerificationPanel({ profile }: { profile: any }) {
-  const { refreshUser, user } = useContext(AuthContext);
+function AccountVerificationPanel({ profile, staff }: { profile: any; staff: boolean }) {
+  const { refreshUser } = useContext(AuthContext);
+  const queryClient = useQueryClient();
+  const [staffPhone, setStaffPhone] = useState("");
   const [channel, setChannel] = useState<"email" | "whatsapp" | "">("");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
@@ -476,18 +478,18 @@ function AccountVerificationPanel({ profile }: { profile: any }) {
   const [whatsappFailed, setWhatsappFailed] = useState(false);
   const emailVerified = profile?.isEmailVerified === true;
   const phoneVerified = profile?.isPhoneVerified === true;
-  const role = String(user?.role || "").toLowerCase();
-  const whatsappVerificationEnabled = ["associate", "operator", "team"].includes(role) && featureFlags.whatsappOtpVerification;
-  const whatsappPhoneEligible = /^\+[1-9]\d{7,14}$/.test(String(profile?.phone || "").trim());
-  const percent = whatsappVerificationEnabled ? Number(emailVerified) * 50 + Number(phoneVerified) * 50 : Number(emailVerified) * 100;
-  const methods = [
+  const phone = String(profile?.phone || staffPhone).trim();
+  const whatsappPhoneEligible = /^\+[1-9]\d{7,14}$/.test(phone);
+  const checks = [
     { method: "email" as const, label: "Email", value: profile?.email, verified: emailVerified, icon: <FiMail /> },
-    ...(whatsappVerificationEnabled ? [{ method: "whatsapp" as const, label: "WhatsApp", value: profile?.phone, verified: phoneVerified, icon: <FiPhone /> }] : []),
+    { method: "whatsapp" as const, label: "WhatsApp", value: profile?.phone, verified: phoneVerified, icon: <FiPhone /> },
   ];
+  const methods = staff ? checks.slice(1) : checks;
+  const percent = Math.round(100 * methods.filter((item) => item.verified).length / methods.length);
   const send = async (method: "email" | "whatsapp") => {
     setBusy(true); setMessage(""); setWhatsappFailed(false);
     try {
-      const response = await postData("/verification/send-otp", { method });
+      const response = await postData("/verification/send-otp", { method, ...(staff && method === "whatsapp" && !profile?.phone ? { phone } : {}) });
       setChannel(method); setCode("");
       setWhatsappAttemptId(method === "whatsapp" ? String(response.data?.data?.attemptId || "") : "");
       setMessage(`Code sent by ${method === "email" ? "email" : "WhatsApp"}.`);
@@ -510,7 +512,7 @@ function AccountVerificationPanel({ profile }: { profile: any }) {
         if (status === "failed") {
           setWhatsappFailed(true);
           setWhatsappAttemptId("");
-          setMessage("WhatsApp could not deliver this code. Use Email OTP to continue.");
+          setMessage("WhatsApp could not deliver this code. Check the number and try again.");
           return;
         }
         if (status === "delivered") {
@@ -522,14 +524,14 @@ function AccountVerificationPanel({ profile }: { profile: any }) {
         if (checks >= 20) {
           setWhatsappFailed(true);
           setWhatsappAttemptId("");
-          setMessage("WhatsApp delivery could not be confirmed. Use Email OTP to continue.");
+          setMessage("WhatsApp delivery could not be confirmed. Check WhatsApp or request a new code.");
         }
       } catch {
         checks += 1;
         if (checks >= 20 && active) {
           setWhatsappFailed(true);
           setWhatsappAttemptId("");
-          setMessage("WhatsApp delivery could not be confirmed. Use Email OTP to continue.");
+          setMessage("WhatsApp delivery could not be confirmed. Check WhatsApp or request a new code.");
         }
       }
     };
@@ -540,7 +542,7 @@ function AccountVerificationPanel({ profile }: { profile: any }) {
   const verify = async () => {
     if (!channel || code.length !== 6) return;
     setBusy(true); setMessage("");
-    try { await postData("/verification/verify-otp", { method: channel, code }); setMessage(`${channel === "email" ? "Email" : "WhatsApp number"} verified.`); setChannel(""); setCode(""); await refreshUser(); window.location.reload(); }
+    try { await postData("/verification/verify-otp", { method: channel, code }); setMessage(`${channel === "email" ? "Email" : "WhatsApp number"} verified.`); setChannel(""); setCode(""); await Promise.all([refreshUser(), queryClient.invalidateQueries({ queryKey: ["profile"] })]); }
     catch (error: any) { setMessage(error?.response?.data?.message || "Invalid or expired verification code."); }
     finally { setBusy(false); }
   };
@@ -548,11 +550,45 @@ function AccountVerificationPanel({ profile }: { profile: any }) {
     <div className="flex items-start justify-between gap-4"><div><p className="dashboard-label">Verification</p><h3 className="mt-1 text-base font-bold">Profile checks</h3><p className="mt-1 text-xs db-muted">Keep your contact methods verified for secure account access.</p></div><DashboardStatusBadge tone={percent === 100 ? "success" : "warning"}>{percent === 100 ? "Complete" : `${percent}% complete`}</DashboardStatusBadge></div>
     <div className="mt-4 h-2 overflow-hidden rounded-full bg-default-100"><div className="h-full bg-obaol-500 transition-all" style={{ width: `${percent}%` }} /></div>
     <div className="mt-4 grid gap-3 sm:grid-cols-2">
-      {methods.map((item) => <div key={item.method} className="rounded-xl border db-border-subtle p-4"><div className="flex items-center gap-2 font-bold">{item.icon}{item.label}</div><p className="mt-1 truncate text-xs db-muted">{item.value || "Not provided"}</p>{item.method === "whatsapp" && item.value && !whatsappPhoneEligible && <p className="mt-2 text-xs text-danger">Use international format, for example +919876543210.</p>}<Button className="mt-3" size="sm" color={item.verified ? "success" : "warning"} variant="flat" isDisabled={item.verified || busy || !item.value || (item.method === "whatsapp" && !whatsappPhoneEligible)} onPress={() => send(item.method)}>{item.verified ? "Verified" : "Send OTP"}</Button></div>)}
+      {methods.map((item) => {
+        const isWhatsApp = item.method === "whatsapp";
+        const canEnterPhone = isWhatsApp && staff && !item.value;
+        return (
+          <div key={item.method} className="min-w-0 rounded-xl border db-border-subtle p-4">
+            <div className="flex items-center gap-2 font-bold">{item.icon}{item.label}</div>
+            {canEnterPhone ? (
+              <Input className="mt-2" label="Mobile number" type="tel" placeholder="+919876543210"
+                value={staffPhone} isDisabled={busy} onValueChange={(value) => {
+                  setStaffPhone(value);
+                  setChannel("");
+                  setCode("");
+                  setWhatsappAttemptId("");
+                  setMessage("");
+                }} />
+            ) : <p className="mt-1 break-words text-xs db-muted">{item.value || "Not provided"}</p>}
+            {isWhatsApp && !item.verified && (
+              <p className="mt-2 text-xs db-muted">
+                {!featureFlags.whatsappOtpVerification
+                  ? "WhatsApp verification is currently unavailable."
+                  : !phone && !canEnterPhone
+                    ? "Add your mobile number in Edit profile to verify it."
+                    : "Verify your mobile number with a code sent through WhatsApp. Use international format."}
+              </p>
+            )}
+            <Button className="mt-3" size="sm" color={item.verified ? "success" : "warning"} variant="flat"
+              isDisabled={item.verified || busy || (isWhatsApp
+                ? !whatsappPhoneEligible || !featureFlags.whatsappOtpVerification
+                : !item.value)}
+              onPress={() => send(item.method)}>
+              {item.verified ? "Verified" : isWhatsApp ? "Send WhatsApp code" : "Send OTP"}
+            </Button>
+          </div>
+        );
+      })}
     </div>
     {channel && <div className="mt-4 flex flex-wrap items-end gap-2"><Input className="max-w-xs" label={`${channel === "email" ? "Email" : "WhatsApp"} OTP`} value={code} inputMode="numeric" onValueChange={(value) => setCode(value.replace(/\D/g, "").slice(0, 6))} /><Button color="warning" isLoading={busy} isDisabled={code.length !== 6} onPress={verify}>Verify</Button></div>}
     {message && <p className="mt-3 text-sm db-muted" role="status">{message}</p>}
-    {whatsappFailed && !emailVerified && <Button className="mt-3" size="sm" variant="flat" startContent={<FiMail />} isLoading={busy} onPress={() => send("email")}>Use Email OTP</Button>}
+    {whatsappFailed && !staff && !emailVerified && <Button className="mt-3" size="sm" variant="flat" startContent={<FiMail />} isLoading={busy} onPress={() => send("email")}>Use Email OTP</Button>}
   </DashboardPanel>;
 }
 
@@ -573,17 +609,14 @@ export default function ProfilePage() {
     : roleKeyRaw === "customer"
       ? "BUYING ASSOCIATE"
       : String(user?.role || "").toUpperCase();
+  const staff = roleKey !== "associate" && roleKey !== "operator";
   const config = roleConfigs[roleKey] || { groups: [] };
 
   return (
     <DashboardPage className="py-3 sm:py-5">
-      <PageHeader
-        title="Profile"
-        description="Manage your personal account details, company information, and verification."
-      />
       <QueryComponent
-        api={`${apiRoutesByRole[roleKey]}/${user?.id}`}
-        queryKey={[roleKey, user?.id]}
+        api={staff ? "/verification/staff-profile" : `${apiRoutesByRole[roleKey]}/${user?.id}`}
+        queryKey={["profile", roleKey, user?.id]}
       >
         {(response: any) => {
           const profile = response?.data || response;
@@ -609,7 +642,7 @@ export default function ProfilePage() {
                       <ProfilePictureManager name={profile.name} pictureUrl={profilePictureUrl} onChanged={async () => { await refreshUser(); await queryClient.invalidateQueries({ queryKey: [roleKey, user?.id] }); }} />
                       <div className="min-w-0">
                         <div className="mb-2 flex flex-wrap items-center gap-2"><DashboardStatusBadge tone="brand">{displayRole}</DashboardStatusBadge><DashboardStatusBadge tone={profile.isActive === false ? "danger" : "success"}>{profile.isActive === false ? "Inactive" : "Active"}</DashboardStatusBadge></div>
-                        <h2 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{profile.name || "Associate"}</h2>
+                        <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{profile.name || "Profile"}</h1>
                         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm db-muted">
                           <span className="inline-flex items-center gap-1.5"><FiMail />{profile.email || "Email not provided"}</span>
                           <span className="inline-flex items-center gap-1.5"><FiBriefcase />{profile.designation?.name || profile.designationName || "Designation not provided"}</span>
@@ -617,7 +650,7 @@ export default function ProfilePage() {
                       </div>
                     </div>
                     <div className="shrink-0">
-                      <EditModal _id={profile._id} initialData={profile} currentTable={roleKey} formFields={formFields} apiEndpoint={apiRoutesByRole[roleKey]} refetchData={() => { }} presentation="drawer" triggerLabel="Edit profile" />
+                      {apiRoutesByRole[roleKey] && formFields.length > 0 && <EditModal _id={profile._id} initialData={profile} currentTable={roleKey} formFields={formFields} apiEndpoint={apiRoutesByRole[roleKey]} refetchData={() => { }} presentation="drawer" triggerLabel="Edit profile" />}
                     </div>
                   </div>
                 </div>
@@ -625,12 +658,16 @@ export default function ProfilePage() {
               <div className="grid grid-cols-1 gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
                 {/* Account summary */}
                 <div className="flex flex-col gap-4">
-                  {(roleKey === "associate" || roleKey === "operator") && <AccountVerificationPanel profile={profile} />}
+                  <AccountVerificationPanel profile={profile} staff={staff} />
 
                   <DashboardPanel className="p-5 sm:p-6">
                     <p className="dashboard-label">Account overview</p>
                     <div className="mt-4 space-y-4">
-                      <div className="flex items-start gap-3"><span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-obaol-500/10 text-obaol-600"><FiBriefcase /></span><div><p className="text-xs db-muted">Company</p><p className="mt-0.5 font-semibold text-foreground">{profile.associateCompany?.name || "Not linked"}</p></div></div>
+                      <div className="flex items-start gap-3"><span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-obaol-500/10 text-obaol-600"><FiBriefcase /></span><div><p className="text-xs db-muted">Company</p>{roleKey === "associate" && profile.associateCompany?.name ? (
+                        <Link href="/dashboard/company" className="mt-0.5 inline-flex items-center gap-1 font-semibold text-foreground underline-offset-4 hover:underline focus-visible:underline">
+                          {profile.associateCompany.name}<FiArrowUpRight aria-hidden="true" className="shrink-0" />
+                        </Link>
+                      ) : <p className="mt-0.5 font-semibold text-foreground">{profile.associateCompany?.name || "Not linked"}</p>}</div></div>
                       <div className="flex items-start gap-3"><span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-obaol-500/10 text-obaol-600"><FiPhone /></span><div><p className="text-xs db-muted">Primary phone</p><p className="mt-0.5 font-semibold text-foreground">{profile.phone || "Not provided"}</p></div></div>
                       <div className="flex items-start gap-3"><span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-obaol-500/10 text-obaol-600"><FiMapPin /></span><div><p className="text-xs db-muted">Location</p><p className="mt-0.5 font-semibold text-foreground">{profile.geoType === "INTERNATIONAL" ? (profile.country?.name || profile.address || "Not provided") : ([profile.district?.name, profile.state?.name].filter(Boolean).join(", ") || profile.address || "Not provided")}</p></div></div>
                     </div>
@@ -694,7 +731,7 @@ export default function ProfilePage() {
                     {config.groups
                       .filter((group: any) => {
                         if (roleKey === "associate" && !profile?.associateCompany) {
-                          return group.title !== "Company information" && group.title !== "Location";
+                          return group.title !== "Company information" && group.title !== "Company location";
                         }
                         return true;
                       })

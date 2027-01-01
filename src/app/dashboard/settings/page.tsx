@@ -2,7 +2,7 @@
 
 import { useContext } from "react";
 import Link from "next/link";
-import { FiArrowRight, FiBell, FiBookOpen, FiBriefcase, FiCommand, FiDatabase, FiEdit3, FiLock, FiMail, FiSettings, FiTrash2, FiUser } from "react-icons/fi";
+import { FiArrowRight, FiBell, FiBookOpen, FiBriefcase, FiChevronDown, FiCommand, FiDatabase, FiEdit3, FiLock, FiMail, FiSettings, FiUser } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import PageHeader from "@/components/ui/PageHeader";
 import { DashboardPage, DashboardPanel, DashboardSectionHeader } from "@/components/dashboard/DashboardUI";
@@ -84,13 +84,6 @@ const settingsLinks = [
     icon: FiCommand,
     associateOnly: false,
   },
-  {
-    title: "Account & Data Deletion",
-    description: "Request permanent deletion of your account or selective removal of personal data.",
-    href: "/delete-account",
-    icon: FiTrash2,
-    associateOnly: false,
-  },
 ];
 
 export default function SettingsPage() {
@@ -122,33 +115,42 @@ export default function SettingsPage() {
           </div>
           <DashboardSectionHeader
             title="Account settings"
-            description="Choose an area to review or update. More settings can be added here as the workspace grows."
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 p-4 sm:p-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 p-4 sm:p-5 lg:grid-cols-2">
           {visibleSettingsLinks.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className="group flex min-h-40 flex-col rounded-2xl border db-border-subtle db-inset p-5 transition-all hover:-translate-y-0.5 hover:border-obaol-500/40 hover:bg-obaol-500/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obaol-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-black sm:p-6"
+                className="group flex items-start gap-3 rounded-xl border db-border-subtle db-inset p-4 transition-colors hover:border-obaol-500/40 hover:bg-obaol-500/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obaol-500"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-obaol-500/20 bg-obaol-500/10 text-obaol-700 transition-transform group-hover:scale-105 dark:text-obaol-300">
-                    <Icon size={22} />
-                  </div>
-                  <FiArrowRight className="mt-1 text-default-400 transition-transform group-hover:translate-x-1 group-hover:text-obaol-600" size={20} />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-obaol-500/20 bg-obaol-500/10 text-obaol-700 dark:text-obaol-300">
+                  <Icon aria-hidden="true" size={18} />
                 </div>
-                <div className="mt-6">
-                  <h2 className="text-lg font-semibold text-foreground">{item.title}</h2>
-                  <p className="mt-2 text-sm leading-6 db-muted">{item.description}</p>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-base font-semibold text-foreground">{item.title}</h2>
+                  <p className="mt-1 text-sm leading-5 db-muted">{item.description}</p>
                 </div>
+                <FiArrowRight aria-hidden="true" className="mt-1 shrink-0 text-default-400 transition-transform group-hover:translate-x-0.5 group-hover:text-obaol-600" size={16} />
               </Link>
             );
           })}
         </div>
+
+        <details className="group border-t db-border-subtle">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-foreground hover:bg-obaol-500/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-obaol-500 sm:px-5 [&::-webkit-details-marker]:hidden">
+            Account &amp; Privacy
+            <FiChevronDown aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" size={16} />
+          </summary>
+          <div className="px-4 pb-4 text-sm sm:px-5">
+            <Link href="/delete-account" className="rounded-sm db-muted underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obaol-500">
+              Account &amp; Data Deletion
+            </Link>
+          </div>
+        </details>
       </DashboardPanel>
     </DashboardPage>
   );

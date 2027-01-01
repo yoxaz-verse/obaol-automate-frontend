@@ -21,7 +21,9 @@ test("profile uses human-facing workspace components and empty values", () => {
   const ui = read("src/components/dashboard/DashboardUI.tsx");
 
   assert.match(profile, /<DashboardPage/);
-  assert.match(profile, /<PageHeader/);
+  assert.doesNotMatch(profile, /<PageHeader/);
+  assert.match(profile, /<h1[\s\S]*?profile\.name/);
+  assert.match(profile, /href="\/dashboard\/company"[\s\S]*?<FiArrowUpRight/);
   assert.match(profile, /<DashboardPanel/);
   assert.match(profile, /<DashboardField/);
   assert.doesNotMatch(profile, /NODE_NUL|Market Identity Matrix|Geographic Footprint|Tactical Personnel Data/);

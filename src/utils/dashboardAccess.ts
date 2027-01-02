@@ -105,13 +105,14 @@ const DASHBOARD_ROUTE_INPUTS: DashboardRouteInput[] = [
   { path: "/dashboard/execution-enquiries", label: "Execution Panel", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true },
   { path: "/dashboard/services", label: "Service Providers", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, description: "Find approved trade-service companies across the OBAOL network." },
   { path: "/dashboard/services/:companyId", label: "Service Provider", section: "Services", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/services" },
-  { path: "/dashboard/warehouse-rent", label: "Warehouse Directory", section: "Warehouse", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, taskGroup: "Warehouse" },
-  { path: "/dashboard/quality-labs", label: "Quality Labs", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true },
+  { path: "/dashboard/warehouse-rent", label: "Warehouse Directory", section: "Warehouse", roles: ["admin", "associate", "operator", "team"], nav: false, searchable: false, taskGroup: "Warehouse" },
+  { path: "/dashboard/partners-directory", label: "Partners Directory", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, navIcon: "company", description: "Browse labs, warehouses, packaging units, freight forwarders, and transport fleets." },
+  { path: "/dashboard/quality-labs", label: "Quality Labs", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: false, searchable: false },
   { path: "/dashboard/quality-labs/my", label: "My Lab", section: "Services", roles: ["admin", "associate"], nav: true, searchable: true },
   { path: "/dashboard/quality-labs/my/new", label: "Add lab", section: "Services", roles: ["admin", "associate"], breadcrumbParent: "/dashboard/quality-labs/my" },
   { path: "/dashboard/quality-labs/my/:id", label: "Edit lab", section: "Services", roles: ["admin", "associate"], breadcrumbParent: "/dashboard/quality-labs/my" },
   { path: "/dashboard/quality-labs/execution", label: "Lab Execution", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true },
-  { path: "/dashboard/quality-labs/:id", label: "Quality lab profile", section: "Services", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/quality-labs" },
+  { path: "/dashboard/quality-labs/:id", label: "Quality lab profile", section: "Services", roles: ["admin", "associate", "operator", "team"], activeParent: "/dashboard/partners-directory", breadcrumbParent: "/dashboard/quality-labs" },
   { path: "/dashboard/quality-labs/location", label: "Edit lab profile", section: "Services", roles: ["admin", "associate"], breadcrumbParent: "/dashboard/quality-labs/my" },
   { path: "/dashboard/agritech-startups", label: "Agritech Startups", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, description: "Discover approved agritech capabilities by workflow, API availability, and operational region." },
   { path: "/dashboard/agritech-startups/my", label: "My Agritech Startup", section: "Services", roles: ["associate"], nav: true, searchable: true, description: "Create and manage your agritech startup profile." },
@@ -122,7 +123,7 @@ const DASHBOARD_ROUTE_INPUTS: DashboardRouteInput[] = [
   { path: "/dashboard/packaging/my/new/:step", label: "Add Packaging Unit", section: "Services", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/packaging/my", description: "Create a packaging unit profile and submit it for review." },
   { path: "/dashboard/packaging/my/:unitId/:step", label: "Edit Packaging Unit", section: "Services", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/packaging/my", description: "Update a packaging unit profile and submit it for review." },
   { path: "/dashboard/packaging/execution", label: "Packaging Execution", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, description: "Track awarded packaging work through dispatch readiness." },
-  { path: "/dashboard/packaging/:id", label: "Packaging provider", section: "Services", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/packaging" },
+  { path: "/dashboard/packaging/:id", label: "Packaging provider", section: "Services", roles: ["admin", "associate", "operator", "team"], activeParent: "/dashboard/partners-directory", breadcrumbParent: "/dashboard/packaging" },
   { path: "/dashboard/financial-partners", label: "Financial Partners", section: "Services", roles: ["admin"], nav: true, searchable: true, description: "Find verified finance, insurance, and advisory partners and apply against published eligibility criteria." },
   { path: "/dashboard/financial-partners/my", label: "My Financial Portfolio", section: "Services", roles: ["admin"], nav: true, searchable: true, breadcrumbParent: "/dashboard/financial-partners" },
   { path: "/dashboard/financial-partners/applications", label: "Finance Applications", section: "Services", roles: ["admin"], nav: true, searchable: true, breadcrumbParent: "/dashboard/financial-partners" },
@@ -140,10 +141,10 @@ const DASHBOARD_ROUTE_INPUTS: DashboardRouteInput[] = [
   { path: "/dashboard/freight-forwarding/customs", label: "Freight Customs", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, breadcrumbParent: "/dashboard/freight-forwarding" },
   { path: "/dashboard/freight-forwarding/finance", label: "Freight Finance", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, breadcrumbParent: "/dashboard/freight-forwarding" },
   { path: "/dashboard/freight-forwarding/eway-bills", label: "E-Way Bills", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, breadcrumbParent: "/dashboard/freight-forwarding", description: "Generate and manage GST e-way bills linked to freight shipments." },
-  { path: "/dashboard/freight-forwarding/:id", label: "Freight Forwarder Profile", section: "Services", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/freight-forwarding" },
+  { path: "/dashboard/freight-forwarding/:id", label: "Freight Forwarder Profile", section: "Services", roles: ["admin", "associate", "operator", "team"], activeParent: "/dashboard/partners-directory", breadcrumbParent: "/dashboard/freight-forwarding" },
   { path: "/dashboard/inland-transportation", label: "Transport Overview", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, navIcon: "execution", description: "Monitor inland trips, dispatches, exceptions, and proof-of-delivery readiness." },
-  { path: "/dashboard/inland-transportation/directory", label: "Truck Directory", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, navIcon: "inventory", breadcrumbParent: "/dashboard/inland-transportation", description: "Explore opted-in compliant trucks on a privacy-safe availability map." },
-  { path: "/dashboard/inland-transportation/directory/:id", label: "Published Truck", section: "Services", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/inland-transportation/directory" },
+  { path: "/dashboard/inland-transportation/directory", label: "Truck Directory", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: false, searchable: false, navIcon: "inventory", description: "Explore opted-in compliant trucks on a privacy-safe availability map." },
+  { path: "/dashboard/inland-transportation/directory/:id", label: "Published Truck", section: "Services", roles: ["admin", "associate", "operator", "team"], activeParent: "/dashboard/partners-directory", breadcrumbParent: "/dashboard/inland-transportation/directory" },
   { path: "/dashboard/inland-transportation/opportunities", label: "Transport Opportunities", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, navIcon: "enquiries", breadcrumbParent: "/dashboard/inland-transportation" },
   { path: "/dashboard/inland-transportation/trips", label: "Transport Trips", section: "Services", roles: ["admin", "associate", "operator", "team"], nav: true, searchable: true, navIcon: "orders", breadcrumbParent: "/dashboard/inland-transportation" },
   { path: "/dashboard/inland-transportation/trips/:id", label: "Trip Control Tower", section: "Services", roles: ["admin", "associate", "operator", "team"], breadcrumbParent: "/dashboard/inland-transportation/trips" },
@@ -334,7 +335,9 @@ export const getDashboardGovernedPath = (path: string) => {
   const visited = new Set<string>();
   while (route && !route.nav && !visited.has(route.path)) {
     visited.add(route.path);
-    const parent = route.activeParent || route.breadcrumbParent;
+    const parent = route.path.endsWith("/:id") && route.activeParent === "/dashboard/partners-directory"
+      ? route.breadcrumbParent
+      : route.activeParent || route.breadcrumbParent;
     if (!parent) break;
     route = getDashboardRoute(parent);
   }

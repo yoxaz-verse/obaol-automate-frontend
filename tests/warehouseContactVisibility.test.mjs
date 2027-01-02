@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { normalizeWhatsAppNumber, warehouseWhatsAppHref, warehouseWhatsAppMessage } from "../src/utils/warehouseContact.ts";
 
 const managementPage = readFileSync(new URL("../src/app/dashboard/warehouses/page.tsx", import.meta.url), "utf8");
-const directoryPage = readFileSync(new URL("../src/app/dashboard/warehouse-rent/page.tsx", import.meta.url), "utf8");
+const directoryPage = readFileSync(new URL("../src/components/partners/WarehouseDirectory.tsx", import.meta.url), "utf8");
 const map = readFileSync(new URL("../src/components/Warehouse/WarehouseRentMap.tsx", import.meta.url), "utf8");
 
 test("warehouse WhatsApp links use the dedicated international number and named message", () => {

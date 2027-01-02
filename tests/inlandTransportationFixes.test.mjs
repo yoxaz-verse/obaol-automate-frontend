@@ -5,7 +5,7 @@ import test from "node:test";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 test("truck directory renders published trucks without requiring a map marker", () => {
-  const source = read("../src/app/dashboard/inland-transportation/directory/page.tsx");
+  const source = read("../src/components/partners/TransportDirectory.tsx");
   assert.match(source, /markers\.length \?[^:]+TruckMap/s);
   assert.match(source, /Approximate location is temporarily unavailable/);
   assert.match(source, /shown as cards/);

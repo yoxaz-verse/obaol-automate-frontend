@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 const read = (relative) => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 
 test("Warehouse Directory uses product language instead of terminal language", () => {
-  const page = read("../src/app/dashboard/warehouse-rent/page.tsx");
-  assert.match(page, /title="Warehouse Contact Directory"/);
+  const page = read("../src/components/partners/WarehouseDirectory.tsx");
+  assert.match(page, /title="Warehouse network"/);
   assert.match(page, /Loading warehouses…/);
   assert.match(page, /No warehouses match these filters\./);
   assert.doesNotMatch(page, /Operations_Terminal|Node_Catalog|Initializing_Nodes|No_Available_Capacity_Detected|Nodes Found/);

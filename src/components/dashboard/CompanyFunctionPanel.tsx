@@ -38,7 +38,7 @@ const ACTIONS_BY_SLUG: Record<string, ActionLink[]> = {
   ],
   "testing": [
     { label: "Enquiries", href: "/dashboard/enquiries" },
-    { label: "Quality Labs", href: "/dashboard/quality-labs" },
+    { label: "Quality Labs", href: "/dashboard/partners-directory?tab=labs" },
     { label: "My Lab", href: "/dashboard/quality-labs/my" },
     { label: "Lab Execution", href: "/dashboard/quality-labs/execution" },
   ],
@@ -46,7 +46,7 @@ const ACTIONS_BY_SLUG: Record<string, ActionLink[]> = {
     { label: "Enquiries", href: "/dashboard/enquiries" },
     { label: "My Warehouses", href: "/dashboard/warehouses" },
     { label: "Warehouse Operations", href: "/dashboard/warehouses/operations" },
-    { label: "Warehouse Directory", href: "/dashboard/warehouse-rent" },
+    { label: "Warehouse Directory", href: "/dashboard/partners-directory?tab=warehouses" },
   ],
   "freight-forwarding": [
     { label: "Enquiries", href: "/dashboard/enquiries" },

@@ -105,13 +105,13 @@ const associateFeatureSections = [
       },
       {
         name: "Warehouse Booking",
-        route: "/dashboard/warehouse-rent",
+        route: "/dashboard/partners-directory?tab=warehouses",
         what: "Find and reserve storage capacity for shipments.",
         actions: "Search availability, request slots, manage bookings.",
       },
       {
         name: "Quality Testing Labs",
-        route: "/dashboard/quality-labs",
+        route: "/dashboard/partners-directory?tab=labs",
         what: "Discover quality testing labs and review certifications/services.",
         actions: "Search labs on map, open contacts, and call directly.",
       },
@@ -272,13 +272,13 @@ const operatorFeatureSections = [
       },
       {
         name: "Warehouse Booking",
-        route: "/dashboard/warehouse-rent",
+        route: "/dashboard/partners-directory?tab=warehouses",
         what: "Coordinate storage capacity for active orders.",
         actions: "Check availability, reserve slots, log updates.",
       },
       {
         name: "Quality Testing Labs",
-        route: "/dashboard/quality-labs",
+        route: "/dashboard/partners-directory?tab=labs",
         what: "Locate quality testing labs for execution support.",
         actions: "Search nearby labs, review service details, and contact directly.",
       },

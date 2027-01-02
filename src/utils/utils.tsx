@@ -45,12 +45,12 @@ import {
   LuGauge,
 } from "react-icons/lu";
 import { FiShoppingBag, FiPackage } from "react-icons/fi";
-import { TbBuildingWarehouse, TbArrowsUpDown, TbReceiptTax, TbBuildingBank, TbReportMoney, TbFileDollar, TbShieldDollar } from "react-icons/tb";
+import { TbArrowsUpDown, TbReceiptTax, TbBuildingBank, TbReportMoney, TbFileDollar, TbShieldDollar } from "react-icons/tb";
 import { BsBoxes } from "react-icons/bs";
 import { FiClipboard } from "react-icons/fi";
 import { FiCheckSquare } from "react-icons/fi";
 import { FiBell, FiFlag, FiFileText, FiLayers, FiEye, FiActivity, FiSearch, FiEdit3, FiBookOpen, FiSliders, FiSettings, FiHeadphones } from "react-icons/fi";
-import { LuBox, LuTruck, LuWallet, LuBuilding2, LuStore, LuPackage, LuFlaskConical } from "react-icons/lu";
+import { LuBox, LuTruck, LuWallet, LuBuilding2, LuStore, LuPackage, LuNetwork } from "react-icons/lu";
 import { RiAuctionLine } from "react-icons/ri";
 
 
@@ -144,16 +144,11 @@ export const sidebarOptions = [
   },
   { name: "Warehouse Operations", icon: <TbArrowsUpDown />, link: "/dashboard/warehouses/operations" },
   {
-    name: "Warehouse Directory",
-    icon: <TbBuildingWarehouse />,
-    link: "/dashboard/warehouse-rent",
+    name: "Partners Directory",
+    icon: <LuNetwork />,
+    link: "/dashboard/partners-directory",
   },
   { name: "Service Providers", icon: <LuBuilding2 />, link: "/dashboard/services" },
-  {
-    name: "Quality Labs",
-    icon: <LuFlaskConical />,
-    link: "/dashboard/quality-labs",
-  },
   { name: "My Lab", icon: <LuMicroscope />, link: "/dashboard/quality-labs/my" },
   { name: "Lab Execution", icon: <LuClipboardCheck />, link: "/dashboard/quality-labs/execution" },
   { name: "Packaging Services", icon: <FiPackage />, link: "/dashboard/packaging" },
@@ -173,7 +168,6 @@ export const sidebarOptions = [
   { name: "Freight Finance", icon: <LuWallet />, link: "/dashboard/freight-forwarding/finance" },
   { name: "E-Way Bills", icon: <TbReceiptTax />, link: "/dashboard/freight-forwarding/eway-bills" },
   { name: "Transport Overview", icon: <LuMap />, link: "/dashboard/inland-transportation" },
-  { name: "Truck Directory", icon: <LuBusFront />, link: "/dashboard/inland-transportation/directory" },
   { name: "Transport Opportunities", icon: <LuRoute />, link: "/dashboard/inland-transportation/opportunities" },
   { name: "Transport Trips", icon: <LiaMapMarkedAltSolid />, link: "/dashboard/inland-transportation/trips" },
   { name: "Fleet & Drivers", icon: <LuBusFront />, link: "/dashboard/inland-transportation/fleet" },

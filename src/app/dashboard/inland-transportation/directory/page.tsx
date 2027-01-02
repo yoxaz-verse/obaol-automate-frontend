@@ -1,30 +1,8 @@
-"use client";
-import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
-import { Button, Card, CardBody, Chip, Input, Pagination, Select, SelectItem } from "@nextui-org/react";
-import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { FiGrid, FiMap, FiSearch } from "react-icons/fi";
-import { LuTruck } from "react-icons/lu";
-import { getData } from "@/core/api/apiHandler";
-import { inlandTransportationRoutes as api } from "@/core/api/apiRoutes";
-import { TransportHeader } from "@/components/inland-transportation/InlandWorkspace";
-import ErrorState from "@/components/ui/ErrorState";
-import LoadingState from "@/components/ui/LoadingState";
+import { redirect } from "next/navigation";
+import { partnerDirectoryHref } from "@/utils/partnersDirectory";
 
-const TruckMap = dynamic(() => import("@/components/inland-transportation/TruckDirectoryMap"), { ssr: false });
-const one = (value: any) => String(Array.from(value)[0] || "");
-const age = (value?: string) => value ? `${Math.max(0, Math.floor((Date.now() - +new Date(value)) / 3600000))}h ago` : "Location not shared";
-
-export default function TransportDirectory() {
-  const router = useRouter();
-  const [search, setSearch] = useState(""), [manufacturer, setManufacturer] = useState(""), [vehicleType, setVehicleType] = useState(""), [bodyType, setBodyType] = useState(""), [status, setStatus] = useState(""), [minCapacity, setMinCapacity] = useState(""), [page, setPage] = useState(1), [view, setView] = useState<"map" | "cards">("map");
-  const params = useMemo(() => ({ search, manufacturer, vehicleType, bodyType, status, minCapacity, page, limit: 50 }), [search, manufacturer, vehicleType, bodyType, status, minCapacity, page]);
-  const query = useQuery({ queryKey: ["transport-directory", params], queryFn: async () => (await getData(api.directory, params)).data });
-  const payload: any = query.data || {}, facets = payload.facets || {}, rows = payload.data || [], markers = payload.markers || [];
-  const hasFilters = Boolean(search || manufacturer || vehicleType || bodyType || status || minCapacity);
-  const clearFilters = () => { setSearch(""); setManufacturer(""); setVehicleType(""); setBodyType(""); setStatus(""); setMinCapacity(""); setPage(1); };
-  const filter = (label: string, current: string, items: string[], set: (value: string) => void) => <Select label={label} selectedKeys={current ? [current] : []} onSelectionChange={(keys) => { set(one(keys)); setPage(1); }}>{(items || []).map((item) => <SelectItem key={item}>{item}</SelectItem>)}</Select>;
-  const cards = <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{rows.map((truck: any) => <Card key={truck._id}><CardBody className="gap-4 p-5"><div className="flex justify-between gap-3"><div><h2 className="text-xl font-black">{truck.publicAlias}</h2><p className="text-sm text-default-500">{truck.registrationSuffix} · {truck.company.name}</p></div><Chip color={truck.status === "AVAILABLE" ? "success" : "primary"}>{truck.status}</Chip></div><div className="flex items-center gap-3"><LuTruck size={34} /><div><p className="font-semibold">{[truck.manufacturer, truck.model, truck.modelYear].filter(Boolean).join(" ") || truck.vehicleType}</p><p className="text-sm text-default-500">{truck.bodyType || truck.vehicleType} · {truck.capacity} {truck.capacityUnit}</p></div></div><div className="flex flex-wrap gap-1">{(truck.supportedCargo || []).slice(0, 4).map((cargo: string) => <Chip key={cargo} size="sm" variant="flat">{cargo}</Chip>)}</div><p className="text-xs text-default-500">{truck.approximateLocation ? `Approximate area: ${truck.approximateLocation.label} · Updated ${age(truck.approximateLocation.recordedAt)}` : "Approximate location is temporarily unavailable."}</p><Button color="primary" variant="bordered" onPress={() => router.push(`/dashboard/inland-transportation/directory/${truck._id}`)}>View truck</Button></CardBody></Card>)}</div>;
-  return <main className="space-y-6 pb-16"><TransportHeader title="Transportation Fleet Directory" description="Explore opted-in, compliant trucks using privacy-safe approximate locations. Exact tracking remains restricted to authorized trip participants." action={<div className="flex gap-2"><Button aria-label="Map view" isIconOnly color={view === "map" ? "primary" : "default"} onPress={() => setView("map")}><FiMap /></Button><Button aria-label="Card view" isIconOnly color={view === "cards" ? "primary" : "default"} onPress={() => setView("cards")}><FiGrid /></Button></div>} /><Card><CardBody className="grid gap-3 md:grid-cols-2 xl:grid-cols-3"><Input label="Alias, brand, model, type, or area" startContent={<FiSearch />} value={search} onValueChange={(value) => { setSearch(value); setPage(1); }} />{filter("Brand", manufacturer, facets.manufacturers, setManufacturer)}{filter("Vehicle type", vehicleType, facets.vehicleTypes, setVehicleType)}{filter("Body type", bodyType, facets.bodyTypes, setBodyType)}{filter("Availability", status, facets.statuses, setStatus)}<Input label="Minimum capacity (MT)" type="number" value={minCapacity} onValueChange={(value) => { setMinCapacity(value); setPage(1); }} /></CardBody></Card>{query.isLoading ? <LoadingState title="Loading published trucks" message="Finding eligible, compliant fleet units." /> : query.isError ? <ErrorState title="Truck directory could not be loaded" onRetry={() => query.refetch()} /> : !rows.length ? <Card><CardBody className="items-center gap-3 py-14 text-center"><LuTruck className="text-4xl text-default-300"/><h2 className="text-xl font-black">{hasFilters ? "No trucks match these filters" : "No published trucks available"}</h2><p className="max-w-lg text-sm text-default-500">{hasFilters ? "Clear the active filters to see all eligible published trucks." : "Eligible trucks will appear after their transport profile, compliance, and public listing are active."}</p>{hasFilters ? <Button color="primary" variant="bordered" onPress={clearFilters}>Clear filters</Button> : null}</CardBody></Card> : view === "map" && markers.length ? <div className="themed-map-frame h-[620px]"><TruckMap rows={markers} onOpen={(id) => router.push(`/dashboard/inland-transportation/directory/${id}`)} /></div> : cards}{view === "map" && rows.length > 0 && markers.length === 0 ? <p className="rounded-xl bg-warning-50 p-3 text-sm text-warning-800">These published trucks do not currently share a mappable location, so they are shown as cards.</p> : null}{(payload.meta?.pages || 0) > 1 && <div className="flex justify-center"><Pagination page={page} total={payload.meta.pages} onChange={setPage} /></div>}</main>;
+export default async function LegacyDirectory({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  redirect(partnerDirectoryHref("transport", await searchParams));
 }

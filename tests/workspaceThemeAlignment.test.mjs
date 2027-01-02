@@ -14,12 +14,10 @@ test("Buying Requests uses brand styling for identity and ordinary actions", () 
 });
 
 test("Quality Labs uses brand identity while preserving semantic success", () => {
-  const page = read("../src/app/dashboard/quality-labs/page.tsx");
+  const page = read("../src/components/partners/LabDirectory.tsx");
   const map = read("../src/components/Labs/QualityLabsMap.tsx");
-  assert.match(page, /eyebrowTone="brand"/);
-  assert.match(page, /Manage My Lab<\/AppButton>/);
-  assert.match(page, /viewMode === "map" \? "primary" : "default"/);
-  assert.doesNotMatch(page, /eyebrowTone="success"/);
+  assert.match(page, /<DirectoryResults/);
+  assert.match(read("../src/utils/partnersDirectory.ts"), /manageLabel: "Manage My Lab"/);
   assert.match(page, /Structured/);
   assert.match(page, /color="success"[\s\S]*WhatsApp/);
   assert.match(map, /mapTheme\.flame/);
@@ -27,15 +25,16 @@ test("Quality Labs uses brand identity while preserving semantic success", () =>
 });
 
 test("Warehouse Directory and map chrome use palette-based controls and markers", () => {
-  const page = read("../src/app/dashboard/warehouse-rent/page.tsx");
+  const page = read("../src/components/partners/WarehouseDirectory.tsx");
   const map = read("../src/components/Warehouse/WarehouseRentMap.tsx");
   const picker = read("../src/components/Warehouse/WarehouseLocationPicker.tsx");
-  assert.match(page, /dashboard-segmented-control/);
-  assert.match(page, /color=\{isSelected \? "primary" : "default"\}/);
-  assert.match(page, /app-button--primary[\s\S]*Search/);
-  assert.match(page, /<PageHeader[\s\S]*eyebrow="Warehouse network"[\s\S]*title="Warehouse Contact Directory"/);
+  const controls = read("../src/components/partners/DirectoryControls.tsx");
+  assert.match(controls, /dashboard-segmented-control/);
+  assert.match(controls, /color=\{view === value \? "primary" : "default"\}/);
+  assert.match(controls, /intent="primary"[\s\S]*Apply filters/);
+  assert.match(page, /<DirectoryResults title="Warehouse network"/);
   assert.match(page, /Loading warehouses…/);
-  assert.match(page, /filteredWarehouses\.length === 1 \? "warehouse" : "warehouses"/);
+  assert.match(page, /singular="warehouse" total=\{filteredWarehouses\.length\}/);
   assert.doesNotMatch(page, /Operations_Terminal|Node_Catalog|Initializing_Nodes|Nodes Found|font-mono/);
   assert.doesNotMatch(page, /color="warning"|text-orange|bg-orange|border-orange/);
   assert.match(map, /warehouseMarkerColors/);

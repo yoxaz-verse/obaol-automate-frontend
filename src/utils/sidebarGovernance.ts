@@ -1,3 +1,4 @@
+import { PARTNERS_DIRECTORY_PATH, PARTNER_TABS } from "./partnersDirectory.ts";
 import type { ResolvedSidebarPage, SidebarGovernanceMapping, SidebarPageStatus } from "@/types/sidebarGovernance";
 
 export const SIDEBAR_RECOVERY_ROUTES = new Set([
@@ -117,8 +118,15 @@ export const resolveSidebarGovernance = (
     });
 };
 
+function directoryStatus(getStatus: (path: string) => SidebarPageStatus): SidebarPageStatus {
+  const statuses = Object.values(PARTNER_TABS).map(({ browsePath }) => getStatus(browsePath));
+  if (statuses.includes("LIVE")) return "LIVE";
+  return statuses.includes("COMING_SOON") ? "COMING_SOON" : "HIDDEN";
+}
+
 export const getGovernedRouteStatus = (resolved: ResolvedSidebarPage[], path: string): SidebarPageStatus => {
   const canonicalPath = canonicalizeSidebarRoutePath(path);
+  if (canonicalPath === PARTNERS_DIRECTORY_PATH) return directoryStatus((route) => getGovernedRouteStatus(resolved, route));
   if (SIDEBAR_RECOVERY_ROUTES.has(canonicalPath)) return "LIVE";
   const rows = resolved.filter((row) => canonicalizeSidebarRoutePath(row.routePath) === canonicalPath);
   if (!rows.length) return "HIDDEN";
@@ -140,6 +148,8 @@ export const indexResolvedSidebarGovernance = (resolved: ResolvedSidebarPage[]) 
     const current = statusByRoute.get(canonicalRow.routePath) || "HIDDEN";
     if (STATUS_WEIGHT[row.status] > STATUS_WEIGHT[current]) statusByRoute.set(canonicalRow.routePath, row.status);
   });
+
+  statusByRoute.set(PARTNERS_DIRECTORY_PATH, directoryStatus((path) => statusByRoute.get(path) || "HIDDEN"));
 
   return {
     sections,

@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { whatsappHref } from "../src/types/labProfile.ts";
 
-const directoryPath = new URL("../src/app/dashboard/quality-labs/page.tsx", import.meta.url);
+const directoryPath = new URL("../src/components/partners/LabDirectory.tsx", import.meta.url);
+const controlsPath = new URL("../src/components/partners/DirectoryControls.tsx", import.meta.url);
 const wizardPath = new URL("../src/app/dashboard/quality-labs/location/page.tsx", import.meta.url);
 const searchablePath = new URL("../src/components/ui/SearchableSelect.tsx", import.meta.url);
 const mapPath = new URL("../src/components/Labs/QualityLabsMap.tsx", import.meta.url);
@@ -16,15 +17,15 @@ const locationPickerPath = new URL("../src/components/Warehouse/WarehouseLocatio
 test("lab directory toggles between map and card views with distinct empty states", async () => {
   const source = await readFile(directoryPath, "utf8");
   assert.match(source, /payload\.markers/);
-  assert.match(source, /useState<"map" \| "cards">\("map"\)/);
-  assert.match(source, />Map view<\/Button>/);
-  assert.match(source, />Card view<\/Button>/);
-  assert.match(source, /aria-pressed=\{viewMode === "map"\}/);
-  assert.match(source, /aria-pressed=\{viewMode === "cards"\}/);
+  const controls = await readFile(controlsPath, "utf8");
+  assert.match(source, /useState<DirectoryView>\("map"\)/);
+  assert.match(controls, /label: "Map view"/);
+  assert.match(controls, /label: "Card view"/);
+  assert.match(controls, /aria-pressed=\{view === value\}/);
   assert.match(source, /viewMode === "map" \? <>/);
   assert.match(source, /<QualityLabsMap/);
   assert.match(source, /labs\.map/);
-  assert.match(source, /viewMode === "cards" \? "primary" : "default"/);
+  assert.match(controls, /view === value \? "primary" : "default"/);
   assert.match(source, /No labs match these filters/);
   assert.match(source, /No published labs are available yet/);
   assert.match(source, /Map location not supplied/);
@@ -32,13 +33,14 @@ test("lab directory toggles between map and card views with distinct empty state
 
 test("lab filters are compact, accessible, and collapse after applying", async () => {
   const source = await readFile(directoryPath, "utf8");
-  assert.match(source, /const \[filtersOpen, setFiltersOpen\] = useState\(false\)/);
-  assert.match(source, /aria-expanded=\{filtersOpen\}/);
-  assert.match(source, /aria-controls="quality-labs-filters"/);
-  assert.match(source, /filtersOpen \? "Close filters" : "Open filters"/);
-  assert.match(source, /id="quality-labs-filters"/);
-  assert.match(source, /\{activeEntries\.length\} active/);
-  assert.match(source, /setApplied\(filters\); setFiltersOpen\(false\);/);
+  const controls = await readFile(controlsPath, "utf8");
+  assert.match(source, /<DirectoryFilters/);
+  assert.match(source, /updateResults\(filters, 1\)/);
+  assert.match(controls, /aria-expanded=\{open\}/);
+  assert.match(controls, /aria-controls=\{id\}/);
+  assert.match(controls, /open \? "Close filters" : "Open filters"/);
+  assert.match(controls, /\{count\} active/);
+  assert.match(controls, /await onApply\(\) !== false\) setOpen\(false\)/);
 });
 
 test("lab controls are searchable, multi-selectable and accessible", async () => {

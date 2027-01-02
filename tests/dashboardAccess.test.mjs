@@ -203,7 +203,6 @@ test("Admin sidebar groups operational routes by workflow without duplicates", (
     "/dashboard/inventory",
   ]);
   assert.deepEqual(DASHBOARD_ADMIN_WORKFLOW_GROUPS.find((group) => group.label === "Labs")?.links, [
-    "/dashboard/quality-labs",
     "/dashboard/quality-labs/my",
     "/dashboard/quality-labs/execution",
   ]);
@@ -287,13 +286,15 @@ test("Requirements stays accessible and visible in Associate fallback navigation
   assert.equal(canAccessDashboardRoute({ path: "/dashboard/requirements", role: "CustomerSupport" }), false);
 });
 
-test("SERVICE Associates receive both contact-based service directories", () => {
+test("SERVICE Associates receive one unified directory navigation entry", () => {
   const links = new Set(getAccessibleDashboardRoutes({
     role: "Associate",
         capabilities: ["warehouse-storage"],
   }).map((route) => route.path));
-  assert.equal(links.has("/dashboard/warehouse-rent"), true);
-  assert.equal(links.has("/dashboard/quality-labs"), true);
+  assert.equal(links.has("/dashboard/partners-directory"), true);
+  assert.equal(links.has("/dashboard/warehouse-rent"), false);
+  assert.equal(links.has("/dashboard/quality-labs"), false);
+  assert.equal(links.has("/dashboard/inland-transportation/directory"), false);
 });
 
 test("Team receives Operator routes without Admin routes", () => {
@@ -320,11 +321,11 @@ test("Warehouse routes are live for associates regardless of capabilities", () =
         capabilities: [],
   }).map((route) => route.path));
 
-  assert.equal(interestedLinks.has("/dashboard/warehouse-rent"), true);
-  assert.equal(uninterestedLinks.has("/dashboard/warehouse-rent"), true);
-  assert.equal(operatorWithoutInterest.has("/dashboard/warehouse-rent"), true);
-  assert.equal(adminWithoutInterest.has("/dashboard/warehouse-rent"), true);
-  assert.equal(uninterestedLinks.has("/dashboard/quality-labs"), true);
+  assert.equal(interestedLinks.has("/dashboard/partners-directory"), true);
+  assert.equal(uninterestedLinks.has("/dashboard/partners-directory"), true);
+  assert.equal(operatorWithoutInterest.has("/dashboard/partners-directory"), true);
+  assert.equal(adminWithoutInterest.has("/dashboard/partners-directory"), true);
+  assert.equal(uninterestedLinks.has("/dashboard/quality-labs"), false);
   assert.equal(getDashboardRoute("/dashboard/warehouses")?.section, "Warehouse");
   assert.equal(getDashboardRoute("/dashboard/warehouse-rent")?.taskGroup, "Warehouse");
 

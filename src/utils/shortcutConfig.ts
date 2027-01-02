@@ -47,7 +47,7 @@ export const ACTION_ROUTES: Record<ShortcutAction, string> = {
   documents: "/dashboard/documents",
   imports: "/dashboard/imports",
   panels: "/dashboard",
-  warehouseSpace: "/dashboard/warehouse-rent",
+  warehouseSpace: "/dashboard/partners-directory?tab=warehouses",
   externalOrders: "/dashboard/external-orders",
 };
 

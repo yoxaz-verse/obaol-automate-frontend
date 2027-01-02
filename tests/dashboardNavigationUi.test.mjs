@@ -120,7 +120,7 @@ test("Documentation is available without a company-function mapping", () => {
   const documentsLayout = read("../src/app/dashboard/documents/layout.tsx");
   const documentsPage = read("../src/app/dashboard/documentation/page.tsx");
   const externalOrdersLayout = read("../src/app/dashboard/external-orders/layout.tsx");
-  const warehouseBookingLayout = read("../src/app/dashboard/warehouse-rent/layout.tsx");
+  const partnersDirectory = read("../src/app/dashboard/partners-directory/page.tsx");
 
   assert.equal(documentsLayout.includes("RoleGatedComingSoon"), false);
   assert.equal(documentsLayout.includes("return <>{children}</>"), true);
@@ -129,7 +129,7 @@ test("Documentation is available without a company-function mapping", () => {
   assert.equal(documentsPage.includes('role === "associate"'), true);
   assert.equal(documentsPage.includes('role === "admin"'), true);
   assert.equal(externalOrdersLayout.includes('<RoleGatedComingSoon feature="external-orders">'), true);
-  assert.equal(warehouseBookingLayout.includes('<RoleGatedComingSoon feature="warehouse-booking">'), true);
+  assert.equal(partnersDirectory.includes('<RoleGatedComingSoon feature="warehouse-booking">'), true);
 });
 
 test("requirements workspace is live while legacy external-order routes remain redirects", () => {

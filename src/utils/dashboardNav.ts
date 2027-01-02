@@ -97,8 +97,7 @@ const ASSOCIATE_OTHER_SERVICE_PATHS = new Set([
   "/dashboard/inventory",
   "/dashboard/warehouses",
   "/dashboard/warehouses/operations",
-  "/dashboard/warehouse-rent",
-  "/dashboard/quality-labs",
+  "/dashboard/partners-directory",
   "/dashboard/quality-labs/my",
   "/dashboard/quality-labs/execution",
   "/dashboard/inland-transportation",
@@ -147,6 +146,7 @@ export const getDashboardSidebarSections = (
         .filter((row) => row.placement === placement)
         .map((row) => row.routePath);
       const importantLinks = Array.from(new Set(links("IMPORTANT")));
+      if (optionMap.has("/dashboard/partners-directory")) importantLinks.push("/dashboard/partners-directory");
       if (optionMap.has(DOCUMENTATION_ROUTE) && !visible.some(row => row.routePath === DOCUMENTATION_ROUTE)) {
         importantLinks.push(DOCUMENTATION_ROUTE);
       }

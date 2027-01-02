@@ -38,6 +38,7 @@ export const DASHBOARD_ADMIN_WORKFLOW_GROUPS: Array<{ label: AdminWorkflowGroup;
       "/dashboard/imports/reservations",
       "/dashboard/requirements",
       "/dashboard/execution-enquiries",
+      "/dashboard/partners-directory",
     ],
   },
   {
@@ -49,7 +50,6 @@ export const DASHBOARD_ADMIN_WORKFLOW_GROUPS: Array<{ label: AdminWorkflowGroup;
   {
     label: "Labs",
     links: [
-      "/dashboard/quality-labs",
       "/dashboard/quality-labs/my",
       "/dashboard/quality-labs/execution",
     ],
@@ -94,7 +94,6 @@ export const DASHBOARD_ADMIN_WORKFLOW_GROUPS: Array<{ label: AdminWorkflowGroup;
     label: "Transportation",
     links: [
       "/dashboard/inland-transportation",
-      "/dashboard/inland-transportation/directory",
       "/dashboard/inland-transportation/opportunities",
       "/dashboard/inland-transportation/trips",
       "/dashboard/inland-transportation/fleet",
@@ -105,7 +104,6 @@ export const DASHBOARD_ADMIN_WORKFLOW_GROUPS: Array<{ label: AdminWorkflowGroup;
   {
     label: "Warehouse",
     links: [
-      "/dashboard/warehouse-rent",
       "/dashboard/warehouses",
       "/dashboard/warehouses/operations",
     ],

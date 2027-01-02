@@ -11,7 +11,7 @@ test("truck directory routes are registered for operational users", () => {
 });
 
 test("truck directory communicates privacy and fleet publication controls", () => {
-  const directory = readFileSync("src/app/dashboard/inland-transportation/directory/page.tsx", "utf8");
+  const directory = readFileSync("src/components/partners/TransportDirectory.tsx", "utf8");
   const detail = readFileSync("src/app/dashboard/inland-transportation/directory/[id]/page.tsx", "utf8");
   const fleet = readFileSync("src/app/dashboard/inland-transportation/fleet/page.tsx", "utf8");
   assert.match(directory, /privacy-safe approximate locations/i);

@@ -132,13 +132,13 @@ export default function AssociateDashboard({
             ))}
           </div>
           {services.length > 0 && (
-            <div role="group" aria-label="Configured services" className="mt-3 flex flex-wrap gap-2">
+            <div role="group" aria-label="Configured services" className="mt-3 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
               {services.map(({ slug: key, name }) => {
                 const Icon = icons[key as keyof typeof icons] || LuLayers;
                 return <Button key={key} variant={key === slug ? "flat" : "bordered"}
                   color={key === slug ? "warning" : "default"} aria-pressed={key === slug}
-                  className="h-auto min-h-11 min-w-0 whitespace-normal text-left"
-                  startContent={<Icon aria-hidden className="shrink-0" />}
+                  className="h-auto min-h-11 min-w-0 justify-start gap-1.5 whitespace-normal px-2 py-1 text-left text-xs leading-tight sm:justify-center sm:gap-2 sm:px-4 sm:text-sm sm:leading-normal"
+                  startContent={<Icon aria-hidden className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />}
                   onPress={() => setSelection((previous) => ({ ...previous, [activePerspective]: key }))}>
                   {name}
                 </Button>;

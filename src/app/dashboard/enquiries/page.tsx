@@ -374,8 +374,8 @@ export default function EnquiryPage() {
                     }}
                   >
                     <Tab key="All" title={<EnquiryTabTitle icon={FiGrid} label="All Enquiries" />} />
-                    <Tab key="Buying" title={<EnquiryTabTitle icon={FiShoppingCart} label="Buying Inventory" />} />
-                    <Tab key="Selling" title={<EnquiryTabTitle icon={FiTag} label="Selling Inventory" />} />
+                    <Tab key="Buying" title={<EnquiryTabTitle icon={FiShoppingCart} label="Buying" />} />
+                    <Tab key="Selling" title={<EnquiryTabTitle icon={FiTag} label="Selling" />} />
                   </Tabs>
                 </div>
 

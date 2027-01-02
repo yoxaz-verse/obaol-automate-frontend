@@ -86,7 +86,7 @@ test("buying requirement page exposes catalog states and uses page scrolling", (
 
 test("buying creation links use the dedicated Requirements page", () => {
   const path = "/dashboard/requirements/new/buy";
-  assert.equal(chooser.split(`router.push("${path}")`).length - 1, 2);
+  assert.equal(chooser.split(`router.push("${path}")`).length - 1, 1);
   assert.ok(legacyPurchases.includes(path));
   assert.ok(nextConfig.includes(`destination: "${path}"`));
   assert.ok(access.includes(`path: "${path}"`));

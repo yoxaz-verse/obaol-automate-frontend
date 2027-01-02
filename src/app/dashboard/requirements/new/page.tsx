@@ -163,8 +163,8 @@ export default function NewRequirementPage() {
             ? "LOGISTICS"
             : "";
   const [step, setStep] = useState(1);
-  const [journey, setJourney] = useState<Journey>(
-    hintedCategory ? "HIRE_SERVICE" : "BUY_PRODUCT",
+  const [journey, setJourney] = useState<Journey | null>(
+    hintedCategory ? "HIRE_SERVICE" : null,
   );
   const [category, setCategory] = useState(hintedCategory);
   const [customServiceName, setCustomServiceName] = useState("");
@@ -372,13 +372,9 @@ export default function NewRequirementPage() {
     journey === "TRACK_EXISTING" ||
     category === "LOGISTICS" ||
     ["PACKAGING", "WAREHOUSE"].includes(category);
-  const selectedJourney = journeys.find((item) => item.key === journey)!;
-  const JourneyIcon = selectedJourney.icon;
+  const selectedJourney = journeys.find((item) => item.key === journey);
+  const JourneyIcon = selectedJourney?.icon;
   const chooseJourney = (value: Journey) => {
-    if (value === "BUY_PRODUCT") {
-      router.push("/dashboard/requirements/new/buy");
-      return;
-    }
     setJourney(value);
     if (value === "HIRE_SERVICE") {
       if (!titleEdited) setTitle("");
@@ -816,7 +812,7 @@ export default function NewRequirementPage() {
             <p
               className={`font-black uppercase text-obaol-500 ${compact ? "text-[10px] tracking-[0.22em]" : "text-xs tracking-[0.28em]"}`}
             >
-              {step === 1 ? "Choose your outcome" : selectedJourney.title}
+              {step === 1 ? "Choose your outcome" : selectedJourney?.title}
             </p>
             <h1
               className={`font-black tracking-tight ${compact ? "mt-1 text-2xl lg:text-3xl" : "mt-2 text-4xl"}`}
@@ -837,7 +833,7 @@ export default function NewRequirementPage() {
             >
               {step === 1
                 ? "Start with the result—not a department or form. OBAOL will adapt the next questions and workflow."
-                : selectedJourney.copy}
+                : selectedJourney?.copy}
             </p>
           </div>
           {step === 1 && (
@@ -1453,13 +1449,13 @@ export default function NewRequirementPage() {
             <div className="space-y-5">
               <Card className="overflow-hidden border border-default-200 shadow-xl">
                 <div
-                  className={`h-2 bg-gradient-to-r ${selectedJourney.accent}`}
+                  className={`h-2 bg-gradient-to-r ${selectedJourney?.accent}`}
                 />
                 <CardBody className="gap-6 p-7 md:p-9">
                   <div className="flex flex-wrap justify-between gap-4">
                     <div>
                       <Chip color="warning" variant="flat">
-                        {selectedJourney.title}
+                        {selectedJourney?.title}
                       </Chip>
                       <h2 className="mt-3 text-3xl font-black">{title}</h2>
                       <p className="mt-2 max-w-3xl text-default-500">
@@ -1536,6 +1532,7 @@ export default function NewRequirementPage() {
                 endContent={<LuArrowRight />}
                 isDisabled={!valid}
                 onPress={() => {
+                  if (!valid) return;
                   if (step === 1 && journey === "BUY_PRODUCT") {
                     router.push("/dashboard/requirements/new/buy");
                   } else {
@@ -1566,12 +1563,12 @@ export default function NewRequirementPage() {
                   Live summary
                 </p>
                 <div
-                  className={`grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ${selectedJourney.accent}`}
+                  className={`grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ${selectedJourney?.accent}`}
                 >
-                  <JourneyIcon className="text-xl" />
+                  {JourneyIcon && <JourneyIcon className="text-xl" />}
                 </div>
                 <div>
-                  <b>{selectedJourney.title}</b>
+                  <b>{selectedJourney?.title || "Choose an outcome"}</b>
                   <p className="text-xs text-default-500">
                     {title || "Your title will appear here"}
                   </p>
